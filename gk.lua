@@ -1380,7 +1380,7 @@ if previous and type(previous.Destroy)=='function' then previous.Destroy() end
 -- These are adapter defaults, not a claim to recover the original UI preset.
 local settings={
     AutoGoalkeeper=true,KeeperStyle='Blatant',KeeperPositionMode='Incoming Shots',
-    KeeperMissMargin=1,LegitReactionMs=140,AutoTackleLead=100,
+    KeeperMissMargin=1,LegitReactionMs=0,AutoTackleLead=100,
     KeeperFriendCheck=false,KeeperReactToMisses=false,KeeperDiveFilter='All',
     KeeperBackRecovery=true,KeeperTryEveryShot=false,KeeperHighBallJumps=true,
     KeeperJumpThenDive=true,KeeperAutoPosition=true,KeeperTrackBall=true,KeeperManualFirst=true,
