@@ -2715,6 +2715,7 @@ local prefs = {
 	theme = "Emerald", customAccent = false, hue = 0.72, rainbow = false,
 	scale = 1, speed = 1, reduced = false, blur = false, glow = true,
 	watermark = true, keybinds = true, mobileButton = UIS.TouchEnabled and not UIS.KeyboardEnabled,
+	phoneScale = 1, phoneWidth = .96, phoneHeight = .94,
 	winW = 740, winH = 540, winPos = false, kbPos = false, wmPos = false, mbPos = false,
 	open = {}, page = "goalkeeper", splash = true,
 }
@@ -3008,10 +3009,12 @@ local function ripple(host)
 	tw(c, 0.55, { Size = UDim2.fromScale(2.4, 2.4), BackgroundTransparency = 1 }, Enum.EasingStyle.Quad)
 	task.delay(dur(0.6) + 0.05, function() c:Destroy() end)
 end
-local function draggable(handle, target, onEnd)
+local function draggable(handle, target, onEnd, canStart)
 	local dragging, startInput, startPos, moved = false, nil, nil, false
+ local ownerInput
 	on(handle.InputBegan, function(input)
-		if not isClick(input) then return end
+		if not isClick(input)or canStart and not canStart()then return end
+        ownerInput=input
 		dragging, moved = true, false
 		startInput, startPos = input.Position, target.Position
 		local c
@@ -3026,6 +3029,7 @@ local function draggable(handle, target, onEnd)
 	on(UIS.InputChanged, function(input)
 		if not dragging then return end
 		if input.UserInputType ~= Enum.UserInputType.MouseMovement and input.UserInputType ~= Enum.UserInputType.Touch then return end
+        if ownerInput and ownerInput.UserInputType==Enum.UserInputType.Touch and input~=ownerInput then return end
 		local d = input.Position - startInput
 		if math.abs(d.X) + math.abs(d.Y) > 4 then moved = true end
 		local p = UDim2.new(startPos.X.Scale, startPos.X.Offset + d.X, startPos.Y.Scale, startPos.Y.Offset + d.Y)
@@ -3114,6 +3118,7 @@ end
 local gui = new("ScreenGui", { Name = GUI_NAME, ResetOnSpawn = false, IgnoreGuiInset = true,
 	ZIndexBehavior = Enum.ZIndexBehavior.Sibling, DisplayOrder = 1000 })
 pcall(function() if syn and syn.protect_gui then syn.protect_gui(gui) end end)
+pcall(function()gui.ScreenInsets=Enum.ScreenInsets.CoreUISafeInsets end)
 gui.Parent = parentGui
 
 local scalers = {}
@@ -3123,6 +3128,44 @@ local function addScaler(parent)
 	return s
 end
 
+local Mobile={compact=false,scale=prefs.scale,rows={},Fit=function()end,CloseDrawer=function()end}
+-- Text is measured after reflow; descriptions stay available instead of
+-- becoming an ellipsis on a phone. All callbacks remain the existing ones.
+Mobile.rows={}
+Mobile.measurements=setmetatable({},{__mode='k'})
+Mobile.scale=prefs.scale
+Mobile.CloseDrawer=function()end
+Mobile.Fit=function()end
+function Mobile.Wrap(label,width,size)
+ width=math.max(24,width)
+ width=math.floor(width+.5)
+ label.TextWrapped=true;label.TextTruncate=Enum.TextTruncate.None
+ label.AutomaticSize=Enum.AutomaticSize.None;label.TextSize=size or label.TextSize
+ local previous=Mobile.measurements[label]
+ local height
+ if previous and previous.text==label.Text and previous.width==width and previous.size==label.TextSize and previous.font==label.Font then height=previous.height
+ else
+  local ok,bounds=pcall(function()return game:GetService('TextService'):GetTextSize(label.Text,label.TextSize,label.Font,Vector2.new(width,10000))end)
+  height=ok and bounds.Y or math.ceil(#label.Text*label.TextSize*.55/width)*math.ceil(label.TextSize*1.3)
+  height=math.max(label.TextSize+3,height+2)
+  Mobile.measurements[label]={text=label.Text,width=width,size=label.TextSize,font=label.Font,height=height}
+ end
+ label.Size=UDim2.fromOffset(width,height)
+ return height
+end
+function Mobile.Width(row)return math.max(120,row.AbsoluteSize.X/math.max(Mobile.scale,.1))end
+function Mobile.Reflow(row,fn)
+ local busy=false
+ local function update()
+  if busy or not alive then return end
+  busy=true;fn(Mobile.Width(row),Mobile.compact);busy=false
+ end
+ Mobile.rows[#Mobile.rows+1]=update
+ on(row:GetPropertyChangedSignal('AbsoluteSize'),update)
+ update()
+end
+
+local updateFloatingMenu=function()end
 local Win = { visible = false, minimized = false }
 local Capture = { active = nil }
 local Popup = { owner = nil, box = nil }
@@ -3232,20 +3275,23 @@ on(catcher.MouseButton1Down, function() Popup.close() end)
 
 function Popup.dropdown(anchor, ctl)
 	Popup.close()
-	local s = math.max(prefs.scale, 0.1)
-	local absP, absS = anchor.AbsolutePosition, anchor.AbsoluteSize
+	local s = math.max(Mobile.scale, 0.1)
+	local absP, absS = anchor.AbsolutePosition-gui.AbsolutePosition, anchor.AbsoluteSize
 	local width = math.max(absS.X / s, 170)
 	local opts = ctl.options or {}
 	local searchable = #opts > 7
-	local rowH = 30
+	local rowH = UIS.TouchEnabled and 44 or 30
 	local visibleRows = math.min(math.max(#opts, 1), 8)
 	local searchH = searchable and 40 or 0
 	local totalH = visibleRows * rowH + 10 + searchH
-	local vp = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(1920, 1080)
-	local below = absP.Y + absS.Y + 6 + totalH * s <= vp.Y - 8
+	local vp = Mobile.Bounds and Mobile.Bounds()or gui.AbsoluteSize
+	width=math.min(width,math.max(60,(vp.X-16)/s))
+ visibleRows=math.max(1,math.min(visibleRows,math.floor(((vp.Y-16)/s-10-searchH)/(rowH+2))))
+ totalH=math.min(visibleRows*rowH+10+searchH,math.max(44,(vp.Y-16)/s))
+ local below = absP.Y + absS.Y + 6 + totalH * s <= vp.Y - 8
 	local box = frame(popupLayer, { ZIndex = 2, BackgroundTransparency = 0, ClipsDescendants = true,
-		AnchorPoint = Vector2.new(0, below and 0 or 1),
-		Position = UDim2.fromOffset(math.min(absP.X, vp.X - width * s - 8), below and (absP.Y + absS.Y + 6) or (absP.Y - 6)),
+		AnchorPoint = Vector2.zero,
+		Position = UDim2.fromOffset(math.max(8,math.min(absP.X, vp.X - width * s - 8)), math.clamp(below and(absP.Y+absS.Y+6)or(absP.Y-6-totalH*s),8,math.max(8,vp.Y-totalH*s-8))),
 		Size = UDim2.fromOffset(width, 0) })
 	new("UIScale", { Scale = s, Parent = box })
 	corner(box, 10)
@@ -3417,7 +3463,13 @@ local function bindReset(row,key)
 end
 
 local function Switch(parent, key, props)
-	props = props or {}
+ props=props or{}
+ if UIS.TouchEnabled then
+  local hitProps=table.clone(props);hitProps.Size=UDim2.fromOffset(48,48);hitProps.BackgroundTransparency=1
+  local hit=button(parent,hitProps)
+  on(hit.MouseButton1Click,function()set(key,not get(key))end)
+  parent=hit;props={AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromScale(.5,.5)}
+ end
 	props.Size = UDim2.fromOffset(32, 18)
 	props.BackgroundTransparency = 0
 	local track = button(parent, props)
@@ -3452,7 +3504,7 @@ end
 
 local function BindChip(parent, key, props)
 	props = props or {}
-	props.Size = UDim2.fromOffset(0, 24)
+	props.Size = UDim2.fromOffset(0, UIS.TouchEnabled and 44 or 24)
 	props.AutomaticSize = Enum.AutomaticSize.X
 	props.BackgroundTransparency = 0
 	props.Font = FONT.bold
@@ -3463,7 +3515,7 @@ local function BindChip(parent, key, props)
 	paint(chip, "TextColor3", "sub")
 	local st = strokeOf(chip, "stroke")
 	padding(chip, 9, 9, 0, 0)
-	new("UISizeConstraint", { MinSize = Vector2.new(34, 24), Parent = chip })
+	new("UISizeConstraint", { MinSize = Vector2.new(UIS.TouchEnabled and 48 or 34, UIS.TouchEnabled and 44 or 24), Parent = chip })
 	local function render()
 		chip.Text = keyName(get(key))
 	end
@@ -3540,11 +3592,20 @@ function Container:toggle(o)
  bindReset(row,o.key)
 	local hit = button(row, { Size = UDim2.fromScale(1, 1) })
 	local lbl = text(row, o.label, 13, FONT.semi, "text", { Size = UDim2.new(1, -60, 0, 18), Position = UDim2.fromOffset(0, o.desc and 4 or 6), TextTruncate = Enum.TextTruncate.AtEnd })
-	if o.desc then text(row, o.desc, 11, FONT.reg, "muted", { Size = UDim2.new(1, -60, 0, 14), Position = UDim2.fromOffset(0, 26), TextTruncate = Enum.TextTruncate.AtEnd }) end
+	local description
+	if o.desc then description=text(row, o.desc, 11, FONT.reg, "muted", { Size = UDim2.new(1, -60, 0, 14), Position = UDim2.fromOffset(0, 26), TextTruncate = Enum.TextTruncate.AtEnd }) end
 	on(hit.MouseButton1Click, function() set(o.key, not get(o.key)) end)
 	on(hit.MouseEnter, function() tw(lbl, 0.2, { Position = UDim2.fromOffset(4, lbl.Position.Y.Offset) }) end)
 	on(hit.MouseLeave, function() tw(lbl, 0.25, { Position = UDim2.fromOffset(0, lbl.Position.Y.Offset) }) end)
 	Switch(row, o.key, { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, 0, 0.5, 0) })
+ Mobile.Reflow(row,function(width,phone)
+  local h=Mobile.Wrap(lbl,width-64,phone and 14 or 13);lbl.Position=UDim2.fromOffset(0,6)
+  if description then
+   description.Position=UDim2.fromOffset(0,h+12)
+   h=h+8+Mobile.Wrap(description,width-64,phone and 12 or 11)
+  end
+  row.Size=UDim2.new(1,0,0,math.max(phone and 48 or 30,h+14))
+ end)
 	return makeCtl(entry)
 end
 function Container:slider(o)
@@ -3555,7 +3616,7 @@ function Container:slider(o)
 	local suffix = o.suffix or ""
 	local row, entry = self:_row(46, o.label)
  bindReset(row,o.key)
-	text(row, o.label, 13, FONT.semi, "text", { Size = UDim2.new(1, -96, 0, 18), Position = UDim2.fromOffset(0, 5), TextTruncate = Enum.TextTruncate.AtEnd })
+	local label=text(row, o.label, 13, FONT.semi, "text", { Size = UDim2.new(1, -96, 0, 18), Position = UDim2.fromOffset(0, 5), TextTruncate = Enum.TextTruncate.AtEnd })
 	local box = new("TextBox", { Parent = row, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 0, 0, 1), Size = UDim2.fromOffset(84, 24),
 		BackgroundTransparency = 0, Font = FONT.bold, TextSize = 12, ClearTextOnFocus = false, Text = "", TextXAlignment = Enum.TextXAlignment.Center })
 	corner(box, 6)
@@ -3603,6 +3664,7 @@ function Container:slider(o)
 		set(o.key, stored)
 	end
 	local dragging = false
+ local ownerInput
 	local function fromX(x)
 		local a = track.AbsolutePosition.X
 		local w = math.max(1, track.AbsoluteSize.X)
@@ -3610,18 +3672,19 @@ function Container:slider(o)
 	end
 	on(hit.InputBegan, function(input)
 		if not isClick(input) then return end
+		ownerInput=input
 		dragging = true
 		Popup.close()
 		tw(knob, 0.15, { Size = UDim2.fromOffset(19, 19) }, Enum.EasingStyle.Back)
 		commit(fromX(input.Position.X))
 	end)
 	on(UIS.InputChanged, function(input)
-		if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+		if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input==ownerInput) then
 			commit(fromX(input.Position.X))
 		end
 	end)
 	on(UIS.InputEnded, function(input)
-		if dragging and isClick(input) then
+		if dragging and input==ownerInput then
 			dragging = false
 			tw(knob, 0.25, { Size = UDim2.fromOffset(14, 14) }, Enum.EasingStyle.Back)
 		end
@@ -3642,6 +3705,14 @@ function Container:slider(o)
 	end)
 	watch(o.key, function(v) render(v) end)
 	render(get(o.key), true)
+ Mobile.Reflow(row,function(width,phone)
+  local h=Mobile.Wrap(label,width-96,phone and 14 or 13)
+  local y=math.max(phone and 44 or 32,h+12)
+  box.Size=UDim2.fromOffset(84,phone and 36 or 24);box.TextSize=phone and 14 or 12
+  track.Position=UDim2.fromOffset(0,y)
+  hit.Position=UDim2.new(0,-6,0,y-16);hit.Size=UDim2.new(1,12,0,phone and 40 or 26)
+  row.Size=UDim2.new(1,0,0,y+(phone and 26 or 14))
+ end)
 	local ctl = makeCtl(entry)
 	function ctl:SetRange(a, b)
 		min, max = a, b
@@ -3653,7 +3724,7 @@ function Container:dropdown(o)
 	local width = o.width or 210
 	local row, entry = self:_row(40, o.label)
  bindReset(row,o.key)
-	text(row, o.label, 13, FONT.semi, "text", { Size = UDim2.new(1, -width - 12, 1, 0), TextTruncate = Enum.TextTruncate.AtEnd })
+	local label=text(row, o.label, 13, FONT.semi, "text", { Size = UDim2.new(1, -width - 12, 1, 0), TextTruncate = Enum.TextTruncate.AtEnd })
 	local sel = button(row, { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, 0, 0.5, 0), Size = UDim2.fromOffset(width, 30), BackgroundTransparency = 0, ClipsDescendants = true })
 	corner(sel, 8)
 	paint(sel, "BackgroundColor3", "elev")
@@ -3682,14 +3753,29 @@ function Container:dropdown(o)
 		val.TextTransparency = 0.6
 		tw(val, 0.3, { TextTransparency = 0 })
 	end)
+ Mobile.Reflow(row,function(rowWidth,phone)
+  if phone then
+   local h=Mobile.Wrap(label,rowWidth,14);label.Position=UDim2.fromOffset(0,4)
+   sel.AnchorPoint=Vector2.zero;sel.Position=UDim2.fromOffset(0,h+12);sel.Size=UDim2.new(1,0,0,42)
+   val.TextSize=14;row.Size=UDim2.new(1,0,0,h+62)
+  else
+   local w=math.min(width,rowWidth*.5);local h=Mobile.Wrap(label,rowWidth-w-12,13)
+   sel.AnchorPoint=Vector2.new(1,.5);sel.Position=UDim2.new(1,0,.5,0);sel.Size=UDim2.fromOffset(w,30)
+   row.Size=UDim2.new(1,0,0,math.max(40,h+8));val.TextSize=12
+  end
+ end)
 	render()
 	return ctl
 end
 function Container:keybind(o)
 	local row, entry = self:_row(30, o.label)
  bindReset(row,o.key)
-	text(row, o.label, 13, FONT.semi, "text", { Size = UDim2.new(1, -110, 1, 0), TextTruncate = Enum.TextTruncate.AtEnd })
+	local label=text(row, o.label, 13, FONT.semi, "text", { Size = UDim2.new(1, -110, 1, 0), TextTruncate = Enum.TextTruncate.AtEnd })
 	BindChip(row, o.key, { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, 0, 0.5, 0) })
+ Mobile.Reflow(row,function(width,phone)
+  local h=Mobile.Wrap(label,width-110,phone and 14 or 13)
+  label.Position=UDim2.fromOffset(0,6);row.Size=UDim2.new(1,0,0,math.max(UIS.TouchEnabled and 48 or 30,h+12))
+ end)
 	return makeCtl(entry)
 end
 local function styledButton(parent, o, props)
@@ -3750,11 +3836,17 @@ function Container:buttons(list)
 	local searchText = ""
 	for _, o in ipairs(list) do searchText = searchText .. " " .. o.text end
 	local row, entry = self:_row(42, searchText)
-	hlist(row, 8)
+	local layout=hlist(row,8)
+ local buttons={}
 	local n = #list
 	for i, o in ipairs(list) do
-		styledButton(row, o, { Size = UDim2.new(1 / n, -(8 * (n - 1)) / n, 0, 36), LayoutOrder = i })
+		buttons[#buttons+1]=styledButton(row, o, { Size = UDim2.new(1 / n, -(8 * (n - 1)) / n, 0, 36), LayoutOrder = i })
 	end
+ Mobile.Reflow(row,function(_,phone)
+  layout.FillDirection=phone and Enum.FillDirection.Vertical or Enum.FillDirection.Horizontal
+  for _,button in ipairs(buttons)do button.Size=phone and UDim2.new(1,0,0,44)or UDim2.new(1/n,-(8*(n-1))/n,0,36)end
+  row.Size=UDim2.new(1,0,0,phone and n*44+math.max(0,n-1)*8 or 42)
+ end)
 	return makeCtl(entry)
 end
 function Container:input(o)
@@ -3833,7 +3925,7 @@ local logoGlow = new("UIStroke", { Thickness = 0, Transparency = 0.5, Parent = l
 paint(logoGlow, "Color", "accent")
 local brand = text(side, "Forbidden Viki", 15, FONT.black, "white", { Position = UDim2.fromOffset(56, 15), Size = UDim2.new(1, -60, 0, 22) })
 paint(brand, "TextColor3", "text")
-text(side, "Goalkeeper / v2", 11, FONT.semi, "muted", { Position = UDim2.fromOffset(56, 36), Size = UDim2.new(1, -74, 0, 16) })
+local brandSub=text(side, "Goalkeeper / v2.2", 11, FONT.semi, "muted", { Position = UDim2.fromOffset(56, 36), Size = UDim2.new(1, -74, 0, 16) })
 
 local nav = new("ScrollingFrame", { Parent = side, Position = UDim2.fromOffset(10, 72), Size = UDim2.new(1, -20, 1, -144),
 	BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 0, CanvasSize = UDim2.new(), ScrollingDirection = Enum.ScrollingDirection.Y })
@@ -3884,12 +3976,12 @@ paint(sbox, "PlaceholderColor3", "muted")
 on(sbox.Focused, function()
 	repaint(searchStroke, "Color", "accent")
 	searchIcon:setToken("accent")
-	tw(search, 0.3, { Size = UDim2.fromOffset(250, 34) })
+	if not Mobile.compact then tw(search, 0.3, { Size = UDim2.fromOffset(250, 34) })end
 end)
 on(sbox.FocusLost, function()
 	repaint(searchStroke, "Color", "stroke")
 	searchIcon:setToken("muted")
-	if sbox.Text == "" then tw(search, 0.3, { Size = UDim2.fromOffset(200, 34) }) end
+	if not Mobile.compact and sbox.Text == "" then tw(search, 0.3, { Size = UDim2.fromOffset(200, 34) }) end
 end)
 local function winButton(iconName, x, cb, danger)
 	local b = button(top, { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, x, 0.5, 0), Size = UDim2.fromOffset(30, 30), BackgroundTransparency = 1 })
@@ -3909,9 +4001,10 @@ local function winButton(iconName, x, cb, danger)
 	on(b.MouseButton1Click, cb)
 	return b
 end
+local topDivider
 do
-	local d = frame(main, { Position = UDim2.fromOffset(0, TOP_H), Size = UDim2.new(1, 0, 0, 1), BackgroundTransparency = 0 })
-	paint(d, "BackgroundColor3", "stroke")
+	topDivider = frame(main, { Position = UDim2.fromOffset(0, TOP_H), Size = UDim2.new(1, 0, 0, 1), BackgroundTransparency = 0 })
+	paint(topDivider, "BackgroundColor3", "stroke")
 end
 local pageHost = frame(main, { Position = UDim2.fromOffset(0, TOP_H + 1), Size = UDim2.new(1, 0, 1, -TOP_H - 1), ClipsDescendants = true })
 local cover = frame(pageHost, { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 20, Visible = false })
@@ -3945,9 +4038,10 @@ function Win.show()
 	if not alive then return end
 	showToken += 1
 	Win.visible = true
+	updateFloatingMenu()
 	holder.Visible = true
-	Win.scale.Scale = prefs.scale * 0.92
-	tw(Win.scale, 0.45, { Scale = prefs.scale }, Enum.EasingStyle.Back)
+	Win.scale.Scale = Mobile.scale * 0.96
+	tw(Win.scale, 0.22, { Scale = Mobile.scale }, Enum.EasingStyle.Quint)
 	tw(body, 0.3, { GroupTransparency = 0 })
 	tw(ring, 0.4, { BackgroundTransparency = 0 })
 	for _, g in ipairs(glows) do tw(g[1], 0.5, { BackgroundTransparency = g[2] }) end
@@ -3957,9 +4051,11 @@ function Win.hide()
 	showToken += 1
 	local my = showToken
 	Win.visible = false
+	Mobile.CloseDrawer()
+	updateFloatingMenu()
 	Popup.close()
 	if Capture.active then Capture.stop() end
-	tw(Win.scale, 0.22, { Scale = prefs.scale * 0.94 }, Enum.EasingStyle.Quint, Enum.EasingDirection.In)
+	tw(Win.scale, 0.22, { Scale = Mobile.scale * 0.96 }, Enum.EasingStyle.Quint, Enum.EasingDirection.In)
 	tw(body, 0.2, { GroupTransparency = 1 })
 	tw(ring, 0.2, { BackgroundTransparency = 1 })
 	for _, g in ipairs(glows) do tw(g[1], 0.2, { BackgroundTransparency = 1 }) end
@@ -3978,14 +4074,14 @@ function Win.setMinimized(v)
 	tw(holder, 0.4, { Size = UDim2.fromOffset(W, h) }, Enum.EasingStyle.Quint)
 	grip.Visible = not v
 end
-winButton("close", -14, function() Win.hide() end, true)
-winButton("minus", -50, function() Win.setMinimized(not Win.minimized) end)
+local closeButton=winButton("close", -14, function() Win.hide() end, true)
+local minimizeButton=winButton("minus", -50, function() Win.setMinimized(not Win.minimized) end)
 
 draggable(dragHit, holder, function()
 	local p = holder.Position
 	prefs.winPos = { p.X.Scale, p.X.Offset, p.Y.Scale, p.Y.Offset }
 	savePrefs()
-end)
+end,function()return not Mobile.compact end)
 on(dragHit.InputBegan, function(input) if isClick(input) then Popup.close() end end)
 do
 	local resizing, startPos, startSize, startHolderPos = false, nil, nil, nil
@@ -3999,9 +4095,10 @@ do
 			if input.UserInputState == Enum.UserInputState.End then
 				resizing = false
 				c:Disconnect()
-				prefs.winW, prefs.winH = W, H
-				local p = holder.Position
-				prefs.winPos = { p.X.Scale, p.X.Offset, p.Y.Scale, p.Y.Offset }
+				if Mobile.compact then Mobile.Resized()else prefs.winW,prefs.winH=W,H end
+				if not Mobile.compact then
+                local p=holder.Position;prefs.winPos={p.X.Scale,p.X.Offset,p.Y.Scale,p.Y.Offset}
+                end
 				savePrefs()
 			end
 		end)
@@ -4011,8 +4108,10 @@ do
 		if input.UserInputType ~= Enum.UserInputType.MouseMovement and input.UserInputType ~= Enum.UserInputType.Touch then return end
 		local s = math.max(Win.scale.Scale, 0.1)
 		local d = input.Position - startPos
-		local nw = clamp(startSize.X + d.X / s, 660, 1200)
-		local nh = clamp(startSize.Y + d.Y / s, 420, 860)
+		local maxW=Mobile.layout and Mobile.layout.maxWidth or 1200
+		local nw = clamp(startSize.X + d.X / s,math.min(Mobile.compact and 260 or 660,maxW),maxW)
+		local maxH=Mobile.layout and Mobile.layout.maxHeight or 860
+		local nh = clamp(startSize.Y + d.Y / s,math.min(Mobile.compact and 180 or 420,maxH),maxH)
 		W, H = math.floor(nw), math.floor(nh)
 		holder.Size = UDim2.fromOffset(W, H)
 		local dx, dy = (W - startSize.X) * s / 2, (H - startSize.Y) * s / 2
@@ -4122,6 +4221,20 @@ local function FeatureCard(page, id)
 	local divider = frame(content, { Size = UDim2.new(1, 0, 0, 1), BackgroundTransparency = 0, LayoutOrder = 0 })
 	paint(divider, "BackgroundColor3", "stroke")
 
+ Mobile.Reflow(header,function(width,phone)
+  if phone then
+   local th=Mobile.Wrap(titleT,width-64,15);titleT.Position=UDim2.fromOffset(50,7)
+   local sh=Mobile.Wrap(status,width-74,12);status.Position=UDim2.fromOffset(60,th+14)
+   dot.Position=UDim2.fromOffset(50,th+22)
+   local height=th+sh+72;header.Size=UDim2.new(1,0,0,height)
+   right.AnchorPoint=Vector2.new(1,0);right.Position=UDim2.new(1,-12,0,height-48);right.Size=UDim2.new(1,-24,0,44)
+   chevHolder.Size=UDim2.fromOffset(32,40)
+  else
+   header.Size=UDim2.new(1,0,0,52);titleT.TextWrapped=false;titleT.TextSize=14;titleT.Size=UDim2.new(1,-190,0,22)
+   status.TextWrapped=false;status.Size=UDim2.new(1,-186,0,16);status.Position=UDim2.fromOffset(60,26);dot.Position=UDim2.fromOffset(50,34)
+   right.AnchorPoint=Vector2.new(1,.5);right.Position=UDim2.new(1,-14,.5,0);right.Size=UDim2.fromOffset(124,26)
+  end
+ end)
 	local open = prefs.open[id] == true
 	local animToken = 0
 	local tempOpened = false
@@ -4189,6 +4302,7 @@ local function FeatureCard(page, id)
 	local obj = { frame = card, id = id }
 	function obj:setStatus(t, tone)
 		status.Text = tostring(t or def.desc or "")
+        for _,update in ipairs(Mobile.rows)do update()end
 		repaint(dot, "BackgroundColor3", toneToken(tone), 0.25)
 		repaint(status, "TextColor3", (tone == "warning" or tone == "error") and toneToken(tone) or "sub", 0.25)
 	end
@@ -4231,6 +4345,7 @@ local navItems = {}
 local pageToken = 0
 selectPage = function(id, instant)
 	local page = Pages[id]
+	Mobile.CloseDrawer()
 	if not page or currentPage == page then return end
 	Popup.close()
 	local old = currentPage
@@ -4255,7 +4370,7 @@ selectPage = function(id, instant)
 	end
 	titleL.Text = page.title
 	subL.Text = page.subtitle
-	if not instant then
+	if not instant and not Mobile.compact then
 		titleL.TextTransparency, subL.TextTransparency = 1, 1
 		titleL.Position = UDim2.fromOffset(32, 13)
 		tw(titleL, 0.4, { TextTransparency = 0, Position = UDim2.fromOffset(22, 13) })
@@ -4396,15 +4511,21 @@ do
 	local s = Section(page, "Интерфейс")
 	s:keybind({ label = "Открыть / закрыть меню", key = "ui.menuKey" })
 	s:slider({ key = "pref:scale", label = "Масштаб интерфейса", min = 0.6, max = 1.5, step = 0.05, suffix = "x" })
+ s:sub("Телефон: размер меню")
+ s:slider({key='pref:phoneScale',label='Масштаб на телефоне',min=.85,max=1.3,step=.05,suffix='x'})
+ s:slider({key='pref:phoneWidth',label='Ширина меню на телефоне',min=65,max=100,step=5,mul=100,suffix='%'})
+ s:slider({key='pref:phoneHeight',label='Высота меню на телефоне',min=55,max=100,step=5,mul=100,suffix='%'})
+ s:label('На телефоне разделы открываются кнопкой «Меню». Все параметры доступны через прокрутку. Размер также меняется за нижний правый угол.')
 	s:toggle({ key = "pref:blur", label = "Размытие фона при открытом меню" })
 	s:toggle({ key = "pref:watermark", label = "Ватермарка", desc = "FPS, пинг и время в углу экрана" })
 	s:toggle({ key = "pref:keybinds", label = "Окно биндов", desc = "Список функций и их клавиш поверх игры" })
 	s:toggle({ key = "pref:mobileButton", label = "Плавающая кнопка меню", desc = "Удобно на телефоне и планшете" })
 	s:button({ text = "Сбросить положение и размер окна", callback = function()
-		W, H = 780, 520
+		prefs.phoneScale,prefs.phoneWidth,prefs.phoneHeight=1,.96,.94
+        W, H = 780, 520
 		prefs.winW, prefs.winH, prefs.winPos = W, H, false
 		savePrefs()
-		tw(holder, 0.45, { Size = UDim2.fromOffset(W, H), Position = UDim2.fromScale(0.5, 0.5) })
+		Mobile.Fit()
 	end })
 	local reset=Section(page,"Стандартные настройки","ПКМ по параметру — сбросить только его")
  reset:button({text="Reset all — сбросить всё",callback=function()API.ResetAll()end})
@@ -4414,8 +4535,7 @@ do
 		if options.Action then options.Action("unload") else API.Destroy() end
 	end })
 	watch("pref:scale", function(v)
-		for _, sc in ipairs(scalers) do tw(sc, 0.3, { Scale = v }) end
-		if Win.visible then tw(Win.scale, 0.3, { Scale = v }) end
+		Mobile.Fit()
 	end)
 	watch("pref:blur", function() setBlur(Win.visible) end)
 end
@@ -4519,25 +4639,66 @@ watch("pref:keybinds", function(v) kb.Visible = v end)
 --------------------------------------------------------------------------------
 -- Плавающая кнопка
 --------------------------------------------------------------------------------
-local mb = button(gui, { Name = "MenuButton", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(1, -46, 0.5, 0), Size = UDim2.fromOffset(48, 48), BackgroundTransparency = 0, BackgroundColor3 = WHITE, ZIndex = 7 })
-if type(prefs.mbPos) == "table" and #prefs.mbPos == 4 then mb.Position = UDim2.new(prefs.mbPos[1], prefs.mbPos[2], prefs.mbPos[3], prefs.mbPos[4]) end
+-- A persistent launcher lives outside the window holder: the X hides only
+-- the window, so the launcher remains available on desktop and touch devices.
+local mb = button(gui, { Name = "MenuButton", AnchorPoint = Vector2.new(0.5, 0.5),
+ Position = UDim2.new(1, -46, 0.5, 0), Size = UDim2.fromOffset(48, 48),
+ BackgroundTransparency = 0, BackgroundColor3 = WHITE, ZIndex = 7, Selectable = true })
+local function finite(v)return type(v)=='number'and v==v and math.abs(v)<math.huge end
+if type(prefs.mbPos)=='table'and #prefs.mbPos==4 then
+ local valid=true
+ for _,value in ipairs(prefs.mbPos)do if not finite(value)then valid=false;break end end
+ if valid then mb.Position=UDim2.new(prefs.mbPos[1],prefs.mbPos[2],prefs.mbPos[3],prefs.mbPos[4])end
+end
 corner(mb, true)
 accentGradient(mb, 45)
 addScaler(mb)
-text(mb, "V", 20, FONT.black, "onAccent", { Size = UDim2.fromScale(1, 1), TextXAlignment = Enum.TextXAlignment.Center })
-local mbGlow = new("UIStroke", { Thickness = 3, Transparency = 0.6, Parent = mb })
-paint(mbGlow, "Color", "accent")
+text(mb, "F", 20, FONT.black, "onAccent", { Size = UDim2.fromScale(1, 1), TextXAlignment = Enum.TextXAlignment.Center })
+local mbStroke = new("UIStroke", { Thickness = 1, Transparency = 0.25, Parent = mb })
+paint(mbStroke, "Color", "accent")
+local function clampLauncher()
+ if not alive then return end
+ local camera=workspace.CurrentCamera
+ local view=gui.AbsoluteSize
+ if not view or view.X<=0 or view.Y<=0 then return end
+ local size=mb.AbsoluteSize
+ local halfX=(size.X>0 and size.X or 48*prefs.scale)*.5
+ local halfY=(size.Y>0 and size.Y or 48*prefs.scale)*.5
+ local marginX,marginY=math.min(halfX+8,view.X*.5),math.min(halfY+8,view.Y*.5)
+ local p=mb.Position
+ local x=math.clamp(p.X.Scale*view.X+p.X.Offset,marginX,view.X-marginX)
+ local y=math.clamp(p.Y.Scale*view.Y+p.Y.Offset,marginY,view.Y-marginY)
+ mb.Position=UDim2.fromOffset(x,y)
+end
+updateFloatingMenu=function()
+ mb.Visible=alive and not Win.visible
+ if mb.Visible then clampLauncher()end
+end
 draggable(mb, mb, function(moved)
-	if moved then
-		local p = mb.Position
-		prefs.mbPos = { p.X.Scale, p.X.Offset, p.Y.Scale, p.Y.Offset }
-		savePrefs()
-	else
-		Win.toggle()
-	end
+ if not alive or Win.visible then return end
+ clampLauncher()
+ if moved then
+  local p=mb.Position
+  prefs.mbPos={p.X.Scale,p.X.Offset,p.Y.Scale,p.Y.Offset}
+  savePrefs()
+ else
+  Win.show()
+ end
 end)
-mb.Visible = prefs.mobileButton
-watch("pref:mobileButton", function(v) mb.Visible = v end)
+on(mb.MouseEnter,function()tw(mbStroke,.15,{Transparency=0})end)
+on(mb.MouseLeave,function()tw(mbStroke,.15,{Transparency=.25})end)
+on(mb:GetPropertyChangedSignal('AbsoluteSize'),clampLauncher)
+local viewportConnection
+local function bindLauncherCamera()
+ if viewportConnection then viewportConnection:Disconnect();viewportConnection=nil end
+ local camera=workspace.CurrentCamera
+ if camera then viewportConnection=on(camera:GetPropertyChangedSignal('ViewportSize'),clampLauncher)end
+ clampLauncher()
+end
+on(workspace:GetPropertyChangedSignal('CurrentCamera'),bindLauncherCamera)
+bindLauncherCamera()
+prefs.mobileButton=true
+updateFloatingMenu()
 
 --------------------------------------------------------------------------------
 -- Ввод
@@ -4683,6 +4844,151 @@ end
 -- Запуск
 --------------------------------------------------------------------------------
 buildNav()
+-- Scope the responsive window/drawer state so it installs no game hooks.
+do
+local compute=(function()
+-- Logical window dimensions inside the actual ScreenGui safe rectangle.
+return function(c)
+ local function number(v,d,lo,hi)
+  if type(v)~='number'or v~=v or math.abs(v)==math.huge then v=d end
+  return math.clamp(v,lo,hi)
+ end
+ local width=math.max(1,c.width);local height=math.max(1,c.height)
+ local compact=c.touch or width<760 or width/number(c.scale,1,.6,1.5)<720
+ local scale=compact and number(c.phoneScale,1,.85,1.3)or number(c.scale,1,.6,1.5)
+ local margin=math.min(12,width*.03,height*.03)
+ local availableW=math.max(1,width-margin*2);local availableH=math.max(1,height-margin*2)
+ local w,h
+ if compact then
+  w=availableW*number(c.phoneWidth,.96,.65,1)
+  h=availableH*number(c.phoneHeight,.94,.55,1)
+ else
+  w=math.min(number(c.winW,740,660,1200)*scale,availableW)
+  h=math.min(number(c.winH,540,420,860)*scale,availableH)
+ end
+ return{compact=compact,scale=scale,width=math.max(1,math.floor(w/scale)),height=math.max(1,math.floor(h/scale)),
+  maxWidth=availableW/scale,maxHeight=availableH/scale,centerX=width*.5,centerY=height*.5,
+  physicalWidth=math.floor(w/scale)*scale,physicalHeight=math.floor(h/scale)*scale}
+end
+
+end)()
+local drawerOpen=false
+local shade=button(body,{Name='NavigationDismiss',Size=UDim2.fromScale(1,1),BackgroundTransparency=.35,Visible=false,ZIndex=40})
+paint(shade,'BackgroundColor3','bg')
+local menu=button(top,{Name='PhoneSections',Text='Меню',Font=FONT.bold,TextSize=13,Size=UDim2.fromOffset(56,44),Position=UDim2.fromOffset(8,4),Visible=false,ZIndex=12,BackgroundTransparency=0})
+corner(menu,8);paint(menu,'BackgroundColor3','elev');paint(menu,'TextColor3','text')
+local drawerClose=button(side,{Name='CloseSections',AnchorPoint=Vector2.new(1,0),Position=UDim2.new(1,-4,0,4),Size=UDim2.fromOffset(44,44),Visible=false,ZIndex=12})
+Icon(drawerClose,'close','text',16,{AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromScale(.5,.5)})
+local function drawer(value)
+ drawerOpen=Mobile.compact and value==true
+ shade.Visible=drawerOpen
+ side.Visible=not Mobile.compact or drawerOpen
+ drawerClose.Visible=drawerOpen
+end
+Mobile.CloseDrawer=function()drawer(false)end
+on(menu.MouseButton1Click,function()drawer(not drawerOpen)end)
+on(shade.MouseButton1Click,Mobile.CloseDrawer)
+on(drawerClose.MouseButton1Click,Mobile.CloseDrawer)
+local fitting=false
+local gripPositions={}
+for _,child in ipairs(grip:GetChildren())do if child:IsA('GuiObject')then gripPositions[child]=child.Position end end
+function Mobile.Bounds()
+ local size=gui.AbsoluteSize
+ local width,height=size.X,size.Y
+ if width<=0 or height<=0 then
+  local camera=workspace.CurrentCamera;size=camera and camera.ViewportSize or Vector2.new(800,600)
+  width,height=size.X,size.Y
+ end
+ local focused=UIS:GetFocusedTextBox()
+ if UIS.TouchEnabled and focused and focused:IsDescendantOf(gui)then
+  pcall(function()
+   if UIS.OnScreenKeyboardVisible then
+    local topY=UIS.OnScreenKeyboardPosition.Y-gui.AbsolutePosition.Y
+    if topY>120 then height=math.min(height,topY-8)end
+   end
+  end)
+ end
+ return Vector2.new(width,height)
+end
+function Mobile.Fit()
+ if fitting or not alive then return end;fitting=true
+ local bounds=Mobile.Bounds()
+ local layout=compute({width=bounds.X,height=bounds.Y,touch=UIS.TouchEnabled,scale=prefs.scale,
+  phoneScale=prefs.phoneScale,phoneWidth=prefs.phoneWidth,phoneHeight=prefs.phoneHeight,winW=prefs.winW,winH=prefs.winH})
+ Mobile.compact=layout.compact;Mobile.scale=layout.scale;Mobile.layout=layout
+ W,H=layout.width,layout.height
+ local phone=layout.compact
+ local narrow=phone and W<400
+ local short=phone and H<240
+ TOP_H=phone and(short and 52 or(narrow and 132 or 104))or 54
+ Win.scale.Scale=layout.scale
+ holder.Size=UDim2.fromOffset(W,Win.minimized and TOP_H or H)
+ if layout.compact then holder.Position=UDim2.fromOffset(layout.centerX,layout.centerY)
+ else
+  local p=holder.Position;local x=p.X.Scale*bounds.X+p.X.Offset;local y=p.Y.Scale*bounds.Y+p.Y.Offset
+  holder.Position=UDim2.fromOffset(math.clamp(x,layout.physicalWidth*.5,bounds.X-layout.physicalWidth*.5),math.clamp(y,layout.physicalHeight*.5,bounds.Y-layout.physicalHeight*.5))
+ end
+ menu.Visible=phone
+ side.Size=phone and UDim2.new(0,math.min(256,W-20),1,0)or UDim2.new(0,SIDE_W,1,0)
+ side.ZIndex=phone and 50 or 1
+ main.Position=UDim2.fromOffset(phone and 0 or SIDE_W,0)
+ main.Size=UDim2.new(1,phone and 0 or -SIDE_W,1,0)
+ top.Size=UDim2.new(1,0,0,TOP_H)
+ topDivider.Position=UDim2.fromOffset(0,TOP_H)
+ pageHost.Position=UDim2.fromOffset(0,TOP_H+1);pageHost.Size=UDim2.new(1,0,1,-TOP_H-1)
+ titleL.Position=narrow and not short and UDim2.fromOffset(12,50)or UDim2.fromOffset(phone and 76 or 22,phone and 12 or 13)
+ titleL.Size=UDim2.new(1,narrow and not short and -24 or(phone and -176 or -340),0,26)
+ titleL.Visible=not(short and sbox:IsFocused())
+ titleL.TextSize=phone and 16 or 19;subL.Visible=not phone
+ search.AnchorPoint=phone and Vector2.zero or Vector2.new(1,.5)
+ search.Visible=not short or sbox:IsFocused()
+ search.Position=phone and(short and UDim2.fromOffset(68,4)or UDim2.fromOffset(12,narrow and 84 or 56))or UDim2.new(1,-88,.5,0)
+ search.Size=phone and UDim2.new(1,short and -164 or -24,0,40)or UDim2.fromOffset(200,34)
+ closeButton.Size=UDim2.fromOffset(phone and 44 or 30,phone and 44 or 30)
+ minimizeButton.Size=closeButton.Size
+ closeButton.Position=UDim2.new(1,phone and -4 or -14,0,phone and 26 or 27)
+ minimizeButton.Position=UDim2.new(1,phone and -50 or -50,0,phone and 26 or 27)
+ brand.Size=UDim2.new(1,phone and -112 or -60,0,22)
+ brandSub.Size=UDim2.new(1,phone and -112 or -74,0,16)
+ grip.Size=UDim2.fromOffset(phone and 44 or 16,phone and 44 or 16)
+ for child,p in pairs(gripPositions)do child.Position=UDim2.new(p.X.Scale,p.X.Offset+(phone and 28 or 0),p.Y.Scale,p.Y.Offset+(phone and 28 or 0))end
+ for _,scale in ipairs(scalers)do scale.Scale=layout.scale end
+ drawer(drawerOpen)
+ for _,update in ipairs(Mobile.rows)do update()end
+ fitting=false
+ local focused=UIS:GetFocusedTextBox()
+ if phone and focused and currentPage and focused:IsDescendantOf(currentPage.scroll)then
+  task.defer(function()
+   if not alive or UIS:GetFocusedTextBox()~=focused then return end
+   local scroll=currentPage.scroll
+   local offset=focused.AbsolutePosition.Y-scroll.AbsolutePosition.Y
+   if offset<8 or offset+focused.AbsoluteSize.Y>scroll.AbsoluteSize.Y-8 then
+    scroll.CanvasPosition=Vector2.new(0,math.max(0,scroll.CanvasPosition.Y+offset-8))
+   end
+  end)
+ end
+end
+function Mobile.Resized()
+ local bounds=Mobile.Bounds()
+ if Mobile.compact and Mobile.layout then
+  local margin=math.min(12,bounds.X*.03,bounds.Y*.03)
+  prefs.phoneWidth=math.clamp(W*Mobile.scale/math.max(1,bounds.X-2*margin),.65,1)
+  prefs.phoneHeight=math.clamp(H*Mobile.scale/math.max(1,bounds.Y-2*margin),.55,1)
+ else prefs.winW,prefs.winH=W,H end
+ Mobile.Fit();savePrefs()
+end
+on(gui:GetPropertyChangedSignal('AbsoluteSize'),Mobile.Fit)
+for _,property in {'OnScreenKeyboardVisible','OnScreenKeyboardPosition','OnScreenKeyboardSize'}do
+ pcall(function()on(UIS:GetPropertyChangedSignal(property),Mobile.Fit)end)
+end
+for _,key in {'pref:scale','pref:phoneScale','pref:phoneWidth','pref:phoneHeight'}do watch(key,Mobile.Fit)end
+on(holder:GetPropertyChangedSignal('AbsoluteSize'),function()
+ if fitting then return end
+ for _,update in ipairs(Mobile.rows)do update()end
+end)
+Mobile.Fit()
+end
+
 selectPage(Pages[prefs.page] and prefs.page or "goalkeeper", true)
 
 local function playSplash(done)
@@ -4867,6 +5173,7 @@ function API.Destroy()
 	if not alive then return end
  releaseHeld()
 	alive = false
+	updateFloatingMenu()
 	pcall(function() if options.Save then options.Save() end end)
 	FS.writeJSON(PREF_PATH, prefs)
 	for _, c in ipairs(connections) do pcall(function() c:Disconnect() end) end
@@ -4874,7 +5181,7 @@ function API.Destroy()
 	Popup.close()
 	local g = gui
 	pcall(function()
-		TweenService:Create(Win.scale, TweenInfo.new(0.2), { Scale = prefs.scale * 0.9 }):Play()
+		TweenService:Create(Win.scale, TweenInfo.new(0.2), { Scale = Mobile.scale * 0.9 }):Play()
 		TweenService:Create(body, TweenInfo.new(0.2), { GroupTransparency = 1 }):Play()
 	end)
 	task.delay(0.22, function() pcall(function() g:Destroy() end) end)
@@ -4967,7 +5274,7 @@ ui=createModernInterface({Load=function()return{settings=values}end,Defaults=def
 env.ForbiddenUI=ui;env.KaliVesperUI=ui
 function ui.RestoreSettings(snapshot)restore(snapshot)end
 function ui.ApplySetting(key,value)changed(key,value);ui:SetSettings(values);save()end
-env.ForbiddenViki={Version='2026-11-30-viki-v2-r19-woodwork-relock',UI=ui,Keeper=keeper,Dive=dive,Stamina=stamina,Destroy=unload}
+env.ForbiddenViki={Version='2026-11-30-viki-v2.2-phone-layout',UI=ui,Keeper=keeper,Dive=dive,Stamina=stamina,Destroy=unload}
 local originalDestroy=ui.Destroy
 destroyInterface=function()
  if env.ForbiddenUI==ui then env.ForbiddenUI=nil end
