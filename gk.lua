@@ -1,4 +1,4 @@
--- Forbidden Viki R19 FIX 0ms — historical goalkeeper + stamina.
+-- Forbidden Viki v5: startup reaction setting 0 ms; historical goalkeeper and stamina.
 
 local env=getgenv()
 local function preflight()
@@ -33,8 +33,8 @@ end
 
 local function snapshot()
  local saved=env.ForbiddenUI and env.ForbiddenUI.GetSettings and env.ForbiddenUI:GetSettings()
- if type(readfile)=='function'and type(isfile)=='function'and isfile('ForbiddenVikiCollectionR19FIX/settings.json')then
-  local ok,data=pcall(function()return game:GetService('HttpService'):JSONDecode(readfile('ForbiddenVikiCollectionR19FIX/settings.json'))end)
+ if type(readfile)=='function'and type(isfile)=='function'and isfile('ForbiddenVikiCollectionV5Reaction0/settings.json')then
+  local ok,data=pcall(function()return game:GetService('HttpService'):JSONDecode(readfile('ForbiddenVikiCollectionV5Reaction0/settings.json'))end)
   if ok and type(data)=='table'then saved=data.settings or data end
  end
  return type(saved)=='table'and table.clone(saved)or nil
@@ -85,7 +85,7 @@ return function(c)
 end
 
 end)()
-return startFamily({Env=env,Variant='R19FIX',Profile='ForbiddenVikiCollectionR19FIX',Preflight=preflight,Snapshot=snapshot,
+return startFamily({Env=env,Variant='V5',Profile='ForbiddenVikiCollectionV5Reaction0',Preflight=preflight,Snapshot=snapshot,
 Retire=function(previous)
  if previous and previous.Active then previous.Active.Destroy()end
 -- Repair the retired recovery TEST's known malformed Protect binding before
@@ -167,7 +167,7 @@ local sprint=require(game:GetService('ReplicatedStorage').Modules.Actions.Sprint
 assert(type(sprint.SetUnlimitedStamina)=='function' and type(sprint.HasUnlimitedStamina)=='function','Sprint API changed')
 local previous=env.KaliRecoveredStamina
 if previous then previous.Destroy() end
-local source='ForbiddenViki.Collection.R19FIX.InfiniteStamina'
+local source='ForbiddenViki.Collection.V5.InfiniteStamina'
 local enabled=true
 local destroyed=false
 local connections={}
@@ -220,13 +220,13 @@ return api
 end)()
 end
 
-if not getgenv().KaliRecoveredKeeper or getgenv().KaliRecoveredKeeper.Version~='2026-11-30-r19-repeat-zero-catch-recovery' then
+if not getgenv().KaliRecoveredKeeper or getgenv().KaliRecoveredKeeper.Version~='2026-11-27-kalihub-keeper-reserve-v5' then
 (function()
 -- Preserved goalkeeper code + new live bindings. Other hub features are not included.
 local createKeeper=(function()
 -- Complete native goalkeeper factory extracted from the preserved build.
 -- Context is supplied by the caller; real-game behavior remains unverified.
-local factory=function(f,a,a)return function(a,K,K)return function()local K=game:GetService("UserInputService");local S;if cloneref then K=cloneref(K);S=K;else S=K;end;local K,_={Dive="Modules.Actions.GoalkeeperDive",Dash="Modules.Actions.ActionMotion",Assist="Modules.Actions.GoalkeeperDiveAssist",Actions="Modules.Actions.ActionCommands",Protocol="Modules.Actions.ActionRemoteProtocol",Locks="Modules.Actions.ActionLocks",Contacts="Modules.Actions.GoalkeeperActions",Physics="Modules.Ball.Physics",Hitboxes="Modules.Gameplay.HitboxSettings",Prediction="Modules.Gameplay.GoalkeeperPrediction",Match="Modules.Gameplay.MatchSettings",Controllers="Modules.Characters.CharacterControllers",Grounding="Modules.Characters.Grounding",Ragdoll="Modules.Characters.Ragdoll",Renderer="Client.Gameplay.Ball.Renderer",Teams="Client.Gameplay.ActorTeams",Practice="Client.Gameplay.PracticeSession",Movement="Client.Gameplay.Player.Movement",Presentation="Client.Gameplay.Actions.GoalkeeperDivePresentation",Slide="Client.Gameplay.Actions.SlideTackleInput",Dodge="Client.Gameplay.Actions.Dodge",Freeze="Client.Gameplay.KickoffFreeze",Replay="Client.Gameplay.Replay.GoalReplay",Clock="Client.Player.CharacterMotionSmoothing",Keybinds="Modules.Gameplay.Keybinds",Role="Client.Gameplay.Player.GoalkeeperRole",Actors="Modules.Characters.Actors",Motion="Modules.Characters.CharacterMotion",Combat="Modules.Characters.CombatHitboxes",Dribble="Modules.Actions.Dodge",Flick="Modules.Actions.RainbowFlick",VolleyLock="Modules.Ball.VolleyLockOn"},{};f:te(_,0,Enum.KeyCode.W,Enum.KeyCode.A,Enum.KeyCode.S,Enum.KeyCode.D,Enum.KeyCode.Up,Enum.KeyCode.Down,Enum.KeyCode.Left,Enum.KeyCode.Right);local Y,d,v,x,s,R,c,m,J,E,Q={"Dive","Tackle","Dribble","Jump","RainbowFlick"},{"F","L","R","LF","RF"},{"F","L","R","LF","RF","B","LB","RB"},{Forward={"F"},Left={"L","LF"},Right={"R","RF"},["Left + Right"]={"L","R","LF","RF"}},{"F","LF","L","LB","RF","R","RB","B"},{0.05,0.1,0.2,0.3},{0.1,0.18,0.26},{0.05,0.1,0.15,0.2,0.25,0.3,0.4,0.5,0.6,0.7},{CoverageRange=65,CoverageMinimumDepth=3,CoverageLeadSeconds=0.1,CoverageMaximumLead=2,CoverageStartRadius=0.9,CoverageStopRadius=0.45,CoverageUpdateHz=20,UrgentShotSeconds=0.55,PlannerHz=12,CloseShotPlannerHz=30,SampleStep=0.01,PredictionHorizon=1.6,DetectionRange=100,GoalMarginSeconds=0.045,JumpQueueEstimate=0.05,JumpQueueTimeout=0.45,JumpDiveMinimumAge=0.07,JumpRetrySeconds=0.65,HomeDepth=8,HomeRadius=2.5,PositionDeadzone=0.65,SafeLateralReach=14,PositionResponseSeconds=0.14,PositionStartDeadzone=1.15,HomeStopRadius=1.25,TargetChangeDeadzone=0.2,TargetResponseSeconds=0.16,ManualReleaseGrace=0.18,CachedFrameMaxAge=0.12,MaxFinalCandidates=6,PlannerCostRatio=2,RuntimeErrorRetrySeconds=0.25,RuntimeErrorLimit=3,WaitForecastSeconds=0.35,WaitLaunchReserveSeconds=0.1,WaitContactOrderMarginSeconds=0.035,WaitMinimumSeconds=0.015,WaitUrgentGoalSeconds=0.25,LateCommitSeconds=0.35,LockContactMarginSeconds=0.15,CatchWindowSeconds=0.15,FlickContactLimit=0.18,InterceptMinimumClearance=0.1,TryDiveSeconds=0.4,MissMinimumSpeed=25,MissFrontStuds=3,LegitCommitSeconds=0.14,LegitCommitSpread=0.06,LegitReachSlack=2,LegitTravelMargin=0.055,LegitBounceGap=0.15,LegitReadSeconds=0.12,LegitReadFreshSeconds=0.3,LegitReadFloor=0,LegitReadFloorSpread=0.025,LegitBlindFloor=0.06,LegitBlindFloorSpread=0.05,LegitFloorSlider=0.22,LegitJumpLead=0.2,AssistReachLimit=9,RushRange=12,RushGoalDepth=28,RushStep=0.02,RushContactLimit=0.35,RushOutDepth=36,RushOutGap=7,RushOutLane=4,RushOutRetreat=6,RushOutZoneMargin=3,ClaimRange=17,ClaimSettleSeconds=0.5,ClaimDrift=7,ClaimHoldSeconds=0.3,ClaimSideReach=4,ClaimYawReach=0.25},{},{nextActionAt=0,nextJumpAt=0,nextPlanAt=0,coverageNextAt=0,manualActionUntil=0,manualUntil=0};Q.queueEstimate=J.JumpQueueEstimate;Q.failures=0;Q.retryAt=0;Q.leaseId=0;Q.focused=true;Q.stick=Vector2.zero;Q.touches={};local G,U=setmetatable,{__mode="k"};Q.goalBasis=G({},U);Q.connections={};local G,N={},{};N.CFrame=CFrame.identity;local g=RaycastParams.new();local z=RaycastParams.new();U={g,z};for j,j in U,nil,nil do j.FilterType=Enum.RaycastFilterType.Exclude;j.RespectCanCollide=true;end;local function U(j)return Vector3.new(j.X,0,j.Z);end;local function j(W)return type(W)=="number"and W==W and math.abs(W)<math.huge;end;local function W(p)return typeof(p)=="Vector3"and j(p.X)and j(p.Y)and j(p.Z);end;local function p(H,y)H=U(H);return H.Magnitude>1.0E-4 and H.Unit or(y or Vector3.new(0,0,-1));end;local function H()if not(Q.focused)then return false;end;if S:GetFocusedTextBox()then return true;end;for y,y in _,nil,nil do if S:IsKeyDown(y)then return true;end;end;return Q.stick.Magnitude>0.12 or next(Q.touches)~=nil;end;local function _()local y=E.Keybinds.Get("Jump");for o,i in y.KeyCodes or{},nil,nil do for X,X in E.Keybinds.GetLinkedKeyCodes(i)do if E.Keybinds.IsGamepadKeyCode(X)then o=Enum.UserInputType.Gamepad1;if S:IsGamepadButtonDown(o,X)then return true;end;elseif S:IsKeyDown(X)then return true;end;end;end;for o,o in y.InputTypes or{},nil,nil do if o==Enum.UserInputType.MouseButton1 or o==Enum.UserInputType.MouseButton2 or o==Enum.UserInputType.MouseButton3 then if S:IsMouseButtonPressed(o)then return true;end;end;end;return false;end;local function y()if not(Q.focused)then return false;end;local o,i=pcall(_);return if o then i==true else not o;end;local function _()Q.positionActive=false;Q.positionTarget=nil;Q.positionGoal=nil;end;local function o(i)local X,q=Q.moveCharacter,Q.ownedMove;_();local T=false;if q then if q.Magnitude>0 then if X then if X.Parent then if i then if H()and not S:GetFocusedTextBox()then else local i=E.Controllers.GetMoveCommand(X);if i.Magnitude>0 then if i.Unit:Dot(q.Unit)>0.999 then E.Controllers.SetMoveCommand(X,Vector3.zero);T=true;else end;else end;end;else end;else end;else end;else end;else end;Q.ownedMove=nil;Q.moveCharacter=nil;a[1].keeperWalking=nil;return T;end;local function i(X)Q.lastFrame=nil;Q.keeperWait=nil;Q.coverageFrame=nil;Q.centreFrame=nil;Q.passCoverFrame=nil;Q.passCoverKey=nil;Q.passCoverNextAt=0;Q.ballCoverFrame=nil;Q.allowPositioning=false;Q.coverageNextAt=0;Q.nextPlanAt=0;o(X);end;local function X()
+local factory=function(f,a,a)return function(a,K,K)return function()local K=game:GetService("UserInputService");local S;if cloneref then K=cloneref(K);S=K;else S=K;end;local K,_={Dive="Modules.Actions.GoalkeeperDive",Dash="Modules.Actions.ActionMotion",Assist="Modules.Actions.GoalkeeperDiveAssist",Actions="Modules.Actions.ActionCommands",Protocol="Modules.Actions.ActionRemoteProtocol",Locks="Modules.Actions.ActionLocks",Contacts="Modules.Actions.GoalkeeperActions",Physics="Modules.Ball.Physics",Hitboxes="Modules.Gameplay.HitboxSettings",Prediction="Modules.Gameplay.GoalkeeperPrediction",Match="Modules.Gameplay.MatchSettings",Controllers="Modules.Characters.CharacterControllers",Grounding="Modules.Characters.Grounding",Ragdoll="Modules.Characters.Ragdoll",Renderer="Client.Gameplay.Ball.Renderer",Teams="Client.Gameplay.ActorTeams",Practice="Client.Gameplay.PracticeSession",Movement="Client.Gameplay.Player.Movement",Presentation="Client.Gameplay.Actions.GoalkeeperDivePresentation",Slide="Client.Gameplay.Actions.SlideTackleInput",Dodge="Client.Gameplay.Actions.Dodge",Freeze="Client.Gameplay.KickoffFreeze",Replay="Client.Gameplay.Replay.GoalReplay",Clock="Client.Player.CharacterMotionSmoothing",Keybinds="Modules.Gameplay.Keybinds",Role="Client.Gameplay.Player.GoalkeeperRole",Actors="Modules.Characters.Actors",Motion="Modules.Characters.CharacterMotion",Combat="Modules.Characters.CombatHitboxes",Dribble="Modules.Actions.Dodge",Flick="Modules.Actions.RainbowFlick",VolleyLock="Modules.Ball.VolleyLockOn"},{};f:te(_,0,Enum.KeyCode.W,Enum.KeyCode.A,Enum.KeyCode.S,Enum.KeyCode.D,Enum.KeyCode.Up,Enum.KeyCode.Down,Enum.KeyCode.Left,Enum.KeyCode.Right);local Y,d,v,x,s,R,c,m,J,E,Q={"Dive","Tackle","Dribble","Jump","RainbowFlick"},{"F","L","R","LF","RF"},{"F","L","R","LF","RF","B","LB","RB"},{Forward={"F"},Left={"L","LF"},Right={"R","RF"},["Left + Right"]={"L","R","LF","RF"}},{"F","LF","L","LB","RF","R","RB","B"},{0.05,0.1,0.2,0.3},{0.1,0.18,0.26},{0.05,0.1,0.15,0.2,0.25,0.3,0.4,0.5,0.6,0.7},{CoverageRange=65,CoverageMinimumDepth=3,CoverageLeadSeconds=0.1,CoverageMaximumLead=2,CoverageStartRadius=0.9,CoverageStopRadius=0.45,CoverageUpdateHz=20,UrgentShotSeconds=0.55,PlannerHz=12,CloseShotPlannerHz=30,SampleStep=0.01,PredictionHorizon=1.6,DetectionRange=100,GoalMarginSeconds=0.045,JumpQueueEstimate=0.05,JumpQueueTimeout=0.45,JumpDiveMinimumAge=0.07,JumpRetrySeconds=0.65,HomeDepth=8,HomeRadius=2.5,PositionDeadzone=0.65,SafeLateralReach=14,PositionResponseSeconds=0.14,PositionStartDeadzone=1.15,HomeStopRadius=1.25,TargetChangeDeadzone=0.2,TargetResponseSeconds=0.16,ManualReleaseGrace=0.18,CachedFrameMaxAge=0.12,MaxFinalCandidates=6,PlannerCostRatio=2,RuntimeErrorRetrySeconds=0.25,RuntimeErrorLimit=3,WaitForecastSeconds=0.35,WaitLaunchReserveSeconds=0.1,WaitContactOrderMarginSeconds=0.035,WaitMinimumSeconds=0.015,WaitUrgentGoalSeconds=0.25,LateCommitSeconds=0.35,LockContactMarginSeconds=0.15,CatchWindowSeconds=0.15,FlickContactLimit=0.18,InterceptMinimumClearance=0.1,TryDiveSeconds=0.4,MissMinimumSpeed=25,MissFrontStuds=3,LegitCommitSeconds=0.14,LegitCommitSpread=0.06,LegitReachSlack=2,LegitTravelMargin=0.055,LegitBounceGap=0.15,LegitReadSeconds=0.12,LegitReadFreshSeconds=0.3,LegitReadFloor=0,LegitReadFloorSpread=0.025,LegitBlindFloor=0.06,LegitBlindFloorSpread=0.05,LegitFloorSlider=0.22,LegitJumpLead=0.2,AssistReachLimit=9,RushRange=12,RushGoalDepth=28,RushStep=0.02,RushContactLimit=0.35,RushOutDepth=36,RushOutGap=7,RushOutLane=4,RushOutRetreat=6,RushOutZoneMargin=3,ClaimRange=17,ClaimSettleSeconds=0.5,ClaimDrift=7,ClaimHoldSeconds=0.3,ClaimSideReach=4,ClaimYawReach=0.25},{},{nextActionAt=0,nextJumpAt=0,nextPlanAt=0,coverageNextAt=0,manualActionUntil=0,manualUntil=0};Q.queueEstimate=J.JumpQueueEstimate;Q.failures=0;Q.retryAt=0;Q.leaseId=0;Q.focused=true;Q.stick=Vector2.zero;Q.touches={};local G,U=setmetatable,{__mode="k"};Q.goalBasis=G({},U);Q.connections={};local G,N={},{};N.CFrame=CFrame.identity;local g=RaycastParams.new();local z=RaycastParams.new();U={g,z};for j,j in U,nil,nil do j.FilterType=Enum.RaycastFilterType.Exclude;j.RespectCanCollide=true;end;local function U(j)return Vector3.new(j.X,0,j.Z);end;local function j(W)return type(W)=="number"and W==W and math.abs(W)<math.huge;end;local function W(p)return typeof(p)=="Vector3"and j(p.X)and j(p.Y)and j(p.Z);end;local function p(H,y)H=U(H);return H.Magnitude>1.0E-4 and H.Unit or(y or Vector3.new(0,0,-1));end;local function H()if not(Q.focused)then return false;end;if S:GetFocusedTextBox()then return true;end;for y,y in _,nil,nil do if S:IsKeyDown(y)then return true;end;end;return Q.stick.Magnitude>0.12 or next(Q.touches)~=nil;end;local function _()local y=E.Keybinds.Get("Jump");for o,i in y.KeyCodes or{},nil,nil do for X,X in E.Keybinds.GetLinkedKeyCodes(i)do if E.Keybinds.IsGamepadKeyCode(X)then o=Enum.UserInputType.Gamepad1;if S:IsGamepadButtonDown(o,X)then return true;end;elseif S:IsKeyDown(X)then return true;end;end;end;for o,o in y.InputTypes or{},nil,nil do if o==Enum.UserInputType.MouseButton1 or o==Enum.UserInputType.MouseButton2 or o==Enum.UserInputType.MouseButton3 then if S:IsMouseButtonPressed(o)then return true;end;end;end;return false;end;local function y()if not(Q.focused)then return false;end;local o,i=pcall(_);return if o then i==true else not o;end;local function _()Q.positionActive=false;Q.positionTarget=nil;Q.positionGoal=nil;end;local function o(i)local X,q=Q.moveCharacter,Q.ownedMove;_();local T=false;if q then if q.Magnitude>0 then if X then if X.Parent then if i then if H()and not S:GetFocusedTextBox()then else local i=E.Controllers.GetMoveCommand(X);if i.Magnitude>0 then if i.Unit:Dot(q.Unit)>0.999 then E.Controllers.SetMoveCommand(X,Vector3.zero);T=true;else end;else end;end;else end;else end;else end;else end;else end;Q.ownedMove=nil;Q.moveCharacter=nil;a[1].keeperWalking=nil;return T;end;local function i(X)Q.lastFrame=nil;Q.keeperWait=nil;Q.coverageFrame=nil;Q.centreFrame=nil;Q.allowPositioning=false;Q.coverageNextAt=0;Q.nextPlanAt=0;o(X);end;local function X()
 local roleDive=E.Role.Dive;
 if Q.diveClockSource~=roleDive then
  Q.diveClockSource=roleDive;Q.diveClockFn=nil;Q.diveClockIndex=nil;Q.diveClockRetryAt=0;
@@ -237,1104 +237,51 @@ if q then else
  if now<(Q.diveClockRetryAt or 0)then return nil;end;
  Q.diveClockRetryAt=now+1;
  Q.diveClockSearches=(Q.diveClockSearches or 0)+1;
-if getupvalue then if not(getupvalues)then return nil;end;else return nil;end;for I,I in getupvalues(E.Role.Dive)do if type(I)=="function"then if debug.info(I,"n")=="performDive"then q=I;break;end;end;end;if not(q)then return nil;end;for I=1,40,1 do local B,O=pcall(getupvalue,q,I);if not(B)then break;end;if O==E.Dive then local B,O=pcall(getupvalue,q,I+1);T=if B then if type(O)=="number"then I+1 else T else T;break;end;end;if not(T)then return nil;end;Q.diveClockFn=q;Q.diveClockIndex=T;end;local I,B=pcall(getupvalue,q,T);return I and type(B)=="number"and B or nil;end;local function q(T)if X()then if setupvalue then pcall(setupvalue,Q.diveClockFn,Q.diveClockIndex,T);end;end;end;local createOwnedRecovery=(function()
--- Own movement sources only. A failed cleanup stays queued for retry instead
--- of forgetting the name while the game still holds its zero-speed multiplier.
-return function(c)
- local pending={}
- local function valid(name)return type(name)=='string'and name:match('^GoalkeeperSave%.%d+$')~=nil end
- local api={}
- local function attempt(name,record)
-  if c.Clock()<record.nextAt then return end
-  record.nextAt=c.Clock()+.1
-  local failed=false
-  for key,callback in pairs(record.operations)do
-   local ok,message=pcall(callback,name)
-   if ok then record.operations[key]=nil else failed=true;c.Error(message)end
-  end
-  if next(record.operations)==nil then pending[name]=nil;c.Cleaned(name)
-  elseif failed then c.Waiting(name)end
- end
- function api.Release(name)
-  if not valid(name)then return false end
-  local record=pending[name]
-  if not record then
-   record={nextAt=0,operations={clear=c.Movement.ClearMultiplier,unlock=c.Movement.UnlockMovement,
-    jump=function(key)return c.Movement.SetJumpStateBlocked(key,false)end}}
-   pending[name]=record
-  end
-  attempt(name,record);return true
- end
- function api.Step()for name,record in pairs(pending)do attempt(name,record)end end
- function api.Pending()local count=0;for _ in pairs(pending)do count+=1 end;return count end
- function api.Caught(record,at)
-  if not record or not valid(record.lockName)or record.caughtAt then return end
-  record.caughtAt=at or c.Clock();c.Caught()
- end
- function api.RestoreAt(record,constants)
-  local normal=record.diveAt+constants.MovementRestoreStartsAtSeconds
-  if record.caughtAt then return math.min(normal,math.max(record.caughtAt,record.diveAt+constants.CaughtMovementRestoreStartsAtSeconds))end
-  return normal
- end
- return api
-end
-
-end)();
-local ownedRecovery=createOwnedRecovery({Clock=os.clock,
- Movement={ClearMultiplier=function(name)return E.Movement.ClearMultiplier(name);end,
-  UnlockMovement=function(name)return E.Movement.UnlockMovement(name);end,
-  SetJumpStateBlocked=function(name,value)return E.Movement.SetJumpStateBlocked(name,value);end},
- Error=function(message)Q.recoveryCleanupErrors=(Q.recoveryCleanupErrors or 0)+1;Q.lastRecoveryCleanupError=tostring(message):sub(1,240);end,
- Cleaned=function()Q.recoveryCleanups=(Q.recoveryCleanups or 0)+1;end,
- Waiting=function()Q.recoveryCleanupRetries=(Q.recoveryCleanupRetries or 0)+1;end,
- Caught=function()Q.latchedDiveCatches=(Q.latchedDiveCatches or 0)+1;end});
-local function keeperRepeatSeconds()return 0;end;
-local function T()local I=Q.recovery;if not(I)then return;end;Q.recovery=nil;ownedRecovery.Release(I.lockName);end;local function I()ownedRecovery.Step();local B=Q.recovery;if not(B)then return;end;local O,M=os.clock(),E.Dive.Constants;if a[2]()then ownedRecovery.Caught(B,O);end;B.restoreAt=ownedRecovery.RestoreAt(B,M);if O<B.restoreAt then return;end;local u=(O-B.restoreAt)/M.MovementRestoreSeconds;if u>=1 then T();return;end;O=E.Dash.GetRestoreEase(u);pcall(E.Movement.SetMultiplier,B.lockName,{WalkSpeed=O,JumpHeight=O});if not(B.jumpFreed)then if u*M.MovementRestoreSeconds>=M.MovementRestoreSeconds-E.Dash.Constants.JumpRestoreLeadSeconds then B.jumpFreed=true;pcall(E.Movement.SetJumpStateBlocked,B.lockName,false);end;end;end;local function B(O,M)local u=Q.motionLease;if u then if M then if u~=M then return;end;end;else return;end;Q.motionLease=nil;M=u.controller;if Q.controller==M then Q.controller=nil;end;u.closed=true;if M then if O then pcall(M.Cancel);end;end;if u.lockHeld then u.lockHeld=false;if if O then not O else u.diveAt then T();Q.recovery={lockName=u.lockName,diveAt=u.diveAt,caughtAt=u.caughtAt,restoreAt=ownedRecovery.RestoreAt(u,E.Dive.Constants)};else ownedRecovery.Release(u.lockName);end;end;end;local function O()local M=Q.motionLease;if not(M)then return;end;if M.root.Parent then if a[3].Character~=M.character then B(true,M);return;end;else B(true,M);return;end;local u=M.controller;if u then if type(u.IsActive)=="function"then local C,V=pcall(u.IsActive);if C then if V==false then B(false,M);return;end;end;end;end;if os.clock()>=M.deadline then B(true,M);end;end;local function M()local u=Q.jump;if u then if not(u.latch)then return;end;else return;end;if not(y())then E.Movement.ReleaseJump();end;u.latch=false;end;local function u()local C=Q.jump;if C then if C.phase~="QUEUED"then return false;end;else return false;end;if not(y())then Q.jumpBlockOwned=true;local C,V=pcall(E.Movement.SetJumpStateBlocked,"GoalkeeperSave.Queue",true),pcall(E.Movement.SetJumpStateBlocked,"GoalkeeperSave.Queue",false);Q.jumpBlockOwned=not V;assert(C and V);end;M();Q.jump=nil;return true;end;local function C(V,w)local r=a[4].Running and a[5].AutoGoalkeeper and not Q.failed and a[3].Character==V and w.Health>0 and E.Match.IsGoalkeeperCharacter(V)and os.clock()>=Q.manualActionUntil;return r;end;local function V(character,root)
- local reason
- if E.Controllers.IsSuspended(character)then reason='character suspended'
- else
-  local ragdoll
-  if type(E.Ragdoll.IsLocallyRagdolled)=='function'then ragdoll=E.Ragdoll.IsLocallyRagdolled(a[3]);
-  elseif type(E.Ragdoll.IsActorRagdolled)=='function'then ragdoll=E.Ragdoll.IsActorRagdolled(a[3],character);
-  elseif type(E.Ragdoll.IsEnabled)=='function'then ragdoll=E.Ragdoll.IsEnabled(character);
-  else reason='native ragdoll state unavailable';end;
-  if ragdoll then reason='native ragdoll';
-  elseif E.Freeze.IsFrozen()then reason='kickoff freeze';
-  elseif E.Replay.IsActive()then reason='goal replay';
-  elseif E.Slide.IsSlideTackling()then reason='slide tackle active';
-  elseif E.Dodge.IsDribbling()then reason='dribble active';
-  elseif E.Dive.IsDiveConstraintActive(root)then reason='native Dive constraint active';
-  elseif E.Locks.HasGoalkeeperDiveBlock(a[3],E.Renderer.GetVolleyLockUserId())then reason='native action or volley lock';
-  else
-   local sources=E.Movement.GetZeroWalkSpeedSources();
-   if #sources>0 then reason='zero movement: '..table.concat(sources,',');end;
-  end;
- end;
- Q.lastActionBlock=reason;
- return reason~=nil;
-end;
-local function w(r,n)local Z=E.Practice.GetDefendedGoalPart();local P,L;if Z then else P=E.Teams.GetActorTeamName(a[3]);if not(P)then return nil;end;local F=a[6]:FindFirstChild("Map");local t=F and(F:FindFirstChild("Data"));local F,b=t and(t:FindFirstChild(P)),t and t:FindFirstChild(E.Match.GetOpposingTeamName(P));Z,L=F and(F:FindFirstChild("Goal")),b and(b:FindFirstChild("Goal"));end;if Z then if not(Z:IsA("BasePart"))then return nil;end;else return nil;end;local F;if L and(L:IsA("BasePart"))then F=p(L.Position-Z.Position);else local L=Q.goalBasis[Z];if L and L.frame==Z.CFrame then F=L.forward;else F=p(Z.Size.X<Z.Size.Z*0.5 and Z.CFrame.RightVector or Z.CFrame.LookVector);local t=r.Position-Z.Position;F=if(if math.abs(U(t):Dot(F))<0.3 then if n then if n.Position then n.Position-Z.Position else t else t else t):Dot(F)<0 then-F else F;F=if L then if L.forward:Dot(F)<0 then-F else F else F;Q.goalBasis[Z]={frame=Z.CFrame,forward=F};end;end;return{goal=Z,team=P,forward=F,right=Vector3.new(-F.Z,0,F.X)};end;local function r(n,Z)Z=Z or n.right;local P,L=n.goal.CFrame,n.goal.Size;return math.max(0.5,(math.abs(P.RightVector:Dot(Z))*L.X+math.abs(P.UpVector:Dot(Z))*L.Y+math.abs(P.LookVector:Dot(Z))*L.Z)*0.5);end;local function n(Z,P)if E.Practice.IsActive()then return true;end;local L,F=E.Teams.GetActorTeamName(a[3]),E.Teams.GetActorTeamName(Z);return L~=nil and F~=nil and L~=F and not E.Match.IsGoalkeeperCharacter(P);end;local function Z(P)local L;if P.team then L=P.goal.Parent;else local F=a[6]:FindFirstChild("Lobby");L=F and(F:FindFirstChild("Practice"));end;P=L and(L:FindFirstChild("Goalkeeper"));return P and P:IsA("BasePart")and P or nil;end;local function P(L,F)local t=L.CFrame:PointToObjectSpace(F);return math.abs(t.X)<=L.Size.X*0.5 and math.abs(t.Z)<=L.Size.Z*0.5;end;local function L(F,t,b,h,l)if U(b.Position-t.Position).Magnitude>J.ClaimRange then return nil;end;t=b.Position-F.goal.Position;local A=t:Dot(F.forward);if A<r(F,F.forward)then return nil;end;local D=Z(F);if D then if not(P(D,b.Position))then return nil;end;elseif A>J.RushGoalDepth then return nil;elseif math.abs(t:Dot(F.right))>r(F)+2 then return nil;end;D=E.Physics.GetStateAtTime(b,l+J.ClaimSettleSeconds,h,{});if U(D.Position-b.Position).Magnitude>J.ClaimDrift then return nil;end;return D.Position;end;local function F(t,b,h,l,A)if U(h.Position-b.Position).Magnitude>J.DetectionRange then return false;end;if h.Velocity:Dot(t.forward)>2 then return false;end;b=Z(t);local D=b and{CFrame=b.CFrame,Size=Vector3.new(b.Size.X,100,b.Size.Z)}or{CFrame=CFrame.lookAt(t.goal.Position+t.forward*J.RushGoalDepth*0.5,t.goal.Position+t.forward*(J.RushGoalDepth*0.5+1)),Size=Vector3.new(r(t)*2+4,100,J.RushGoalDepth)};return E.Physics.GetFirstBoxEntry(h,l,D,A,J.PredictionHorizon)~=nil;end;local function t(b)local h=b.goal;local l=h.CFrame:VectorToObjectSpace(b.forward);local function b(A)local D=math.abs(A)>0.7 and J.MissFrontStuds*2 or a[5].KeeperMissMargin*2;return D;end;return{CFrame=h.CFrame,Size=h.Size+Vector3.new(b(l.X),b(l.Y),(b(l.Z)))};end;local function b(h,l)local A,D;if j(l.FlightStartedAt)then A,D="flight:",l.FlightStartedAt;else if j(l.ActionId)then A,D="action:",l.ActionId;else A,D="legacy:",l.StartedAt;end;end;if G.ballId~=h or G.kind~=A or G.value~=D then G.ballId=h;G.kind=A;G.value=D;G.key=tostring(h)..":"..A..tostring(D);end;return G.key;end;local function G()local h,l=E.Renderer.GetMatchBallId(),E.Renderer.GetOwnedUserId();if l~=nil then return{phase="OWNED",ballId=h,owner=l};end;local l,A=E.Renderer.GetAuthoritativeMovementState();if l then if not(A)then return{phase="UNAVAILABLE",ballId=h};end;else return{phase="UNAVAILABLE",ballId=h};end;if W(l.Position)then if not(W(l.Velocity))then return{phase="INVALID",ballId=h};end;else return{phase="INVALID",ballId=h};end;return{phase=l.VolleyUserId and"VOLLEY"or"MOVEMENT",state=l,world=A,ballId=h,flightKey=b(h,l)};end;-- Snapshot the same physical inputs used by native Physics.GetStateAtTime.
--- Initial* anchors take precedence: advancing a sampled display position must
--- not continuously cancel a valid queued save. Values are copied, not aliased.
-local function keeperMotionSnapshot(state,world)
- return {
-  position=state.InitialPosition or state.Position,
-  velocity=state.InitialVelocity or state.Velocity,
-  spin=state.InitialSpin or state.Spin or Vector3.zero,
-  startedAt=state.StartedAt or state.UpdatedAt,
-  mode=state.Mode,groundNormal=state.GroundNormal,groundSolid=state.GroundSolidIndex,
-  rules=Q.flightRulesRevision or 0,world=world,raw=table.clone(state),
-  identified=j(state.MovementSequence)or j(state.ActionId)or j(state.FlightStartedAt),
- }
-end
--- Server replication may advance the integration origin without changing the
--- flight. Accept that only when native physics reproduces the new origin.
--- A real deflection, changed spin, mode or boundary still retires the old plan.
-local function keeperSameMotion(left,right)
- if left==right then return true end
- if not left or not right then return false end
- if left.mode~=right.mode or left.groundNormal~=right.groundNormal
-  or left.groundSolid~=right.groundSolid or left.rules~=right.rules
-  or left.world~=right.world then return false end
- if left.position==right.position and left.velocity==right.velocity
-  and left.spin==right.spin and left.startedAt==right.startedAt then return true end
- if left.mode~='Airborne'or not left.world or not left.identified or not right.identified
-  or not j(left.startedAt)or not j(right.startedAt)then return false end
- local dt=right.startedAt-left.startedAt
- if dt<=0 or dt>.15 then return false end
- local cached=left.rebaseCheck
- if cached and cached.at==right.startedAt and cached.position==right.position
-  and cached.velocity==right.velocity and cached.spin==right.spin then return cached.accepted end
- Q.rebasePhysicsReads=(Q.rebasePhysicsReads or 0)+1
- local ok,predicted=pcall(E.Physics.GetStateAtTime,left.raw,right.startedAt,left.world,{})
- local accepted=false
- if ok and type(predicted)=='table'and predicted.Mode==right.mode
-  and W(predicted.Position)and W(predicted.Velocity)then
-  local spin=predicted.Spin or predicted.InitialSpin
-  -- Tight numerical tolerance, not a wider interception/contact allowance.
-  accepted=W(spin)and(predicted.Position-right.position).Magnitude<=.01
-   and(predicted.Velocity-right.velocity).Magnitude<=.05
-   and(spin-right.spin).Magnitude<=.01
- end
- left.rebaseCheck={at=right.startedAt,position=right.position,velocity=right.velocity,spin=right.spin,accepted=accepted}
- if accepted then Q.equivalentRebases=(Q.equivalentRebases or 0)+1 end
- return accepted
-end
-local function keeperValidState(state)
- if type(state)~='table' or not W(state.Position)or not W(state.Velocity)then return false end
- for _,key in {'InitialPosition','InitialVelocity','InitialSpin','Spin','GroundNormal'}do
-  if state[key]~=nil and not W(state[key])then return false end
- end
- for _,key in {'StartedAt','UpdatedAt','FlightStartedAt','Radius'}do
-  if state[key]~=nil and not j(state[key])then return false end
- end
- return state.Radius==nil or state.Radius>0
-end
-local function b(state,world)
- if not keeperValidState(state)then return nil end
- if not world then local _,currentWorld=E.Renderer.GetAuthoritativeMovementState();world=currentWorld end
- return {movementSequence=j(state.MovementSequence)and state.MovementSequence or nil,
-  actionId=j(state.ActionId)and state.ActionId or nil,
-  flightStartedAt=j(state.FlightStartedAt)and state.FlightStartedAt or nil,
-  radius=j(state.Radius)and state.Radius or nil,
-  blockedGoalTeam=state.BlockedGoalTeamName,lastKickerUserId=state.LastKickerUserId,
-  lastPassType=state.LastPassType,lastKickerTeam=state.LastKickerTeamName,
-  lastKickKind=state.LastKickKind,motion=keeperMotionSnapshot(state,world)}
-end
-local function h(left,right)
- if left==right then return true end
- if not left or not right then return false end
- return left.movementSequence==right.movementSequence and left.actionId==right.actionId
-  and left.flightStartedAt==right.flightStartedAt and left.radius==right.radius
-  and left.blockedGoalTeam==right.blockedGoalTeam and left.lastKickerUserId==right.lastKickerUserId
-  and left.lastPassType==right.lastPassType and left.lastKickerTeam==right.lastKickerTeam
-  and left.lastKickKind==right.lastKickKind and keeperSameMotion(left.motion,right.motion)
-end
-local function l(frame,ball)
- if not frame.sourceTrajectory then return false end
- return not h(frame.sourceTrajectory,b(ball.state,ball.world))
-end
-
-local function A(D)local e=(D.near or j(D.eta)and D.eta<=J.UrgentShotSeconds)and J.CloseShotPlannerHz or J.PlannerHz;local k=(D.plannerAnchor or D.readClock)+1/e;return if j(D.launchAt)then math.min(k,D.launchAt)else k;end;local function D(e,k)e.launchAt=k and k.kind=="DIVE"and j(k.delay)and k.delay>0 and e.readClock+k.delay or nil;end;local function e(k)local fE=k.LastKickerUserId;if a[5].KeeperFriendCheck then if type(fE)~="number"then return false;elseif fE<=0 then return false;elseif fE==a[3].UserId then return false;end;else return false;end;k=a[7][fE];if k==nil then a[7][fE]="Pending";task.spawn(function()local aE,KE=pcall(a[3].IsFriendsWithAsync,a[3],fE);if a[4].Running then a[7][fE]=aE and KE==true;end;end);return false;end;return k==true;end;local function keeperReserveSeconds()
+if getupvalue then if not(getupvalues)then return nil;end;else return nil;end;for I,I in getupvalues(E.Role.Dive)do if type(I)=="function"then if debug.info(I,"n")=="performDive"then q=I;break;end;end;end;if not(q)then return nil;end;for I=1,40,1 do local B,O=pcall(getupvalue,q,I);if not(B)then break;end;if O==E.Dive then local B,O=pcall(getupvalue,q,I+1);T=if B then if type(O)=="number"then I+1 else T else T;break;end;end;if not(T)then return nil;end;Q.diveClockFn=q;Q.diveClockIndex=T;end;local I,B=pcall(getupvalue,q,T);return I and type(B)=="number"and B or nil;end;local function q(T)if X()then if setupvalue then pcall(setupvalue,Q.diveClockFn,Q.diveClockIndex,T);end;end;end;local function T()local I=Q.recovery;if not(I)then return;end;Q.recovery=nil;pcall(E.Movement.ClearMultiplier,I.lockName);pcall(E.Movement.UnlockMovement,I.lockName);end;local function I()local B=Q.recovery;if not(B)then return;end;local O,M=os.clock(),E.Dive.Constants;if a[2]()then B.restoreAt=math.min(B.restoreAt,math.max(O,B.diveAt+M.CaughtMovementRestoreStartsAtSeconds));end;if O<B.restoreAt then return;end;local u=(O-B.restoreAt)/M.MovementRestoreSeconds;if u>=1 then T();return;end;O=E.Dash.GetRestoreEase(u);pcall(E.Movement.SetMultiplier,B.lockName,{WalkSpeed=O,JumpHeight=O});if not(B.jumpFreed)then if u*M.MovementRestoreSeconds>=M.MovementRestoreSeconds-E.Dash.Constants.JumpRestoreLeadSeconds then B.jumpFreed=true;pcall(E.Movement.SetJumpStateBlocked,B.lockName,false);end;end;end;local function B(O,M)local u=Q.motionLease;if u then if M then if u~=M then return;end;end;else return;end;Q.motionLease=nil;M=u.controller;if Q.controller==M then Q.controller=nil;end;u.closed=true;if M then if O then pcall(M.Cancel);end;end;if u.lockHeld then u.lockHeld=false;if if O then not O else u.diveAt then T();Q.recovery={lockName=u.lockName,diveAt=u.diveAt,restoreAt=u.diveAt+E.Dive.Constants.MovementRestoreStartsAtSeconds};else pcall(E.Movement.UnlockMovement,u.lockName);end;end;end;local function O()local M=Q.motionLease;if not(M)then return;end;if M.root.Parent then if a[3].Character~=M.character then B(true,M);return;end;else B(true,M);return;end;local u=M.controller;if u then if type(u.IsActive)=="function"then local C,V=pcall(u.IsActive);if C then if V==false then B(false,M);return;end;end;end;end;if os.clock()>=M.deadline then B(true,M);end;end;local function M()local u=Q.jump;if u then if not(u.latch)then return;end;else return;end;if not(y())then E.Movement.ReleaseJump();end;u.latch=false;end;local function u()local C=Q.jump;if C then if C.phase~="QUEUED"then return false;end;else return false;end;if not(y())then Q.jumpBlockOwned=true;local C,V=pcall(E.Movement.SetJumpStateBlocked,"GoalkeeperSave.Queue",true),pcall(E.Movement.SetJumpStateBlocked,"GoalkeeperSave.Queue",false);Q.jumpBlockOwned=not V;assert(C and V);end;M();Q.jump=nil;return true;end;local function C(V,w)local r=a[4].Running and a[5].AutoGoalkeeper and not Q.failed and a[3].Character==V and w.Health>0 and E.Match.IsGoalkeeperCharacter(V)and os.clock()>=Q.manualActionUntil;return r;end;local function V(w,r)if E.Controllers.IsSuspended(w)then return true;end;local n;if type(E.Ragdoll.IsLocallyRagdolled)=="function"then n=E.Ragdoll.IsLocallyRagdolled(a[3]);else if type(E.Ragdoll.IsActorRagdolled)=="function"then n=E.Ragdoll.IsActorRagdolled(a[3],w);else if type(E.Ragdoll.IsEnabled)=="function"then n=E.Ragdoll.IsEnabled(w);else return true;end;end;end;w=n or E.Freeze.IsFrozen()or E.Replay.IsActive()or E.Slide.IsSlideTackling()or E.Dodge.IsDribbling()or E.Dive.IsDiveConstraintActive(r)or E.Locks.HasGoalkeeperDiveBlock(a[3],E.Renderer.GetVolleyLockUserId())or#E.Movement.GetZeroWalkSpeedSources()>0;return w;end;local function w(r,n)local Z=E.Practice.GetDefendedGoalPart();local P,L;if Z then else P=E.Teams.GetActorTeamName(a[3]);if not(P)then return nil;end;local F=a[6]:FindFirstChild("Map");local t=F and(F:FindFirstChild("Data"));local F,b=t and(t:FindFirstChild(P)),t and t:FindFirstChild(E.Match.GetOpposingTeamName(P));Z,L=F and(F:FindFirstChild("Goal")),b and(b:FindFirstChild("Goal"));end;if Z then if not(Z:IsA("BasePart"))then return nil;end;else return nil;end;local F;if L and(L:IsA("BasePart"))then F=p(L.Position-Z.Position);else local L=Q.goalBasis[Z];if L and L.frame==Z.CFrame then F=L.forward;else F=p(Z.Size.X<Z.Size.Z*0.5 and Z.CFrame.RightVector or Z.CFrame.LookVector);local t=r.Position-Z.Position;F=if(if math.abs(U(t):Dot(F))<0.3 then if n then if n.Position then n.Position-Z.Position else t else t else t):Dot(F)<0 then-F else F;F=if L then if L.forward:Dot(F)<0 then-F else F else F;Q.goalBasis[Z]={frame=Z.CFrame,forward=F};end;end;return{goal=Z,team=P,forward=F,right=Vector3.new(-F.Z,0,F.X)};end;local function r(n,Z)Z=Z or n.right;local P,L=n.goal.CFrame,n.goal.Size;return math.max(0.5,(math.abs(P.RightVector:Dot(Z))*L.X+math.abs(P.UpVector:Dot(Z))*L.Y+math.abs(P.LookVector:Dot(Z))*L.Z)*0.5);end;local function n(Z,P)if E.Practice.IsActive()then return true;end;local L,F=E.Teams.GetActorTeamName(a[3]),E.Teams.GetActorTeamName(Z);return L~=nil and F~=nil and L~=F and not E.Match.IsGoalkeeperCharacter(P);end;local function Z(P)local L;if P.team then L=P.goal.Parent;else local F=a[6]:FindFirstChild("Lobby");L=F and(F:FindFirstChild("Practice"));end;P=L and(L:FindFirstChild("Goalkeeper"));return P and P:IsA("BasePart")and P or nil;end;local function P(L,F)local t=L.CFrame:PointToObjectSpace(F);return math.abs(t.X)<=L.Size.X*0.5 and math.abs(t.Z)<=L.Size.Z*0.5;end;local function L(F,t,b,h,l)if U(b.Position-t.Position).Magnitude>J.ClaimRange then return nil;end;t=b.Position-F.goal.Position;local A=t:Dot(F.forward);if A<r(F,F.forward)then return nil;end;local D=Z(F);if D then if not(P(D,b.Position))then return nil;end;elseif A>J.RushGoalDepth then return nil;elseif math.abs(t:Dot(F.right))>r(F)+2 then return nil;end;D=E.Physics.GetStateAtTime(b,l+J.ClaimSettleSeconds,h,{});if U(D.Position-b.Position).Magnitude>J.ClaimDrift then return nil;end;return D.Position;end;local function F(t,b,h,l,A)if U(h.Position-b.Position).Magnitude>J.DetectionRange then return false;end;if h.Velocity:Dot(t.forward)>2 then return false;end;b=Z(t);local D=b and{CFrame=b.CFrame,Size=Vector3.new(b.Size.X,100,b.Size.Z)}or{CFrame=CFrame.lookAt(t.goal.Position+t.forward*J.RushGoalDepth*0.5,t.goal.Position+t.forward*(J.RushGoalDepth*0.5+1)),Size=Vector3.new(r(t)*2+4,100,J.RushGoalDepth)};return E.Physics.GetFirstBoxEntry(h,l,D,A,J.PredictionHorizon)~=nil;end;local function t(b)local h=b.goal;local l=h.CFrame:VectorToObjectSpace(b.forward);local function b(A)local D=math.abs(A)>0.7 and J.MissFrontStuds*2 or a[5].KeeperMissMargin*2;return D;end;return{CFrame=h.CFrame,Size=h.Size+Vector3.new(b(l.X),b(l.Y),(b(l.Z)))};end;local function b(h,l)local A,D;if j(l.FlightStartedAt)then A,D="flight:",l.FlightStartedAt;else if j(l.ActionId)then A,D="action:",l.ActionId;else A,D="legacy:",l.StartedAt;end;end;if G.ballId~=h or G.kind~=A or G.value~=D then G.ballId=h;G.kind=A;G.value=D;G.key=tostring(h)..":"..A..tostring(D);end;return G.key;end;local function G()local h,l=E.Renderer.GetMatchBallId(),E.Renderer.GetOwnedUserId();if l~=nil then return{phase="OWNED",ballId=h,owner=l};end;local l,A=E.Renderer.GetAuthoritativeMovementState();if l then if not(A)then return{phase="UNAVAILABLE",ballId=h};end;else return{phase="UNAVAILABLE",ballId=h};end;if W(l.Position)then if not(W(l.Velocity))then return{phase="INVALID",ballId=h};end;else return{phase="INVALID",ballId=h};end;return{phase=l.VolleyUserId and"VOLLEY"or"MOVEMENT",state=l,world=A,ballId=h,flightKey=b(h,l)};end;local function b(h)if h then if W(h.Position)then if not(W(h.Velocity))then return nil;end;else return nil;end;else return nil;end;return{movementSequence=j(h.MovementSequence)and h.MovementSequence or nil,actionId=j(h.ActionId)and h.ActionId or nil,flightStartedAt=j(h.FlightStartedAt)and h.FlightStartedAt or nil,radius=j(h.Radius)and h.Radius or nil,blockedGoalTeam=h.BlockedGoalTeamName,lastKickerUserId=h.LastKickerUserId,lastPassType=h.LastPassType,lastKickerTeam=h.LastKickerTeamName,lastKickKind=h.LastKickKind};end;local function h(l,A)if l==A then return true;end;if l then if not(A)then return false;end;else return false;end;return l.movementSequence==A.movementSequence and l.actionId==A.actionId and l.flightStartedAt==A.flightStartedAt and l.radius==A.radius and l.blockedGoalTeam==A.blockedGoalTeam and l.lastKickerUserId==A.lastKickerUserId and l.lastPassType==A.lastPassType and l.lastKickerTeam==A.lastKickerTeam and l.lastKickKind==A.lastKickKind;end;local function l(A,D)local e,k=A.sourceTrajectory,D.state;if e then if not(k)then return false;end;else return false;end;if W(k.Position)then if not(W(k.Velocity))then return true;end;else return true;end;local A,D,fE,aE=j(k.MovementSequence)and k.MovementSequence or nil,j(k.ActionId)and k.ActionId or nil,j(k.FlightStartedAt)and k.FlightStartedAt or nil,j(k.Radius)and k.Radius or nil;return e.movementSequence~=A or e.actionId~=D or e.flightStartedAt~=fE or e.radius~=aE or e.blockedGoalTeam~=k.BlockedGoalTeamName or e.lastKickerUserId~=k.LastKickerUserId or e.lastPassType~=k.LastPassType or e.lastKickerTeam~=k.LastKickerTeamName or e.lastKickKind~=k.LastKickKind;end;local function A(D)local e=(D.near or j(D.eta)and D.eta<=J.UrgentShotSeconds)and J.CloseShotPlannerHz or J.PlannerHz;local k=(D.plannerAnchor or D.readClock)+1/e;return if j(D.launchAt)then math.min(k,D.launchAt)else k;end;local function D(e,k)e.launchAt=k and k.kind=="DIVE"and j(k.delay)and k.delay>0 and e.readClock+k.delay or nil;end;local function e(k)local fE=k.LastKickerUserId;if a[5].KeeperFriendCheck then if type(fE)~="number"then return false;elseif fE<=0 then return false;elseif fE==a[3].UserId then return false;end;else return false;end;k=a[7][fE];if k==nil then a[7][fE]="Pending";task.spawn(function()local aE,KE=pcall(a[3].IsFriendsWithAsync,a[3],fE);if a[4].Running then a[7][fE]=aE and KE==true;end;end);return false;end;return k==true;end;local function keeperReserveSeconds()
  local ms=a[5].KeeperSaveReserveMs;
  if not j(ms)then ms=45;end;
  return math.clamp(ms,0,200)/1000;
 end;
 local function k(fE,aE,KE)
  J.GoalMarginSeconds=keeperReserveSeconds();
- local SE,_E=os.clock(),G();if _E.phase~="MOVEMENT"then return nil;end;local YE,dE=_E.state,_E.world;if not keeperValidState(YE)then Q.invalidTrajectoryReads=(Q.invalidTrajectoryReads or 0)+1;return nil;end;local vE=w(aE,YE);if not(vE)then return nil;end;local xE=E.Clock.GetSmoothedServerTime();if not(j(xE))then return nil;end;if j(YE.UpdatedAt)and YE.UpdatedAt>xE+0.1 or j(YE.StartedAt)and YE.StartedAt>xE+0.1 then
- Q.futureTrajectoryReads=(Q.futureTrajectoryReads or 0)+1;return nil;
-end;
-if j(YE.UpdatedAt)then xE=math.max(xE,YE.UpdatedAt);end;
-if j(YE.StartedAt)then xE=math.max(xE,YE.StartedAt);end;local keeperDiveDistance=type(E.Dive.GetDistance)=='function'and E.Dive.GetDistance(fE)or E.Dive.Constants.Distance;
-if keeperDiveDistance~=nil and(not j(keeperDiveDistance)or keeperDiveDistance<0)then return nil;end;
-local sE,RE=a[5].KeeperStyle=="Legit",0;if sE then local cE,mE=pcall(a[3].GetNetworkPing,a[3]);RE=cE and j(mE)and math.clamp(mE*0.5+0.015,0.05,0.15)or 0.065;xE=xE+RE;else end;local cE=E.Physics.GetStateAtTime(YE,xE,dE,{});if type(cE)~="table"then return nil;elseif W(cE.Position)then if not(W(cE.Velocity))then return nil;end;else return nil;end;local mE=cE.Radius or E.Physics.BallRadius;if j(mE)then if mE<=0 then return nil;end;else return nil;end;local JE,EE,QE,GE,UE,NE,gE=e(YE),YE.LastKickerUserId==a[3].UserId or vE.team~=nil and YE.LastKickerTeamName==vE.team,YE.LastKickKind==E.Actions.Kinds.RainbowFlick,YE.LastKickKind==E.Actions.KickKinds.Pass or YE.LastPassType~=nil and YE.LastPassType~=E.Actions.PassTypes.Shot;if JE then else if vE.team and YE.BlockedGoalTeamName==vE.team and type(E.Match.AreOwnGoalsEnabled)=="function"and not E.Match.AreOwnGoalsEnabled()then else local e,zE=E.Prediction.GetGoalCrossing(cE,dE,vE.goal,xE,E.Prediction.Constants.GoalCrossingMaximumPredictionSeconds);local jE=e==nil and a[5].KeeperReactToMisses;if a[5].KeeperReactToMisses and(jE or e~=nil and sE)then if EE then UE,NE=e,zE;else if GE then UE,NE=e,zE;else if QE then UE,NE=e,zE;else if U(cE.Velocity).Magnitude>=J.MissMinimumSpeed then if cE.Velocity:Dot(vE.forward)<0 then local jE,WE=E.Physics.GetFirstBoxEntry(cE,dE,t(vE),xE,J.PredictionHorizon);if jE~=nil and(e==nil or j(WE)and j(zE)and WE>xE and WE<zE-J.LegitBounceGap)then local t=true;UE,NE,gE=jE,WE,t;else UE,NE=e,zE;end;else UE,NE=e,zE;end;else UE,NE=e,zE;end;end;end;end;else UE,NE=e,zE;end;end;end;if UE~=nil then if W(UE)then if not(j(NE))then return nil;end;else return nil;end;end;local t,e=UE and NE-xE or nil,not sE;local zE=(if sE then e else not JE)and(if t then t>J.PredictionHorizon else not t)and L(vE,aE,cE,dE,xE)or nil;local L,jE,WE=(if sE then e else not JE)and not EE and not zE and(if t then t>J.PredictionHorizon else not t)and(F(vE,aE,cE,dE,xE)),E.Controllers.GetHumanoidState(fE,KE),E.Grounding.GetStandingY(KE,aE);WE=if j(WE)then WE else aE.Position.Y;e=a[6].CurrentCamera;JE={diveDistance=keeperDiveDistance,character=fE,root=aE,humanoid=KE,rootCF=aE.CFrame,legit=sE,lead=RE,cameraCF=e and e.CFrame or aE.CFrame,look=p(aE.CFrame.LookVector),velocity=aE.AssemblyLinearVelocity,movementVelocity=U(E.Controllers.GetLocomotionVelocity(fE,KE)),floorY=WE,landed=E.Controllers.IsLanded(fE,KE),receiveAirborne=jE==Enum.HumanoidStateType.Jumping or jE==Enum.HumanoidStateType.Freefall,jumpSpeed=KE.UseJumpPower and KE.JumpPower or math.sqrt(math.max(0,2*a[6].Gravity*KE.JumpHeight)),gravity=a[6].Gravity,state=cE,source=YE,world=dE,at=xE,readClock=SE,sourceTrajectory=b(YE,dE),lastKickerUserId=YE.LastKickerUserId,flick=QE,flickControlUntil=QE and(j(YE.FlightStartedAt)and YE.FlightStartedAt or xE)+E.Flick.Constants.SelfDeliveryControlSeconds or nil,pass=GE,ownThrow=YE.LastKickerUserId==a[3].UserId and YE.LastPassType==E.Actions.PassTypes.Throw,context=vE,ballId=_E.ballId,flightKey=_E.flightKey,goalPosition=UE,goalTime=NE,miss=gE,eta=t or(zE or L)and math.huge or nil,loose=zE~=nil,settle=zE,intercept=L,near=U(cE.Position-aE.Position).Magnitude<=J.CoverageRange,radius=mE};return JE;end;
--- Final read is deliberately cheap: authoritative state/identity and the same
--- native physical signature, not another trajectory search or visual sample.
-local function keeperFinalFlightCurrent(frame)
- local elapsed=os.clock()-frame.readClock
- local reason
- if elapsed<0 or elapsed>.09 then
-  reason='flight calculation expired'
- elseif frame.goalPosition and j(frame.eta)and frame.eta<=elapsed then
-  reason='goal crossing already elapsed'
- elseif frame.diveDistance~=nil and type(E.Dive.GetDistance)=='function'
-  and E.Dive.GetDistance(frame.character)~=frame.diveDistance then
-  reason='native Dive distance changed'
- else
-  local ball=G()
-  if ball.phase~='MOVEMENT' then reason='ball no longer in released flight'
-  elseif ball.ballId~=frame.ballId or ball.flightKey~=frame.flightKey then reason='ball or flight changed'
-  elseif ball.world~=frame.world then reason='boundary world changed'
-  elseif l(frame,ball)then reason='physical trajectory changed'
-  end
- end
- if reason then
-  Q.finalFlightRejects=(Q.finalFlightRejects or 0)+1
-  Q.lastFinalFlightRejection=reason
-  Q.lastFrame=nil;Q.keeperWait=nil;Q.lockThreat=nil;Q.nextPlanAt=0
-  return false
- end
- return true
-end
-
-local function L(F,t)local e=if F.landed then 0 else math.max(F.floorY-F.rootCF.Position.Y,F.velocity.Y*t-0.5*F.gravity*t*t);return F.rootCF+F.movementVelocity*t+Vector3.new(0,e,0);end;local function F(t)if not(t.receiveAirborne)then return 0;end;local e,fE=math.max(0,t.rootCF.Position.Y-t.floorY),t.velocity.Y;if t.gravity>0 then local aE=math.sqrt(fE*fE+2*t.gravity*e);if fE<0 then return 2*e/(aE-fE);end;return(fE+aE)/t.gravity;end;return fE<0 and e/-fE or math.huge;end;local function t(e,fE,aE)local KE=math.max(0,fE-aE);aE=math.max(0,e.jumpSpeed*KE-0.5*e.gravity*KE*KE);return e.rootCF+e.movementVelocity*fE+Vector3.new(0,aE,0);end;local function e(fE)local aE=fE.assist;return aE and aE.YawRadians~=0 and E.Dive.RotateFlatDirection(fE.direction,aE.YawRadians)or fE.direction;end;local keeperCarrierDirection=e;local function fE(aE,KE,SE)local _E,YE,dE=math.max(0,SE-KE.delay),KE.assist,E.Dive.Constants;local vE,xE,sE,RE=(aE.carrierDistance or aE.diveDistance or dE.Distance)+(YE and YE.ExtraDistance or 0),YE and YE.InitialVerticalVelocity or dE.InitialVerticalVelocity,YE and YE.Gravity or dE.GravityStudsPerSecondSquared,e(KE);SE,dE=E.Dive.GetTravel(_E*(YE and YE.TravelScale or 1),vE),math.max(aE.floorY-KE.origin.Position.Y,xE*_E+0.5*sE*_E*_E);return KE.origin+RE*SE+Vector3.new(0,dE,0);end;local function aE(KE,SE,_E)if SE.kind=="HOLD"then return L(KE,_E);end;if SE.kind=="JUMP"then return t(KE,_E,SE.queueDelay);end;return fE(KE,SE,_E);end;local function KE(SE,_E)local YE={{t=0,p=SE.state.Position}};if j(_E)then if _E<=0 then return YE;end;else return YE;end;local dE=J.SampleStep;dE=if SE.eta then if SE.eta<=J.UrgentShotSeconds then math.min(dE,0.005)else dE else dE;local vE,xE,sE,RE,cE={},{},0,false,SE.state;while sE<_E-1.0E-6 do sE=math.min(_E,sE+dE);if RE then else cE=E.Physics.GetStateAtTime(cE,SE.at+sE,SE.world,cE==vE and xE or vE);RE=cE.Mode=="Resting"and type(E.Physics.IsStateSettled)=="function"and E.Physics.IsStateSettled(cE,SE.world);end;table.insert(YE,{t=sE,p=cE.Position});end;return YE;end;local function SE(_E,YE)return{Size=_E.Size+Vector3.new(YE,YE,YE),CFrameOffset=_E.CFrameOffset,Shape=_E.Shape};end;local function _E(YE,dE,vE)if dE.kind=="HOLD"then return E.Hitboxes.ExtendToFeet(vE and E.Hitboxes.GoalkeeperAirReceive or E.Hitboxes.Receive,YE.humanoid,YE.root);end;if dE.kind=="JUMP"then return E.Hitboxes.ExtendToFeet(E.Hitboxes.GoalkeeperAirReceive,YE.humanoid,YE.root);end;dE=SE(E.Hitboxes.AirReceive,math.max(E.Contacts.Constants.ContactPadding or 1.25,YE.radius*2));dE.Size=dE.Size+Vector3.zAxis*(E.Dive.Constants.SaveReachStuds*2);return dE;end;local function SE(YE,dE)local vE,xE=E.Hitboxes.AirReceive,E.Contacts.Constants.ContactPadding or 1.25;if(if vE then not W(vE.Size)else not vE)or vE.Size.X<=0 or vE.Size.Y<=0 or vE.Size.Z<=0 or not j(xE)then return nil,nil;elseif xE<0 then return nil,nil;elseif j(YE.radius)then if YE.radius<=0 then return nil,nil;elseif typeof(vE.CFrameOffset)~="CFrame"then return nil,nil;elseif W(vE.CFrameOffset.Position)then if typeof(dE.origin)~="CFrame"then return nil,nil;elseif not(W(dE.origin.Position))then return nil,nil;end;else return nil,nil;end;else return nil,nil;end;xE=math.max(1.25,xE,YE.radius*2);local sE,RE=(vE.Size+Vector3.new(xE,xE,xE)+Vector3.zAxis*(E.Dive.Constants.SaveReachStuds*2))*0.5,CFrame.lookAt(dE.origin.Position,dE.origin.Position+e(dE));YE=RE*vE.CFrameOffset;local xE,cE,mE,JE=YE.RightVector,YE.UpVector,YE.LookVector,RE:VectorToWorldSpace(vE.CFrameOffset.Position);if W(xE)then if W(cE)then if W(mE)then if not(W(JE))then return nil,nil;end;else return nil,nil;end;else return nil,nil;end;else return nil,nil;end;vE=dE.origin.Position;RE=0.01+math.max(math.abs(vE.X),math.abs(vE.Y),math.abs(vE.Z))*1.0E-6;vE=Vector3.new(math.abs(xE.X)*sE.X+math.abs(cE.X)*sE.Y+math.abs(mE.X)*sE.Z+RE,math.abs(xE.Y)*sE.X+math.abs(cE.Y)*sE.Y+math.abs(mE.Y)*sE.Z+RE,math.abs(xE.Z)*sE.X+math.abs(cE.Z)*sE.Y+math.abs(mE.Z)*sE.Z+RE);if not(W(vE))then return nil,nil;end;return JE,vE;end;local function YE(dE,vE,xE,sE)local RE=vE.kind=="DIVE"or vE.kind=="JUMP_DIVE";local cE,mE=RE and vE.delay or(vE.kind=="JUMP"and vE.queueDelay+J.SampleStep or 0),math.min(dE.eta-J.GoalMarginSeconds,RE and vE.delay+E.Dive.Constants.SaveWindowSeconds or J.PredictionHorizon);mE=if vE.kind=="JUMP"then if dE.gravity>0 then math.min(mE,vE.queueDelay+2*dE.jumpSpeed/dE.gravity)else mE else mE;if mE<=cE then return nil;end;local JE,EE=_E(dE,vE),vE.kind=="HOLD"and F(dE)or 0;local QE,GE,UE,NE,gE=EE>0 and _E(dE,vE,true)or nil,math.huge;if RE then local _E,zE=SE(dE,vE);gE={BallRadius=dE.radius,DiveDirection=e(vE)};UE,NE=_E,zE;else end;local SE,_E,zE=#xE;local jE;local WE,pE=0;for HE=2,SE,1 do local SE,yE=xE[HE-1],xE[HE];if yE.t>cE then if SE.t<mE then local xE,oE=math.max(cE,SE.t),math.min(mE,yE.t);local cE,iE,XE,qE,TE,IE=_E,zE,GE,jE,WE,pE;while xE<oE do HE=QE~=nil and xE<EE;local BE,OE,ME=HE and math.min(oE,EE)or oE,HE and QE or JE,yE.t-SE.t;local JE,QE,oE,uE=SE.p:Lerp(yE.p,(xE-SE.t)/ME),SE.p:Lerp(yE.p,(BE-SE.t)/ME),cE==xE and iE or aE(dE,vE,xE),aE(dE,vE,BE);ME=nil;local aE=true;if NE then if UE then local SE=QE-uE.Position-UE;local vE,CE,VE,wE=math.max(math.abs(SE.X)-NE.X,0),math.max(math.abs(SE.Y)-NE.Y,0),math.max(math.abs(SE.Z)-NE.Z,0),math.max(XE,1.0E-4);local rE=not(vE*vE+CE*CE+VE*VE>wE*wE);ME,aE=SE,rE;else end;else end;if aE and(if RE then QE.Y-uE.Position.Y<=E.Dive.Constants.MaximumSaveHeight else not RE)then local aE=RE and CFrame.lookAt(uE.Position,uE.Position+gE.DiveDirection)or uE;local SE,vE=E.Hitboxes.GetMissVector(aE*OE.CFrameOffset,OE,QE);if SE.Magnitude<XE then XE,qE=SE.Magnitude,BE;else end;if SE.Magnitude<1.0E-4 then aE=OE.Size*0.5;local SE=math.sqrt((vE.X/aE.X)^2+(vE.Z/aE.Z)^2);TE=math.max(TE,1-math.max(SE,math.abs(vE.Y/aE.Y)));else end;else end;local aE;if RE then local SE=if IE then xE<IE else not IE;if SE then if NE then if UE then if ME then local vE=JE-oE.Position-UE;SE=not(vE.X>NE.X and ME.X>NE.X or vE.X<-NE.X and ME.X<-NE.X or vE.Y>NE.Y and ME.Y>NE.Y or vE.Y<-NE.Y and ME.Y<-NE.Y or vE.Z>NE.Z and ME.Z>NE.Z or vE.Z<-NE.Z and ME.Z<-NE.Z);else end;else end;else end;else end;if SE then if gE then gE.StartRootCFrame=oE;gE.EndRootCFrame=uE;local SE=E.Contacts.FindDiveSaveContact(a[3],JE,QE,gE);aE=SE and SE.Alpha;else end;else end;else N.CFrame=uE;aE=E.Hitboxes.GetSegmentEnterAlpha(N,OE,JE+uE.Position-oE.Position,QE);end;if j(aE)then if aE>=0 then if aE<=1 then oE=xE+(BE-xE)*aE;if if HE then oE<EE else not HE then if oE<dE.eta-J.GoalMarginSeconds-1.0E-6 then IE=IE and math.min(IE,oE)or oE;JE=0;XE=JE;else end;else end;else end;else end;else end;xE,cE,iE=BE,BE,uE;end;_E,zE,GE,jE,WE,pE=cE,iE,XE,qE,TE,IE;else end;else end;if yE.t>=mE then break;end;end;if sE then if pE then if GE==math.huge then return nil;end;else return nil;end;elseif GE==math.huge then return nil;end;return{time=pE,miss=GE,clearance=math.max(0,WE),closest=pE or jE};end;local function aE(SE)if SE.legit then return SE.cameraCF,SE.look;end;return CFrame.lookAt(SE.rootCF.Position,SE.rootCF.Position+SE.context.forward),SE.context.forward;end;local function SE(_E)local dE=_E.sides;if dE then else local vE,xE,sE,RE=-math.huge,"R",math.huge,"L";for cE,mE in s,nil,nil do cE=E.Dive.GetWorldDirection(E.Dive.GetDirectionChoiceByName(mE),_E.cameraCF,_E.look):Dot(_E.context.right);if cE>vE then vE,xE=cE,mE;else end;if cE<sE then sE,RE=cE,mE;else end;end;dE={RE,xE};_E.sides=dE;end;return dE;end;local function _E(dE)if dE.legit then return SE(dE);end;local SE=x[a[5].KeeperDiveFilter];if SE then return SE;end;if a[5].KeeperBackRecovery then if not(dE.ownThrow)then local SE,vE=dE.state.Position,dE.rootCF.Position;if(SE-vE):Dot(dE.context.forward)<-1 then return v;elseif SE.Y-vE.Y>E.Hitboxes.AirReceive.Size.Y*0.5 then return v;elseif dE.eta then if dE.eta<=J.UrgentShotSeconds then return v;end;end;end;end;return d;end;local function SE(dE,vE,xE,sE)local RE,cE=aE(dE);local mE=E.Dive.GetDirectionChoiceByName(sE);return{kind=vE,delay=xE,name=sE,choice=mE,direction=E.Dive.GetWorldDirection(mE,RE,cE),origin=vE=="JUMP_DIVE"and t(dE,xE,Q.queueEstimate)or L(dE,xE),basis=RE,queueDelay=Q.queueEstimate};end;local function L(t,dE)if t.kind=="HOLD"then return-10;end;local vE=t.kind=="JUMP_DIVE"and 2 or(t.kind=="JUMP"and 0.9 or 1);return(if t.name=="B"then vE+0.18 else if t.name=="LB"then vE+0.18 else if t.name=="RB"then vE+0.18 else vE)+t.delay*0.8-dE.clearance*0.7+dE.time*0.05;end;local function t(dE,vE)local xE=dE.lead or 0;local sE=E.Assist.GetAssist(xE>0 and dE.source or dE.state,dE.world,{CFrame=vE.origin,Position=vE.origin.Position,Parent=dE.character},vE.direction,dE.at+vE.delay-xE);if not(sE)then return nil;end;sE=table.clone(sE);if vE.kind=="DIVE"then if vE.delay==0 then E.Assist.DropBlockedLaunchYaw(dE.root,vE.direction,sE);end;end;return sE;end;local function dE(vE,xE,sE,RE,cE,mE)local JE=mE or(SE(vE,xE,sE,RE));JE.useAssist=false;local EE;if mE then EE=JE.rawContact;JE.rawContact=nil;else EE=YE(vE,JE,cE,false);if xE=="DIVE"then if sE==0 then vE.immediate=vE.immediate or{};vE.immediate[RE]=EE or false;end;end;end;mE=nil;if EE then if EE.time then JE.contact=EE;JE.score=L(JE,EE);mE=JE;else end;else end;RE=EE and EE.miss<=J.AssistReachLimit and t(vE,JE);if RE then xE=table.clone(JE);xE.assist=RE;xE.useAssist=true;sE=YE(vE,xE,cE,true);if sE then xE.contact=sE;xE.score=L(xE,sE);mE=if mE then if vE.legit then xE else if xE.score<mE.score-0.001 then xE else mE else xE;else mE=if vE.legit then nil else mE;end;else end;return mE;end;local function vE(xE,sE)if xE.score~=sE.score then return xE.score<sE.score;end;if xE.contact.time~=sE.contact.time then return xE.contact.time<sE.contact.time;end;return(xE.name or xE.kind)<(sE.name or sE.kind);end;local function xE(sE,RE)local cE,mE=sE.rawMiss+(sE.kind=="JUMP_DIVE"and 0.1 or 0)+sE.delay*0.2,RE.rawMiss+(RE.kind=="JUMP_DIVE"and 0.1 or 0)+RE.delay*0.2;if cE~=mE then return cE<mE;end;return sE.name<RE.name;end;local function sE(RE,cE,mE)local JE,EE,QE,GE=E.Hitboxes.AirReceive,E.Assist.Constants and E.Assist.Constants.MaximumExtraReachStuds,(RE.diveDistance or E.Dive.Constants.Distance),E.Contacts.Constants.ContactPadding or 1.25;local UE=j(EE);if(if UE then EE<0 else not UE)or not j(QE)or QE<0 or not j(GE)then return true;elseif GE<0 then return true;elseif j(RE.radius)then if RE.radius<=0 then return true;elseif j(mE)then if mE<=0 then return true;elseif W(RE.rootCF.Position)then if W(RE.movementVelocity)then if JE then if W(JE.Size)then if JE.Size.X<=0 then return true;elseif JE.Size.Y<=0 then return true;elseif JE.Size.Z<=0 then return true;elseif typeof(JE.CFrameOffset)~="CFrame"then return true;elseif W(JE.CFrameOffset.Position)then if#cE<2 then return true;end;else return true;end;else return true;end;else return true;end;else return true;end;else return true;end;else return true;end;else return true;end;GE=math.max(1.25,GE,RE.radius*2);local NE,gE=QE+EE+(JE.Size+Vector3.new(GE,GE,GE)).Magnitude*0.5+JE.CFrameOffset.Position.Magnitude+E.Dive.Constants.SaveReachStuds+0.05,RE.rootCF.Position;JE=gE+RE.movementVelocity*mE;if j(NE)then if not(W(JE))then return true;end;else return true;end;UE,EE,RE,mE=math.huge,-math.huge,math.huge;mE=-math.huge;for QE,GE in cE,nil,nil do QE=GE.p;if not(W(QE))then return true;end;UE,EE,RE=math.min(UE,QE.X),math.max(EE,QE.X),math.min(RE,QE.Z);mE=math.max(mE,QE.Z);end;return not(EE<math.min(gE.X,JE.X)-NE or UE>math.max(gE.X,JE.X)+NE or mE<math.min(gE.Z,JE.Z)-NE or RE>math.max(gE.Z,JE.Z)+NE);end;local function RE(cE,mE,JE)local EE,QE=E.Hitboxes.AirReceive,E.Assist.Constants or{};local GE,UE,NE=(cE.diveDistance or E.Dive.Constants.Distance)+(QE.MaximumExtraReachStuds or 0),math.max(1.25,E.Contacts.Constants.ContactPadding or 1.25,cE.radius*2),EE.CFrameOffset.Position;local gE,zE=Vector2.new(EE.Size.X+UE,EE.Size.Z+UE).Magnitude*0.5+Vector2.new(NE.X,NE.Z).Magnitude+E.Dive.Constants.SaveReachStuds+0.55+cE.movementVelocity.Magnitude*0.4,math.sin(math.rad(math.clamp(QE.MaximumYawDegrees or 90,0,90)));if j(gE)then if j(GE)then if not(j(zE))then return mE;end;else return mE;end;else return mE;end;EE,NE,QE=U(cE.rootCF.Position),aE(cE);cE={};for aE,jE in mE,nil,nil do UE=U(E.Dive.GetWorldDirection(E.Dive.GetDirectionChoiceByName(jE),NE,QE));aE=UE.Magnitude<0.001;if aE then table.insert(cE,jE);else UE=UE.Unit;for mE,QE in JE,nil,nil do mE=U(QE.p)-EE;QE=math.clamp(mE:Dot(UE),0,GE);if(mE-UE*QE).Magnitude<=gE+QE*zE then aE=true;break;end;end;if aE then table.insert(cE,jE);end;end;end;return cE;end;local function aE(cE,mE)local JE=cE.airborne and math.max(cE.floor-cE.cf.Position.Y,cE.velocity.Y*mE-0.5*cE.gravity*mE*mE)or 0;return cE.cf+cE.horizontal*mE+Vector3.new(0,JE,0);end;local function cE(mE,JE,EE,QE,GE)if JE==mE.character then return nil;elseif JE.Parent then if E.Motion.GetContext(JE)~=E.Motion.GetContext(mE.character)then return nil;end;else return nil;end;local UE,NE=JE:FindFirstChildOfClass("Humanoid"),type(E.Motion.GetQueryRoot)=="function"and E.Motion.GetQueryRoot(JE)or JE:FindFirstChild("HumanoidRootPart");if UE then if UE.Health<=0 then return nil;elseif NE then if not(NE.Parent)then return nil;end;else return nil;end;else return nil;end;EE=EE or E.Actors.GetFromCharacter(JE);if E.Ragdoll.IsActorRagdolled(EE,JE)then return nil;end;local gE,zE=E.Motion.GetCFrame(JE),E.Motion.GetVelocity(JE)or NE.AssemblyLinearVelocity;if typeof(gE)~="CFrame"then return nil;elseif W(gE.Position)then if not(W(zE))then return nil;end;else return nil;end;local jE=E.Controllers.GetHumanoidState(JE,UE);local WE,pE=jE==Enum.HumanoidStateType.Jumping or jE==Enum.HumanoidStateType.Freefall,E.Grounding.GetStandingY(UE,NE);pE=if j(pE)then pE else gE.Position.Y;jE={cf=gE,velocity=zE,horizontal=U(zE),floor=pE,airborne=WE,gravity=math.max(0,mE.gravity)};local HE,yE,oE=WE and F({receiveAirborne=true,rootCF=gE,velocity=zE,floorY=pE,gravity=jE.gravity})or 0,E.Hitboxes.ExtendToFeet(E.Hitboxes.Receive,UE,NE),WE and E.Hitboxes.ExtendToFeet(E.Match.IsGoalkeeperCharacter(JE)and E.Hitboxes.GoalkeeperAirReceive or E.Hitboxes.AirReceive,UE,NE)or nil;JE=oE or yE;N.CFrame=gE;UE,NE,WE=EE and j(EE.UserId)and EE.UserId==mE.lastKickerUserId and E.Hitboxes.ContainsPoint(N,JE,QE[1].p),JE.Size.Magnitude*0.5+JE.CFrameOffset.Position.Magnitude,aE(jE,GE).Position;local F,mE,EE,pE,iE=math.min(gE.Position.X,WE.X)-NE,math.max(gE.Position.X,WE.X)+NE,math.min(gE.Position.Z,WE.Z)-NE,math.max(gE.Position.Z,WE.Z)+NE,false;for XE=2,#QE,1 do JE,gE=QE[XE-1],QE[XE];if JE.t>=GE then break;end;if math.max(JE.p.X,gE.p.X)>=F and math.min(JE.p.X,gE.p.X)<=mE and math.max(JE.p.Z,gE.p.Z)>=EE and math.min(JE.p.Z,gE.p.Z)<=pE then iE=true;break;end;end;if not(iE)then return nil;end;for iE=2,#QE,1 do zE,JE=QE[iE-1],QE[iE];if zE.t>=GE then break;end;NE,gE=zE.t,math.min(GE,JE.t);while NE<gE do F=oE~=nil and NE<HE;EE,iE,pE=F and math.min(gE,HE)or gE,F and oE or yE,JE.t-zE.t;local QE,gE,yE,oE=zE.p:Lerp(JE.p,(NE-zE.t)/pE),zE.p:Lerp(JE.p,(EE-zE.t)/pE),aE(jE,NE),aE(jE,EE);N.CFrame=oE;if UE then UE=E.Hitboxes.ContainsPoint(N,iE,gE);else mE=E.Hitboxes.GetSegmentEnterAlpha(N,iE,QE+oE.Position-yE.Position,gE);if j(mE)then if mE>=0 then if mE<=1 then WE=NE+(EE-NE)*mE;if WE<GE then if F then if WE<HE then return WE;end;else return WE;end;end;end;end;end;end;NE=EE;end;end;return nil;end;local function N(F)if F.lockChecked then return F.lockTime;end;F.lockChecked=true;if F.source then if type(E.VolleyLock.Evaluate)~="function"then F.volleyScanUnavailable=true;return nil;end;else F.volleyScanUnavailable=true;return nil;end;local aE;for mE,JE in a[8]:GetPlayers()do mE=JE.Character;if JE~=a[3]then if mE then if mE.Parent then if n(JE,mE)then local EE,QE=pcall(E.VolleyLock.Evaluate,F.source,F.world,mE,F.at,nil,E.Teams.GetActorTeamName(JE));if not EE then F.volleyScanFailed=true;end;aE=if EE then if type(QE)=="table"then if j(QE.ApproachSeconds)and QE.ApproachSeconds>=0 then if QE.ApproachSeconds<(aE or math.huge)then QE.ApproachSeconds else aE else aE else aE else aE;else end;else end;else end;else end;end;-- Native Evaluate is a forecast, not an acquired Volley claim. A fresh
--- negative scan must retire the prior forecast even if the ball is unchanged.
-local previous=Q.lockThreat;
+ local SE,_E=os.clock(),G();if _E.phase~="MOVEMENT"then return nil;end;local YE,dE=_E.state,_E.world;local vE=w(aE,YE);if not(vE)then return nil;end;local xE=E.Clock.GetSmoothedServerTime();if not(j(xE))then return nil;end;if j(YE.UpdatedAt)then if YE.UpdatedAt>xE+0.1 then return nil;end;xE=math.max(xE,YE.UpdatedAt);else end;local sE,RE=a[5].KeeperStyle=="Legit",0;if sE then local cE,mE=pcall(a[3].GetNetworkPing,a[3]);RE=cE and j(mE)and math.clamp(mE*0.5+0.015,0.05,0.15)or 0.065;xE=xE+RE;else end;local cE=E.Physics.GetStateAtTime(YE,xE,dE,{});if type(cE)~="table"then return nil;elseif W(cE.Position)then if not(W(cE.Velocity))then return nil;end;else return nil;end;local mE=cE.Radius or E.Physics.BallRadius;if j(mE)then if mE<=0 then return nil;end;else return nil;end;local JE,EE,QE,GE,UE,NE,gE=e(YE),YE.LastKickerUserId==a[3].UserId or vE.team~=nil and YE.LastKickerTeamName==vE.team,YE.LastKickKind==E.Actions.Kinds.RainbowFlick,YE.LastKickKind==E.Actions.KickKinds.Pass or YE.LastPassType~=nil and YE.LastPassType~=E.Actions.PassTypes.Shot;if JE then else if vE.team and YE.BlockedGoalTeamName==vE.team and type(E.Match.AreOwnGoalsEnabled)=="function"and not E.Match.AreOwnGoalsEnabled()then else local e,zE=E.Prediction.GetGoalCrossing(cE,dE,vE.goal,xE,E.Prediction.Constants.GoalCrossingMaximumPredictionSeconds);local jE=e==nil and(a[5].KeeperReactToMisses or sE);if jE or e~=nil and sE then if EE then UE,NE=e,zE;else if GE then UE,NE=e,zE;else if QE then UE,NE=e,zE;else if U(cE.Velocity).Magnitude>=J.MissMinimumSpeed then if cE.Velocity:Dot(vE.forward)<0 then local jE,WE=E.Physics.GetFirstBoxEntry(cE,dE,t(vE),xE,J.PredictionHorizon);if jE~=nil and(e==nil or j(WE)and j(zE)and WE>xE and WE<zE-J.LegitBounceGap)then local t=true;UE,NE,gE=jE,WE,t;else UE,NE=e,zE;end;else UE,NE=e,zE;end;else UE,NE=e,zE;end;end;end;end;else UE,NE=e,zE;end;end;end;if UE~=nil then if W(UE)then if not(j(NE))then return nil;end;else return nil;end;end;local t,e=UE and NE-xE or nil,not sE;local zE=(if sE then e else not JE)and(if t then t>J.PredictionHorizon else not t)and L(vE,aE,cE,dE,xE)or nil;local L,jE,WE=(if sE then e else not JE)and not EE and not zE and(if t then t>J.PredictionHorizon else not t)and(F(vE,aE,cE,dE,xE)),E.Controllers.GetHumanoidState(fE,KE),E.Grounding.GetStandingY(KE,aE);WE=if j(WE)then WE else aE.Position.Y;e=a[6].CurrentCamera;JE={character=fE,root=aE,humanoid=KE,rootCF=aE.CFrame,legit=sE,lead=RE,cameraCF=e and e.CFrame or aE.CFrame,look=p(aE.CFrame.LookVector),velocity=aE.AssemblyLinearVelocity,movementVelocity=U(E.Controllers.GetLocomotionVelocity(fE,KE)),floorY=WE,landed=E.Controllers.IsLanded(fE,KE),receiveAirborne=jE==Enum.HumanoidStateType.Jumping or jE==Enum.HumanoidStateType.Freefall,jumpSpeed=KE.UseJumpPower and KE.JumpPower or math.sqrt(math.max(0,2*a[6].Gravity*KE.JumpHeight)),gravity=a[6].Gravity,state=cE,source=YE,world=dE,at=xE,readClock=SE,sourceTrajectory=b(YE),lastKickerUserId=YE.LastKickerUserId,flick=QE,flickControlUntil=QE and(j(YE.FlightStartedAt)and YE.FlightStartedAt or xE)+E.Flick.Constants.SelfDeliveryControlSeconds or nil,pass=GE,ownThrow=YE.LastKickerUserId==a[3].UserId and YE.LastPassType==E.Actions.PassTypes.Throw,context=vE,ballId=_E.ballId,flightKey=_E.flightKey,goalPosition=UE,goalTime=NE,miss=gE,eta=t or(zE or L)and math.huge or nil,loose=zE~=nil,settle=zE,intercept=L,near=U(cE.Position-aE.Position).Magnitude<=J.CoverageRange,radius=mE};return JE;end;local function L(F,t)local e=if F.landed then 0 else math.max(F.floorY-F.rootCF.Position.Y,F.velocity.Y*t-0.5*F.gravity*t*t);return F.rootCF+F.movementVelocity*t+Vector3.new(0,e,0);end;local function F(t)if not(t.receiveAirborne)then return 0;end;local e,fE=math.max(0,t.rootCF.Position.Y-t.floorY),t.velocity.Y;if t.gravity>0 then local aE=math.sqrt(fE*fE+2*t.gravity*e);if fE<0 then return 2*e/(aE-fE);end;return(fE+aE)/t.gravity;end;return fE<0 and e/-fE or math.huge;end;local function t(e,fE,aE)local KE=math.max(0,fE-aE);aE=math.max(0,e.jumpSpeed*KE-0.5*e.gravity*KE*KE);return e.rootCF+e.movementVelocity*fE+Vector3.new(0,aE,0);end;local function e(fE)local aE=fE.assist;return aE and aE.YawRadians~=0 and E.Dive.RotateFlatDirection(fE.direction,aE.YawRadians)or fE.direction;end;local function fE(aE,KE,SE)local _E,YE,dE=math.max(0,SE-KE.delay),KE.assist,E.Dive.Constants;local vE,xE,sE,RE=dE.Distance+(YE and YE.ExtraDistance or 0),YE and YE.InitialVerticalVelocity or dE.InitialVerticalVelocity,YE and YE.Gravity or dE.GravityStudsPerSecondSquared,e(KE);SE,dE=E.Dive.GetTravel(_E*(YE and YE.TravelScale or 1),vE),math.max(aE.floorY-KE.origin.Position.Y,xE*_E+0.5*sE*_E*_E);return KE.origin+RE*SE+Vector3.new(0,dE,0);end;local function aE(KE,SE,_E)if SE.kind=="HOLD"then return L(KE,_E);end;if SE.kind=="JUMP"then return t(KE,_E,SE.queueDelay);end;return fE(KE,SE,_E);end;local function KE(SE,_E)local YE={{t=0,p=SE.state.Position}};if j(_E)then if _E<=0 then return YE;end;else return YE;end;local dE=J.SampleStep;dE=if SE.eta then if SE.eta<=J.UrgentShotSeconds then math.min(dE,0.005)else dE else dE;local vE,xE,sE,RE,cE={},{},0,false,SE.state;while sE<_E-1.0E-6 do sE=math.min(_E,sE+dE);if RE then else cE=E.Physics.GetStateAtTime(cE,SE.at+sE,SE.world,cE==vE and xE or vE);RE=cE.Mode=="Resting"and type(E.Physics.IsStateSettled)=="function"and E.Physics.IsStateSettled(cE,SE.world);end;table.insert(YE,{t=sE,p=cE.Position});end;return YE;end;local function SE(_E,YE)return{Size=_E.Size+Vector3.new(YE,YE,YE),CFrameOffset=_E.CFrameOffset,Shape=_E.Shape};end;local function _E(YE,dE,vE)if dE.kind=="HOLD"then return E.Hitboxes.ExtendToFeet(vE and E.Hitboxes.GoalkeeperAirReceive or E.Hitboxes.Receive,YE.humanoid,YE.root);end;if dE.kind=="JUMP"then return E.Hitboxes.ExtendToFeet(E.Hitboxes.GoalkeeperAirReceive,YE.humanoid,YE.root);end;dE=SE(E.Hitboxes.AirReceive,math.max(E.Contacts.Constants.ContactPadding or 1.25,YE.radius*2));dE.Size=dE.Size+Vector3.zAxis*(E.Dive.Constants.SaveReachStuds*2);return dE;end;local function SE(YE,dE)local vE,xE=E.Hitboxes.AirReceive,E.Contacts.Constants.ContactPadding or 1.25;if(if vE then not W(vE.Size)else not vE)or vE.Size.X<=0 or vE.Size.Y<=0 or vE.Size.Z<=0 or not j(xE)then return nil,nil;elseif xE<0 then return nil,nil;elseif j(YE.radius)then if YE.radius<=0 then return nil,nil;elseif typeof(vE.CFrameOffset)~="CFrame"then return nil,nil;elseif W(vE.CFrameOffset.Position)then if typeof(dE.origin)~="CFrame"then return nil,nil;elseif not(W(dE.origin.Position))then return nil,nil;end;else return nil,nil;end;else return nil,nil;end;xE=math.max(1.25,xE,YE.radius*2);local sE,RE=(vE.Size+Vector3.new(xE,xE,xE)+Vector3.zAxis*(E.Dive.Constants.SaveReachStuds*2))*0.5,CFrame.lookAt(dE.origin.Position,dE.origin.Position+e(dE));YE=RE*vE.CFrameOffset;local xE,cE,mE,JE=YE.RightVector,YE.UpVector,YE.LookVector,RE:VectorToWorldSpace(vE.CFrameOffset.Position);if W(xE)then if W(cE)then if W(mE)then if not(W(JE))then return nil,nil;end;else return nil,nil;end;else return nil,nil;end;else return nil,nil;end;vE=dE.origin.Position;RE=0.01+math.max(math.abs(vE.X),math.abs(vE.Y),math.abs(vE.Z))*1.0E-6;vE=Vector3.new(math.abs(xE.X)*sE.X+math.abs(cE.X)*sE.Y+math.abs(mE.X)*sE.Z+RE,math.abs(xE.Y)*sE.X+math.abs(cE.Y)*sE.Y+math.abs(mE.Y)*sE.Z+RE,math.abs(xE.Z)*sE.X+math.abs(cE.Z)*sE.Y+math.abs(mE.Z)*sE.Z+RE);if not(W(vE))then return nil,nil;end;return JE,vE;end;local function YE(dE,vE,xE,sE)local RE=vE.kind=="DIVE"or vE.kind=="JUMP_DIVE";local cE,mE=RE and vE.delay or(vE.kind=="JUMP"and vE.queueDelay+J.SampleStep or 0),math.min(dE.eta-J.GoalMarginSeconds,RE and vE.delay+E.Dive.Constants.SaveWindowSeconds or J.PredictionHorizon);mE=if vE.kind=="JUMP"then if dE.gravity>0 then math.min(mE,vE.queueDelay+2*dE.jumpSpeed/dE.gravity)else mE else mE;if mE<=cE then return nil;end;local JE,EE=_E(dE,vE),vE.kind=="HOLD"and F(dE)or 0;local QE,GE,UE,NE,gE=EE>0 and _E(dE,vE,true)or nil,math.huge;if RE then local _E,zE=SE(dE,vE);gE={BallRadius=dE.radius,DiveDirection=e(vE)};UE,NE=_E,zE;else end;local SE,_E,zE=#xE;local jE;local WE,pE=0;for HE=2,SE,1 do local SE,yE=xE[HE-1],xE[HE];if yE.t>cE then if SE.t<mE then local xE,oE=math.max(cE,SE.t),math.min(mE,yE.t);local cE,iE,XE,qE,TE,IE=_E,zE,GE,jE,WE,pE;while xE<oE do HE=QE~=nil and xE<EE;local BE,OE,ME=HE and math.min(oE,EE)or oE,HE and QE or JE,yE.t-SE.t;local JE,QE,oE,uE=SE.p:Lerp(yE.p,(xE-SE.t)/ME),SE.p:Lerp(yE.p,(BE-SE.t)/ME),cE==xE and iE or aE(dE,vE,xE),aE(dE,vE,BE);ME=nil;local aE=true;if NE then if UE then local SE=QE-uE.Position-UE;local vE,CE,VE,wE=math.max(math.abs(SE.X)-NE.X,0),math.max(math.abs(SE.Y)-NE.Y,0),math.max(math.abs(SE.Z)-NE.Z,0),math.max(XE,1.0E-4);local rE=not(vE*vE+CE*CE+VE*VE>wE*wE);ME,aE=SE,rE;else end;else end;if aE and(if RE then QE.Y-uE.Position.Y<=E.Dive.Constants.MaximumSaveHeight else not RE)then local aE=RE and CFrame.lookAt(uE.Position,uE.Position+gE.DiveDirection)or uE;local SE,vE=E.Hitboxes.GetMissVector(aE*OE.CFrameOffset,OE,QE);if SE.Magnitude<XE then XE,qE=SE.Magnitude,BE;else end;if SE.Magnitude<1.0E-4 then aE=OE.Size*0.5;local SE=math.sqrt((vE.X/aE.X)^2+(vE.Z/aE.Z)^2);TE=math.max(TE,1-math.max(SE,math.abs(vE.Y/aE.Y)));else end;else end;local aE;if RE then local SE=if IE then xE<IE else not IE;if SE then if NE then if UE then if ME then local vE=JE-oE.Position-UE;SE=not(vE.X>NE.X and ME.X>NE.X or vE.X<-NE.X and ME.X<-NE.X or vE.Y>NE.Y and ME.Y>NE.Y or vE.Y<-NE.Y and ME.Y<-NE.Y or vE.Z>NE.Z and ME.Z>NE.Z or vE.Z<-NE.Z and ME.Z<-NE.Z);else end;else end;else end;else end;if SE then if gE then gE.StartRootCFrame=oE;gE.EndRootCFrame=uE;local SE=E.Contacts.FindDiveSaveContact(a[3],JE,QE,gE);aE=SE and SE.Alpha;else end;else end;else N.CFrame=uE;aE=E.Hitboxes.GetSegmentEnterAlpha(N,OE,JE+uE.Position-oE.Position,QE);end;if j(aE)then if aE>=0 then if aE<=1 then oE=xE+(BE-xE)*aE;if if HE then oE<EE else not HE then if oE<dE.eta-J.GoalMarginSeconds-1.0E-6 then IE=IE and math.min(IE,oE)or oE;JE=0;XE=JE;else end;else end;else end;else end;else end;xE,cE,iE=BE,BE,uE;end;_E,zE,GE,jE,WE,pE=cE,iE,XE,qE,TE,IE;else end;else end;if yE.t>=mE then break;end;end;if sE then if pE then if GE==math.huge then return nil;end;else return nil;end;elseif GE==math.huge then return nil;end;return{time=pE,miss=GE,clearance=math.max(0,WE),closest=pE or jE};end;local function aE(SE)if SE.legit then return SE.cameraCF,SE.look;end;return CFrame.lookAt(SE.rootCF.Position,SE.rootCF.Position+SE.context.forward),SE.context.forward;end;local function SE(_E)local dE=_E.sides;if dE then else local vE,xE,sE,RE=-math.huge,"R",math.huge,"L";for cE,mE in s,nil,nil do cE=E.Dive.GetWorldDirection(E.Dive.GetDirectionChoiceByName(mE),_E.cameraCF,_E.look):Dot(_E.context.right);if cE>vE then vE,xE=cE,mE;else end;if cE<sE then sE,RE=cE,mE;else end;end;dE={RE,xE};_E.sides=dE;end;return dE;end;local function _E(dE)if dE.legit then return SE(dE);end;local SE=x[a[5].KeeperDiveFilter];if SE then return SE;end;if a[5].KeeperBackRecovery then if not(dE.ownThrow)then local SE,vE=dE.state.Position,dE.rootCF.Position;if(SE-vE):Dot(dE.context.forward)<-1 then return v;elseif SE.Y-vE.Y>E.Hitboxes.AirReceive.Size.Y*0.5 then return v;elseif dE.eta then if dE.eta<=J.UrgentShotSeconds then return v;end;end;end;end;return d;end;local function SE(dE,vE,xE,sE)local RE,cE=aE(dE);local mE=E.Dive.GetDirectionChoiceByName(sE);return{kind=vE,delay=xE,name=sE,choice=mE,direction=E.Dive.GetWorldDirection(mE,RE,cE),origin=vE=="JUMP_DIVE"and t(dE,xE,Q.queueEstimate)or L(dE,xE),basis=RE,queueDelay=Q.queueEstimate};end;local function L(t,dE)if t.kind=="HOLD"then return-10;end;local vE=t.kind=="JUMP_DIVE"and 2 or(t.kind=="JUMP"and 0.9 or 1);return(if t.name=="B"then vE+0.18 else if t.name=="LB"then vE+0.18 else if t.name=="RB"then vE+0.18 else vE)+t.delay*0.8-dE.clearance*0.7+dE.time*0.05;end;local function t(dE,vE)local xE=dE.lead or 0;local sE=E.Assist.GetAssist(xE>0 and dE.source or dE.state,dE.world,{CFrame=vE.origin,Position=vE.origin.Position},vE.direction,dE.at+vE.delay-xE);if not(sE)then return nil;end;sE=table.clone(sE);if vE.kind=="DIVE"then if vE.delay==0 then E.Assist.DropBlockedLaunchYaw(dE.root,vE.direction,sE);end;end;return sE;end;local function dE(vE,xE,sE,RE,cE,mE)local JE=mE or(SE(vE,xE,sE,RE));JE.useAssist=false;local EE;if mE then EE=JE.rawContact;JE.rawContact=nil;else EE=YE(vE,JE,cE,false);if xE=="DIVE"then if sE==0 then vE.immediate=vE.immediate or{};vE.immediate[RE]=EE or false;end;end;end;mE=nil;if EE then if EE.time then JE.contact=EE;JE.score=L(JE,EE);mE=JE;else end;else end;RE=EE and EE.miss<=J.AssistReachLimit and t(vE,JE);if RE then xE=table.clone(JE);xE.assist=RE;xE.useAssist=true;sE=YE(vE,xE,cE,true);if sE then xE.contact=sE;xE.score=L(xE,sE);mE=if mE then if vE.legit then xE else if xE.score<mE.score-0.001 then xE else mE else xE;else mE=if vE.legit then nil else mE;end;else end;return mE;end;local function vE(xE,sE)if xE.score~=sE.score then return xE.score<sE.score;end;if xE.contact.time~=sE.contact.time then return xE.contact.time<sE.contact.time;end;return(xE.name or xE.kind)<(sE.name or sE.kind);end;local function xE(sE,RE)local cE,mE=sE.rawMiss+(sE.kind=="JUMP_DIVE"and 0.1 or 0)+sE.delay*0.2,RE.rawMiss+(RE.kind=="JUMP_DIVE"and 0.1 or 0)+RE.delay*0.2;if cE~=mE then return cE<mE;end;return sE.name<RE.name;end;local function sE(RE,cE,mE)local JE,EE,QE,GE=E.Hitboxes.AirReceive,E.Assist.Constants and E.Assist.Constants.MaximumExtraReachStuds,E.Dive.Constants.Distance,E.Contacts.Constants.ContactPadding or 1.25;local UE=j(EE);if(if UE then EE<0 else not UE)or not j(QE)or QE<0 or not j(GE)then return true;elseif GE<0 then return true;elseif j(RE.radius)then if RE.radius<=0 then return true;elseif j(mE)then if mE<=0 then return true;elseif W(RE.rootCF.Position)then if W(RE.movementVelocity)then if JE then if W(JE.Size)then if JE.Size.X<=0 then return true;elseif JE.Size.Y<=0 then return true;elseif JE.Size.Z<=0 then return true;elseif typeof(JE.CFrameOffset)~="CFrame"then return true;elseif W(JE.CFrameOffset.Position)then if#cE<2 then return true;end;else return true;end;else return true;end;else return true;end;else return true;end;else return true;end;else return true;end;else return true;end;GE=math.max(1.25,GE,RE.radius*2);local NE,gE=QE+EE+(JE.Size+Vector3.new(GE,GE,GE)).Magnitude*0.5+JE.CFrameOffset.Position.Magnitude+E.Dive.Constants.SaveReachStuds+0.05,RE.rootCF.Position;JE=gE+RE.movementVelocity*mE;if j(NE)then if not(W(JE))then return true;end;else return true;end;UE,EE,RE,mE=math.huge,-math.huge,math.huge;mE=-math.huge;for QE,GE in cE,nil,nil do QE=GE.p;if not(W(QE))then return true;end;UE,EE,RE=math.min(UE,QE.X),math.max(EE,QE.X),math.min(RE,QE.Z);mE=math.max(mE,QE.Z);end;return not(EE<math.min(gE.X,JE.X)-NE or UE>math.max(gE.X,JE.X)+NE or mE<math.min(gE.Z,JE.Z)-NE or RE>math.max(gE.Z,JE.Z)+NE);end;local function RE(cE,mE,JE)local EE,QE=E.Hitboxes.AirReceive,E.Assist.Constants or{};local GE,UE,NE=E.Dive.Constants.Distance+(QE.MaximumExtraReachStuds or 0),math.max(1.25,E.Contacts.Constants.ContactPadding or 1.25,cE.radius*2),EE.CFrameOffset.Position;local gE,zE=Vector2.new(EE.Size.X+UE,EE.Size.Z+UE).Magnitude*0.5+Vector2.new(NE.X,NE.Z).Magnitude+E.Dive.Constants.SaveReachStuds+0.55+cE.movementVelocity.Magnitude*0.4,math.sin(math.rad(math.clamp(QE.MaximumYawDegrees or 90,0,90)));if j(gE)then if j(GE)then if not(j(zE))then return mE;end;else return mE;end;else return mE;end;EE,NE,QE=U(cE.rootCF.Position),aE(cE);cE={};for aE,jE in mE,nil,nil do UE=U(E.Dive.GetWorldDirection(E.Dive.GetDirectionChoiceByName(jE),NE,QE));aE=UE.Magnitude<0.001;if aE then table.insert(cE,jE);else UE=UE.Unit;for mE,QE in JE,nil,nil do mE=U(QE.p)-EE;QE=math.clamp(mE:Dot(UE),0,GE);if(mE-UE*QE).Magnitude<=gE+QE*zE then aE=true;break;end;end;if aE then table.insert(cE,jE);end;end;end;return cE;end;local function aE(cE,mE)local JE=cE.airborne and math.max(cE.floor-cE.cf.Position.Y,cE.velocity.Y*mE-0.5*cE.gravity*mE*mE)or 0;return cE.cf+cE.horizontal*mE+Vector3.new(0,JE,0);end;local function cE(mE,JE,EE,QE,GE)if JE==mE.character then return nil;elseif JE.Parent then if E.Motion.GetContext(JE)~=E.Motion.GetContext(mE.character)then return nil;end;else return nil;end;local UE,NE=JE:FindFirstChildOfClass("Humanoid"),type(E.Motion.GetQueryRoot)=="function"and E.Motion.GetQueryRoot(JE)or JE:FindFirstChild("HumanoidRootPart");if UE then if UE.Health<=0 then return nil;elseif NE then if not(NE.Parent)then return nil;end;else return nil;end;else return nil;end;EE=EE or E.Actors.GetFromCharacter(JE);if E.Ragdoll.IsActorRagdolled(EE,JE)then return nil;end;local gE,zE=E.Motion.GetCFrame(JE),E.Motion.GetVelocity(JE)or NE.AssemblyLinearVelocity;if typeof(gE)~="CFrame"then return nil;elseif W(gE.Position)then if not(W(zE))then return nil;end;else return nil;end;local jE=E.Controllers.GetHumanoidState(JE,UE);local WE,pE=jE==Enum.HumanoidStateType.Jumping or jE==Enum.HumanoidStateType.Freefall,E.Grounding.GetStandingY(UE,NE);pE=if j(pE)then pE else gE.Position.Y;jE={cf=gE,velocity=zE,horizontal=U(zE),floor=pE,airborne=WE,gravity=math.max(0,mE.gravity)};local HE,yE,oE=WE and F({receiveAirborne=true,rootCF=gE,velocity=zE,floorY=pE,gravity=jE.gravity})or 0,E.Hitboxes.ExtendToFeet(E.Hitboxes.Receive,UE,NE),WE and E.Hitboxes.ExtendToFeet(E.Match.IsGoalkeeperCharacter(JE)and E.Hitboxes.GoalkeeperAirReceive or E.Hitboxes.AirReceive,UE,NE)or nil;JE=oE or yE;N.CFrame=gE;UE,NE,WE=EE and j(EE.UserId)and EE.UserId==mE.lastKickerUserId and E.Hitboxes.ContainsPoint(N,JE,QE[1].p),JE.Size.Magnitude*0.5+JE.CFrameOffset.Position.Magnitude,aE(jE,GE).Position;local F,mE,EE,pE,iE=math.min(gE.Position.X,WE.X)-NE,math.max(gE.Position.X,WE.X)+NE,math.min(gE.Position.Z,WE.Z)-NE,math.max(gE.Position.Z,WE.Z)+NE,false;for XE=2,#QE,1 do JE,gE=QE[XE-1],QE[XE];if JE.t>=GE then break;end;if math.max(JE.p.X,gE.p.X)>=F and math.min(JE.p.X,gE.p.X)<=mE and math.max(JE.p.Z,gE.p.Z)>=EE and math.min(JE.p.Z,gE.p.Z)<=pE then iE=true;break;end;end;if not(iE)then return nil;end;for iE=2,#QE,1 do zE,JE=QE[iE-1],QE[iE];if zE.t>=GE then break;end;NE,gE=zE.t,math.min(GE,JE.t);while NE<gE do F=oE~=nil and NE<HE;EE,iE,pE=F and math.min(gE,HE)or gE,F and oE or yE,JE.t-zE.t;local QE,gE,yE,oE=zE.p:Lerp(JE.p,(NE-zE.t)/pE),zE.p:Lerp(JE.p,(EE-zE.t)/pE),aE(jE,NE),aE(jE,EE);N.CFrame=oE;if UE then UE=E.Hitboxes.ContainsPoint(N,iE,gE);else mE=E.Hitboxes.GetSegmentEnterAlpha(N,iE,QE+oE.Position-yE.Position,gE);if j(mE)then if mE>=0 then if mE<=1 then WE=NE+(EE-NE)*mE;if WE<GE then if F then if WE<HE then return WE;end;else return WE;end;end;end;end;end;end;NE=EE;end;end;return nil;end;local function N(F)if F.lockChecked then return F.lockTime;end;F.lockChecked=true;if F.source then if type(E.VolleyLock.Evaluate)~="function"then return nil;end;else return nil;end;local aE;for mE,JE in a[8]:GetPlayers()do mE=JE.Character;if JE~=a[3]then if mE then if mE.Parent then if n(JE,mE)then local EE,QE=pcall(E.VolleyLock.Evaluate,F.source,F.world,mE,F.at,nil,E.Teams.GetActorTeamName(JE));aE=if EE then if type(QE)=="table"then if j(QE.ApproachSeconds)then if QE.ApproachSeconds<(aE or math.huge)then QE.ApproachSeconds else aE else aE else aE else aE;else end;else end;else end;else end;end;local mE=Q.lockThreat;
 if aE then
  Q.lockThreat={flightKey=F.flightKey,ballId=F.ballId,world=F.world,trajectory=F.sourceTrajectory,endsAt=F.at+aE};
+elseif mE and mE.flightKey==F.flightKey and mE.ballId==F.ballId and mE.world==F.world
+ and h(mE.trajectory,F.sourceTrajectory) and mE.endsAt>F.at then
+ aE=mE.endsAt-F.at;
 else
- if previous then Q.expiredLockThreats=(Q.expiredLockThreats or 0)+1;end;
+ if mE then Q.expiredLockThreats=(Q.expiredLockThreats or 0)+1;end;
  Q.lockThreat=nil;
-end;
-F.lockTime=aE;return aE;end;local function F(aE,mE,JE)
-local EE=math.min(J.PredictionHorizon,JE[#JE].t);
-if aE.receiverContextMissing then return nil;end;
-if aE.receiverChecked and(aE.receiverTime~=nil or(aE.receiverHorizon or 0)>=EE)then
- return aE.receiverTime and aE.receiverTime<EE and aE.receiverTime or nil;
-end;
-aE.receiverChecked=true;aE.receiverHorizon=EE;
-aE.receiverTime=nil;aE.receiverCharacter=nil;aE.receiverActor=nil;aE.receiverScanFailed=nil;
-if EE<=0 then return nil;elseif E.Motion.GetContext(aE.character)==nil then aE.receiverContextMissing=true;return nil;end;local QE,GE={};local function UE(NE,gE)if NE then if NE==aE.character then return;elseif QE[NE]then return;end;else return;end;QE[NE]=true;local QE,zE=pcall(cE,aE,NE,gE,JE,GE and math.min(EE,GE)or EE);
-if QE then if zE then GE=zE;aE.receiverCharacter=NE;aE.receiverActor=gE;end;
-else aE.receiverScanFailed=true;end;end;local function cE(JE)if not(JE)then return;end;for EE,EE in JE:GetChildren()do if EE:IsA("Model")then UE(EE);end;end;end;for JE,JE in a[8]:GetPlayers()do UE(JE.Character,JE);end;mE=a[6]:FindFirstChild("Characters");cE(mE);cE(mE and mE:FindFirstChild("Players"));cE(mE and mE:FindFirstChild("NPCs"));aE.receiverChecked=true;aE.receiverTime=GE;return GE;end;-- A nearby trajectory or an expanded goal-margin crossing is not a goal.
--- Keep passive catches and already-settled loose-ball collection; only a real
--- native defended-goal crossing authorizes an airborne-ball Dive/Jump by
--- default. The legacy miss option remains a deliberate, explicit opt-in.
-local function keeperFlightActionAllowed(frame,plan)
- if plan and plan.kind=='HOLD'then return true end
- if frame and frame.state and frame.state.Mode=='Resting'and frame.loose then return true end
- if frame and frame.goalPosition~=nil and not frame.miss and j(frame.eta)and frame.eta>0 then return true end
- if a[5].KeeperReactToMisses==true and frame and frame.miss and frame.goalPosition~=nil and j(frame.eta)and frame.eta>0 then return true end
- Q.nonGoalFlightActionsRejected=(Q.nonGoalFlightActionsRejected or 0)+1
- Q.lastFlightActionRejection='free ball has no native defended-goal crossing'
- return false
-end
-local keeperPassInterceptionEnabled=false;local keeperReceiverTime=F;local function aE(cE,mE,JE)if not keeperFlightActionAllowed(cE,mE)then return false end;if cE.flickControlUntil then if cE.at<cE.flickControlUntil then if cE.eta>J.UrgentShotSeconds then if mE.contact.time>J.FlickContactLimit then return false;end;end;end;end;if cE.pass and(not cE.state or cE.state.Mode~="Resting")and(cE.goalPosition==nil or cE.miss)and mE.kind~="HOLD"and not keeperPassInterceptionEnabled then
- Q.disabledPassInterceptions=(Q.disabledPassInterceptions or 0)+1;return false;
-end;
-local EE,QE=F(cE,mE,JE),(cE.intercept or cE.loose or cE.pass or cE.flick)and J.WaitContactOrderMarginSeconds or-J.WaitContactOrderMarginSeconds;
-if cE.pass and(not cE.state or cE.state.Mode~="Resting")and(cE.goalPosition==nil or cE.miss)and(cE.receiverContextMissing or cE.receiverScanFailed)then
- Q.uncertainPassRejects=(Q.uncertainPassRejects or 0)+1;return false;
-end;if EE then if EE<=mE.contact.time+QE then return false;end;end;QE,JE=pcall(N,cE);
-if cE.pass and(not cE.state or cE.state.Mode~="Resting")and(cE.goalPosition==nil or cE.miss)and(not QE or cE.volleyScanUnavailable or cE.volleyScanFailed)then
- Q.uncertainPassRejects=(Q.uncertainPassRejects or 0)+1;return false;
-end;
-if QE then if JE then if JE<=mE.contact.time+J.LockContactMarginSeconds then return false;end;end;end;if cE.intercept and(mE.kind=="DIVE"or mE.kind=="JUMP_DIVE")then if mE.contact.time-mE.delay>J.CatchWindowSeconds then return false;end;end;if cE.intercept or cE.loose then if mE.contact.clearance<J.InterceptMinimumClearance then return false;end;if mE.kind=="JUMP"or mE.kind=="JUMP_DIVE"then if mE.contact.time>J.WaitForecastSeconds then return false;end;end;EE,QE=E.Physics.GetStateAtTime(cE.state,cE.at+mE.contact.time,cE.world,{}),Z(cE.context);if EE.Velocity:Dot(cE.context.forward)>2 then return false;elseif(EE.Position-cE.context.goal.Position):Dot(cE.context.forward)<r(cE.context,cE.context.forward)then return false;elseif QE then if not(P(QE,EE.Position))then return false;end;end;end;return true;end;local function cE(mE,JE,EE)table.sort(mE,vE);for QE,QE in mE,nil,nil do if aE(JE,QE,EE)then return QE;end;end;return nil;end;local function mE(JE,EE)return EE and EE.character==JE.character and EE.root==JE.root and EE.ballId==JE.ballId and EE.flightKey==JE.flightKey and EE.world==JE.world and EE.goal==JE.context.goal and EE.team==JE.context.team and h(EE.trajectory,JE.sourceTrajectory);end;local function JE(EE,QE,GE)if not(mE(EE,Q.keeperWait))then Q.keeperWait=nil;end;if not QE or QE.kind~="DIVE"then return QE;elseif QE.delay~=0 then return QE;end;local mE,UE=J.WaitLaunchReserveSeconds,math.max(EE.readClock,os.clock());if EE.eta<=J.WaitUrgentGoalSeconds then return QE;elseif QE.contact.time<=mE then return QE;elseif Q.keeperWait then if UE>=Q.keeperWait.deadline-J.WaitMinimumSeconds then return QE;end;end;local NE=F(EE,QE,GE);if(EE.intercept or EE.loose)and QE.contact.time>J.WaitForecastSeconds then elseif QE.contact.time>J.LateCommitSeconds then elseif NE then if NE>=QE.contact.time-J.WaitContactOrderMarginSeconds then return QE;end;else return QE;end;local gE=math.min(0.12,QE.contact.clearance);local function zE(jE)local WE=dE(EE,"DIVE",jE,QE.name,GE);if WE then if WE.contact.clearance>=gE then if aE(EE,WE,GE)then return WE;end;end;end;return nil;end;NE=Q.keeperWait;if NE then local GE=NE.deadline-EE.readClock;local gE=GE>J.WaitMinimumSeconds and GE>UE-EE.readClock and zE(GE);if gE then return gE;end;end;local GE,gE;for jE=#m,1,-1 do if m[jE]<EE.eta-J.GoalMarginSeconds-mE then GE=zE(m[jE]);if GE then gE=jE;break;end;else end;end;if not(GE)then return QE;end;local jE=GE.delay-mE;jE=if NE then math.min(jE,NE.deadline-EE.readClock)else jE;if jE<=J.WaitMinimumSeconds then return QE;elseif jE<=UE-EE.readClock then return QE;end;NE=zE(jE);if NE then else for mE=gE-1,1,-1 do if m[mE]<=jE+1.0E-6 then NE=zE(m[mE]);if NE then break;end;else end;end;end;if NE then if NE.delay<=J.WaitMinimumSeconds then return QE;elseif NE.delay<=UE-EE.readClock then return QE;end;else return QE;end;UE=EE.readClock+NE.delay;if UE<=os.clock()+J.WaitMinimumSeconds then return QE;end;if Q.keeperWait then Q.keeperWait.deadline=math.min(Q.keeperWait.deadline,UE);else Q.keeperWait={character=EE.character,root=EE.root,ballId=EE.ballId,flightKey=EE.flightKey,world=EE.world,goal=EE.context.goal,team=EE.context.team,trajectory=EE.sourceTrajectory,deadline=UE};end;return NE;end;local function m(mE,EE,QE)local GE,UE=pcall(JE,mE,EE,QE);if GE then return UE;end;return EE;end;local function mE(JE,EE)local QE,GE={kind="HOLD",delay=0};if Q.ownedMove then GE=table.clone(JE);GE.movementVelocity=Vector3.zero;else GE=JE;end;JE=YE(GE,QE,EE,true);if not JE then return nil;end;QE.contact=JE;QE.score=L(QE,JE);return QE;end;local function JE(EE,QE)local GE=math.max(EE:Dot(QE),0);return(EE-QE*GE).Magnitude<=J.ClaimSideReach+GE*J.ClaimYawReach;end;local function EE(QE)local GE=KE(QE,J.PredictionHorizon);local UE=mE(QE,GE);if UE and UE.contact.time<=J.ClaimHoldSeconds then return UE;elseif os.clock()<Q.nextActionAt then return UE;end;local NE,gE=QE.context,QE.rootCF.Position;local zE,jE,WE,pE,HE,yE=U(QE.state.Position-gE),U(QE.settle-gE),r(NE,NE.forward),Z(NE),{},x[a[5].KeeperDiveFilter]or(a[5].KeeperBackRecovery and not QE.ownThrow and v or d);for d,v in yE,nil,nil do d=E.Dive.GetDirectionChoiceByName(v);local x=(NE.forward*d.Forward+NE.right*d.Right).Unit;if JE(zE,x)or JE(jE,x)then d=E.Dash.GetBoundaryClearedTravel(QE.root,x,QE.diveDistance or E.Dive.Constants.Distance,QE.rootCF);local JE=gE+x*d;if(JE-NE.goal.Position):Dot(NE.forward)>=WE and(if pE then P(pE,JE)else not pE)then local x=dE(QE,"DIVE",0,v,GE,nil);if x then if U(fE(QE,x,x.contact.time).Position-gE).Magnitude<=d+0.5 then table.insert(HE,x);end;end;end;end;end;return cE(HE,QE,GE)or UE;end;local function d(v,x)if x.kind~="DIVE"then local JE=E.Hitboxes.GoalkeeperAirReceive;local QE=E.Physics.GetStateAtTime(v.state,v.at+x.contact.time,v.world,{}).Position.Y-(v.rootCF.Position.Y+JE.CFrameOffset.Y+JE.Size.Y*0.5);JE=if QE>0 then if v.gravity>0 then(v.jumpSpeed-math.sqrt(math.max(0,v.jumpSpeed^2-2*v.gravity*QE)))/v.gravity else 0 else 0;if x.contact.time<=math.max(v.legitCommit,J.LegitJumpLead,x.queueDelay+JE+J.LegitTravelMargin)then return x;end;return nil;end;local JE=(E.Physics.GetStateAtTime(v.state,v.at+x.contact.time,v.world,{}).Position-x.origin.Position):Dot(e(x));local e=E.Dive.GetCurveSecondsForTravel(math.max(JE-J.LegitReachSlack,0),v.diveDistance or E.Dive.Constants.Distance);if x.contact.time<=math.max(v.legitCommit,e+J.LegitTravelMargin)then return x;end;return nil;end;local function v(x,e)if not keeperFlightActionAllowed(x)then return nil end;if a[5].KeeperTryEveryShot or x.miss or x.legit then if x.intercept then return nil;elseif x.loose then return nil;elseif x.eta>J.TryDiveSeconds then return nil;end;else return nil;end;local JE;for QE,QE in _E(x)do local GE,UE=SE(x,"DIVE",0,QE),x.immediate and x.immediate[QE];UE=if UE==nil then(YE(x,GE,e,true))else UE;if UE and UE.time~=nil then if JE then if UE.miss<JE.contact.miss then GE.contact=UE;GE.try=true;JE=GE;else end;else GE.contact=UE;GE.try=true;JE=GE;end;else end;end;if not(JE)then return nil;end;local QE=F(x,JE,e);if QE then if QE<x.eta then return nil;end;end;e,QE=pcall(N,x);if e then if QE then if QE<x.eta then return nil;end;end;end;return JE;end;local function x(F,e,JE)local QE,GE={},a[5].KeeperHighBallJumps and not Q.jump and F.landed and os.clock()>=Q.nextJumpAt and F.jumpSpeed>0;if GE then local UE,NE={kind="JUMP",delay=0,queueDelay=Q.queueEstimate};if F.legit then if Q.ownedMove then local gE=table.clone(F);gE.movementVelocity=Vector3.zero;NE=gE;else NE=F;end;else NE=F;end;local gE=YE(NE,UE,e,true);if gE then UE.contact=gE;UE.score=L(UE,gE);table.insert(QE,UE);end;end;if not(sE(F,e,JE))then return cE(QE,F,e);end;local L=_E(F);local sE,UE=pcall(RE,F,L,e);L=if sE then UE else L;for RE,RE in L,nil,nil do sE=dE(F,"DIVE",0,RE,e,nil);if sE then table.insert(QE,sE);end;end;if#QE>0 then if F.legit then table.sort(QE,vE);for vE,vE in QE,nil,nil do if aE(F,vE,e)then F.legitHold=true;if d(F,vE)then return vE;end;if vE.kind=="DIVE"then break;end;end;end;if F.legitHold then return nil;end;else UE=cE(QE,F,e);if UE then return m(F,UE,e);end;end;local d,vE=pcall(N,F);if d then if vE then return nil;end;end;table.clear(QE);end;if F.intercept then return nil;end;local d={};local function N(vE,sE,RE)if sE>=JE-0.005 then return;end;local JE=SE(F,vE,sE,RE);sE=YE(F,JE,e,false);if sE then JE.rawMiss=sE.miss;JE.rawContact=sE;table.insert(d,JE);end;end;for vE,vE in L,nil,nil do for L,L in R,nil,nil do N("DIVE",L,vE);end;if GE and a[5].KeeperJumpThenDive and not F.legit then for R,R in c,nil,nil do N("JUMP_DIVE",Q.queueEstimate+R,vE);end;end;end;table.sort(d,xE);for R,c in d,nil,nil do if R>J.MaxFinalCandidates then break;end;R=dE(F,c.kind,c.delay,c.name,e,c);if R then table.insert(QE,R);end;end;return cE(QE,F,e);end;-- The reserve limits future prediction. It must not discard a save whose native
--- contact exists now, before a verified goal crossing. No enlarged hitbox or
--- future approach is accepted by this path.
-local function keeperImmediateContact(frame,plan)
- if plan.kind~='DIVE'or plan.delay~=0 or not frame.goalPosition or frame.miss
-  or not j(frame.eta)or frame.eta<=0 or frame.eta>J.GoalMarginSeconds+.0001 then return nil end
- local direction=e(plan)
- local hit=E.Contacts.FindDiveSaveContact(a[3],frame.state.Position,frame.state.Position,
-  {BallRadius=frame.radius,DiveDirection=direction,StartRootCFrame=frame.rootCF,EndRootCFrame=frame.rootCF})
- if not hit or not j(hit.Alpha)or hit.Alpha<0 or hit.Alpha>1e-6 then return nil end
- local delta=frame.state.Position-frame.rootCF.Position
- if delta.Magnitude>.001 then
-  local ignore={frame.character};local ball=E.Renderer.GetBall()
-  if ball then ignore[#ignore+1]=ball end
-  z.FilterDescendantsInstances=ignore;z.CollisionGroup=frame.root.CollisionGroup
-  if a[6]:Raycast(frame.rootCF.Position,delta,z)then return nil end
- end
- return{time=0,closest=0,miss=0,clearance=0}
-end
-local function keeperImmediatePlan(frame)
- if not frame.goalPosition or frame.miss or not j(frame.eta)or frame.eta<=0
-  or frame.eta>J.GoalMarginSeconds+.0001 then return nil end
- for _,name in _E(frame)do
-  local plan=SE(frame,'DIVE',0,name)
-  local contact=keeperImmediateContact(frame,plan)
-  if contact then
-   plan.contact=contact;plan.currentContact=true
-   Q.currentContactPlans=(Q.currentContactPlans or 0)+1
-   return plan
-  end
- end
- return nil
-end
-
-local function d(R)local immediate=keeperImmediatePlan(R);if immediate then return immediate;end;local c=math.min(J.PredictionHorizon,R.eta-J.GoalMarginSeconds);if c<=1.0E-4 then return nil;end;local N=KE(R,c);local L=mE(R,N);if L then return L;end;if Q.jump then if not(a[5].KeeperJumpThenDive)then return nil;end;end;R.legitHold=nil;L=x(R,N,c);if L then return L;elseif R.legitHold then return L;end;if R.legit then if R.miss then if R.legitCommit==0 then return nil;end;end;end;return v(R,N);end;local function v(x,R)if not keeperFlightActionAllowed(x,R)then return false end;local c=a[5].KeeperHighBallJumps;local N=if c then R.kind=="JUMP_DIVE"and not a[5].KeeperJumpThenDive else not c;if N then return false;elseif C(x.character,x.humanoid)then if y()then return false;end;else return false;end;if Q.ownedMove then o(true);Q.nextPlanAt=0;return false;end;N=k(x.character,x.root,x.humanoid);if N then if not(h(x.sourceTrajectory,N.sourceTrajectory))then Q.lastFrame=nil;Q.nextPlanAt=0;return false;end;end;if if N then not N.eta else not N then return false;elseif N.eta<=0 then return false;elseif N.flightKey~=x.flightKey or N.ballId~=x.ballId or N.world~=x.world then return false;elseif N.context.goal~=x.context.goal then return false;elseif N.context.team~=x.context.team then return false;elseif N.landed then if N.jumpSpeed<=0 then return false;elseif Q.jump then return false;elseif os.clock()<Q.nextJumpAt then return false;end;else return false;end;x=nil;if R.kind=="JUMP_DIVE"then if not(table.find(_E(N),R.name))then return false;end;x=SE(N,"JUMP_DIVE",R.delay,R.name);if R.useAssist then x.assist=t(N,x);end;else x={kind="JUMP",delay=0,queueDelay=Q.queueEstimate};end;R=math.min(J.PredictionHorizon,N.eta-J.GoalMarginSeconds);if R<=1.0E-4 then return false;end;c=KE(N,R);x.contact=YE(N,x,c,true);if x.contact then if not(aE(N,x,c))then return false;end;else return false;end;c=E.Controllers.CreateNativeJumpImpulseReader(N.character);if C(N.character,N.humanoid)then if V(N.character,N.root)then return false;elseif y()then return false;elseif Q.jump then return false;elseif os.clock()<Q.nextJumpAt then return false;elseif not(E.Controllers.IsLanded(N.character,N.humanoid))then return false;end;else return false;end;if not keeperFlightActionAllowed(N,x)or not keeperFinalFlightCurrent(N)then return false;end;local R,L=pcall(E.Movement.Jump);Q.nextJumpAt=os.clock()+J.JumpRetrySeconds;if if R then not L else not R then if not(y())then pcall(E.Movement.ReleaseJump);end;return false;end;Q.jump={phase="QUEUED",requested=os.clock(),reader=c,character=N.character,root=N.root,initialY=N.root.Position.Y,flightKey=N.flightKey,latch=true,planned=x.kind,validationFrame=N};Q.pending=nil;return true;end;local function x(R,c,N)local L=Q.jump;if not(L)then return false;end;if L.character~=R or not c.Parent then M();Q.jump=nil;return false;end;if L.phase=="QUEUED"then local F=if L.reader then L.reader()else c.AssemblyLinearVelocity.Y>1 and c.Position.Y>L.initialY+0.035 and not E.Controllers.IsLanded(R,N);if F then L.phase,L.launched="AIRBORNE",os.clock();Q.queueEstimate=Q.queueEstimate*0.7+math.clamp(L.launched-L.requested,0.015,0.2)*0.3;M();elseif L.reader and F==nil then u();elseif os.clock()-L.requested>J.JumpQueueTimeout then u();end;return true;end;if E.Controllers.IsLanded(R,N)then M();Q.jump=nil;end;return false;end;local function R(c)if not(C(c.character,c.humanoid))then return;end;Q.allowPositioning=false;if Q.ownedMove then local N=o(true);Q.lastFrame=nil;Q.nextPlanAt=0;if N then return;end;end;local N=k(c.character,c.root,c.humanoid);if(if N then not N.eta else not N)or N.eta<=0 or N.flightKey~=c.flightKey or N.root~=c.root or N.context.goal~=c.context.goal then Q.lastFrame=nil;Q.nextPlanAt=0;return;end;if C(N.character,N.humanoid)then if V(N.character,N.root)then return;end;else return;end;c=math.min(J.PredictionHorizon,N.eta-J.GoalMarginSeconds);if c<=1.0E-4 or not YE(N,{kind="HOLD",delay=0},KE(N,c),true)then Q.lastFrame=nil;Q.nextPlanAt=0;return;end;N.plannerAnchor=os.clock();Q.lastFrame=N;Q.nextPlanAt=math.min(Q.nextPlanAt,A(N));end;local function c(N)local L=Q.jump;if L then if L.phase~="QUEUED"then return false;end;else return false;end;local F=a[5].KeeperHighBallJumps;local e=if F then L.planned=="JUMP_DIVE"and not a[5].KeeperJumpThenDive else not F;return e or S:GetFocusedTextBox()~=nil or os.clock()<Q.manualActionUntil or N~=nil and(N.phase~="MOVEMENT"or L.flightKey~=N.flightKey
- or L.validationFrame~=nil and(N.world~=L.validationFrame.world or l(L.validationFrame,N)));end;local function N(L)local F;if L.reader then F=L.reader();else local e=L.character and L.character:FindFirstChildOfClass("Humanoid");F=L.root and L.root.Parent and e and j(L.initialY)and L.root.AssemblyLinearVelocity.Y>1 and L.root.Position.Y>L.initialY+0.035 and not E.Controllers.IsLanded(L.character,e);end;if Q.jump~=L then return;end;if F then L.phase,L.launched="AIRBORNE",os.clock();else u();end;end;local function L(F)pcall(i,F);if Q.jump then if Q.jump.phase=="QUEUED"then pcall(N,Q.jump);end;end;pcall(M);if Q.jump then if Q.jump.phase~="QUEUED"then if not(Q.jump.latch)then Q.jump=nil;end;end;end;B(true);T();if Q.jumpBlockOwned then Q.jumpBlockOwned=not pcall(E.Movement.SetJumpStateBlocked,"GoalkeeperSave.Queue",false);end;Q.currentContext=nil;Q.pending=nil;Q.wasKeeper=false;end;local function N()return Q.wasKeeper or Q.motionLease~=nil or Q.jump~=nil or Q.ownedMove~=nil or Q.recovery~=nil or Q.jumpBlockOwned;end;local function T(F,e,dE,vE)local xE=E.Controllers.GetMoveCommand(F);if not(W(xE))then return true,false;end;local sE=false;a[1].keeperDiving=true;local RE,cE=pcall(function()sE=true;E.Controllers.SetMoveCommand(F,e.direction);if E.Dive.GetDirectionChoice(E.Controllers.GetMoveCommand(F),dE,vE).Name~=e.choice.Name then return false;end;return E.Role.Dive();end);a[1].keeperDiving=false;if not(pcall(function()if sE then if a[3].Character~=F then return;elseif not(F.Parent)then return;end;else return;end;local dE=E.Controllers.GetMoveCommand(F);assert(W(dE));if dE.Magnitude>0.01 then if dE.Unit:Dot(e.direction)>0.999 then E.Controllers.SetMoveCommand(F,xE);end;end;end))then Q.failed=true;end;return RE,cE==true;end;local function F(e,dE)if not keeperFlightActionAllowed(e,dE)then return false end;if C(e.character,e.humanoid)then if dE.kind~="DIVE"then return false;elseif dE.delay~=0 then return false;elseif Q.jump then return false;elseif os.clock()-e.readClock>0.09 then return false;elseif V(e.character,e.root)then return false;elseif os.clock()<Q.nextActionAt then return false;elseif not(E.Role.IsGoalkeeper())then return false;end;else return false;end;o(true);local vE=k(e.character,e.root,e.humanoid);if vE then if not(h(e.sourceTrajectory,vE.sourceTrajectory))then Q.lastFrame=nil;Q.nextPlanAt=0;return false;end;end;if vE then if vE.legit then if vE.eta then if vE.flightKey~=e.flightKey or vE.ballId~=e.ballId or vE.world~=e.world then return false;elseif vE.context.goal~=e.context.goal then return false;elseif vE.context.team~=e.context.team then return false;elseif not(table.find(_E(vE),dE.name))then return false;end;else return false;end;else return false;end;else return false;end;local current=dE.currentContact==true;e=SE(vE,"DIVE",0,dE.name);
-local sE;
-if current then e.contact=keeperImmediateContact(vE,e);sE={{t=0,p=vE.state.Position}};
-else e.assist=t(vE,e);local xE=math.min(E.Dive.Constants.SaveWindowSeconds,vE.eta-J.GoalMarginSeconds);if xE<=1.0E-4 then return false;end;sE=KE(vE,xE);e.contact=YE(vE,e,sE,true);end;
-if e.contact then if not current and not(aE(vE,e,sE))then Q.rejectedReceiverOrder=(Q.rejectedReceiverOrder or 0)+1;return false;end;else return false;end;if not keeperFlightActionAllowed(vE,e)or not keeperFinalFlightCurrent(vE)then return false;end;dE,sE=T(vE.character,e,vE.cameraCF,vE.look);if not dE then pcall(E.Role.Cleanup);error("dive");end;if not sE then return false;end;Q.nextActionAt=math.max(Q.nextActionAt,os.clock()+keeperRepeatSeconds());Q.nextPlanAt=0;Q.allowPositioning=false;Q.pending=nil;return true;end;local function e(dE,vE)if not keeperFlightActionAllowed(dE,vE)then return false end;if dE.legit then return F(dE,vE);end;local F=C(dE.character,dE.humanoid);local xE=(if F then vE.kind~="DIVE"else not F)or vE.delay~=0 or Q.jump and not a[5].KeeperJumpThenDive;if xE or os.clock()-dE.readClock>0.09 or Q.jump and(Q.jump.phase~="AIRBORNE"or os.clock()-Q.jump.launched<J.JumpDiveMinimumAge)then return false;elseif V(dE.character,dE.root)then return false;elseif os.clock()<Q.nextActionAt then return false;end;o(true);local sE=k(dE.character,dE.root,dE.humanoid);if sE and not h(dE.sourceTrajectory,sE.sourceTrajectory)then Q.lastFrame=nil;Q.nextPlanAt=0;return false;end;if not sE or not sE.eta then return false;elseif sE.flightKey~=dE.flightKey or sE.ballId~=dE.ballId or sE.world~=dE.world then return false;elseif sE.context.goal~=dE.context.goal then return false;elseif sE.context.team~=dE.context.team then return false;end;if not(table.find(_E(sE),vE.name))then return false;end;local current=vE.currentContact==true;local _E=SE(sE,"DIVE",0,vE.name);if not current and vE.useAssist then _E.assist=t(sE,_E);elseif vE.try then _E.assist=t(sE,_E);end;if current then F=keeperImmediateContact(sE,_E);xE={{t=0,p=sE.state.Position}};
-else F=math.min(E.Dive.Constants.SaveWindowSeconds,sE.eta-J.GoalMarginSeconds);if F<=1.0E-4 then return false;end;xE=KE(sE,F);F=YE(sE,_E,xE,true);if F then else if _E.assist then _E.assist=nil;F=YE(sE,_E,xE,true);else end;end;end;
-if not F then return false;end;_E.contact=F;if not current and not(aE(sE,_E,xE))then Q.rejectedReceiverOrder=(Q.rejectedReceiverOrder or 0)+1;return false;end;dE=(current or sE.loose or vE.try)and _E or m(sE,_E,xE);if dE.delay>0 then Q.lastFrame=sE;D(sE,dE);Q.nextPlanAt=A(sE);Q.allowPositioning=true;return false;end;if os.clock()-sE.readClock>0.09 then Q.nextPlanAt=0;return false;end;xE,dE={sE.character},E.Renderer.GetBall();if dE then table.insert(xE,dE);end;z.FilterDescendantsInstances=xE;z.CollisionGroup=sE.root.CollisionGroup;dE=fE(sE,_E,F.closest).Position-sE.root.Position;if dE.Magnitude>0.05 and a[6]:Raycast(sE.root.Position,dE,z)then return false;elseif C(sE.character,sE.humanoid)then if Q.motionLease then return false;elseif Q.jump then if not(a[5].KeeperJumpThenDive)then return false;end;end;else return false;end;if not keeperFlightActionAllowed(sE,_E)or not keeperFinalFlightCurrent(sE)then return false;end;Q.leaseId=Q.leaseId+1;local m={};m.character=sE.character;m.root=sE.root;m.lockName="GoalkeeperSave."..Q.leaseId;m.lockHeld=false;m.closed=false;m.deadline=os.clock()+E.Dive.Constants.DurationSeconds+2;m.diveAt=os.clock();m.ballId=sE.ballId;local previousActionAt=Q.nextActionAt;Q.motionLease=m;Q.nextActionAt=os.clock()+keeperRepeatSeconds();local t,aE;local KE=false;local function SE()return _E.basis;end;local function YE(vE,vE)if Q.motionLease==m then if m.controller then if m.controller==vE then B(false,m);end;else B(false,m);end;end;end;if setstackhidden then setstackhidden(SE,true);setstackhidden(YE,true);end;dE=pcall(function()m.lockHeld=true;E.Movement.LockMovement(m.lockName);t=E.Dive.Run(sE.root,sE.humanoid,_E.choice,SE,{Assist=_E.assist,StartedAt=sE.at,Finish=YE});assert(t and Q.motionLease==m and not m.closed);local SE=t;m.controller,Q.controller=SE,SE;assert(C(sE.character,sE.humanoid));SE=E.Actions.GoalkeeperDive({AimDirection=_E.direction,DirectionName=_E.name,DiveMotion=assert(E.Dive.GetMotionSample(sE.root)),ShotTime=sE.at});aE={command=SE,ballId=sE.ballId,lease=m};Q.pending=aE;local YE,vE=pcall(E.Protocol.Send,SE);if YE then if j(vE)then if SE.ActionId~=vE then KE=true;error("send");end;else KE=true;error("send");end;else KE=true;error("send");end;aE.id=vE;if Q.motionLease==m then if not(m.closed)then pcall(E.Presentation.Play,sE.character,_E.name,sE.at);end;end;end);if not dE then Q.nextActionAt=math.max(previousActionAt,os.clock()+J.RuntimeErrorRetrySeconds);Q.localDiveStartFailures=(Q.localDiveStartFailures or 0)+1;end;if not dE then F=m.controller~=nil;B(true,m);if t and not F then pcall(t.Cancel);end;if Q.pending==aE then Q.pending=nil;end;if KE then Q.failed=true;L(true);end;return false;end;q(m.diveAt);M();Q.jump=nil;return true;end;-- A transient positioning query must not disable coverage for the session.
--- This backoff applies only after an error; normal coverage has no new delay.
-local function keeperCoverageReady()
- if not Q.coverageFailed then return true end
- if os.clock()<(Q.coverageRetryAt or 0)then return false end
- Q.coverageFailed=nil;Q.coverageFrame=nil;Q.passCoverFrame=nil;Q.passCoverKey=nil
- Q.coverageNextAt=0;Q.passCoverNextAt=0
- Q.coverageRecoveries=(Q.coverageRecoveries or 0)+1
- return true
-end
-local function keeperCoverageError(reason)
- Q.coverageFailed=true;Q.coverageRetryAt=os.clock()+1
- Q.coverageErrors=(Q.coverageErrors or 0)+1;Q.lastCoverageError=tostring(reason):sub(1,350)
- Q.coverageFrame=nil;Q.passCoverFrame=nil;Q.passCoverKey=nil;Q.allowPositioning=false
- o(true)
-end
--- Walking only. Sample the native flight at the keeper's defensive depth;
--- the save planner remains the only authority for Dive/Jump/contact.
-local function keeperFlightWalkTarget(frame,remaining,depth)
- if not frame.goalPosition or frame.miss or not j(remaining)or remaining<=0 then return nil end
- local cached=frame.walkFlightTarget
- if cached and cached.depth==depth and os.clock()-cached.at<1/J.CoverageUpdateHz then return cached.point end
- local elapsed=math.max(0,os.clock()-frame.readClock)
- local context=frame.context
- local function at(seconds)
-  local ok,state=pcall(E.Physics.GetStateAtTime,frame.state,frame.at+elapsed+seconds,frame.world,{})
-  if not ok then Q.walkFlightReadErrors=(Q.walkFlightReadErrors or 0)+1;return nil end
-  return type(state)=='table'and W(state.Position)and state.Position or nil
- end
- local position=at(0)
- if not position then return nil end
- local point=frame.goalPosition
- local previous=(position-context.goal.Position):Dot(context.forward)-depth
- if previous>0 then
-  local horizon=math.min(remaining,J.PredictionHorizon)
-  local left=0
-  for index=1,8 do
-   local right=horizon*index/8
-   local sample=at(right)
-   if not sample then return nil end
-   local current=(sample-context.goal.Position):Dot(context.forward)-depth
-   if current<=0 then
-    -- Re-evaluate the native curve, not a straight line to the goal endpoint.
-    for _=1,5 do
-     local middle=(left+right)*.5
-     local refined=at(middle)
-     if not refined then return nil end
-     if(refined-context.goal.Position):Dot(context.forward)>depth then left=middle
-     else right=middle;sample=refined end
-    end
-    point=sample;break
-   end
-   left=right
-  end
- else
-  -- The ball has already passed the walking depth: retreat towards its real
-  -- crossing instead of walking farther upfield behind it.
-  depth=math.max(0,math.min(depth,(position-context.goal.Position):Dot(context.forward)))
- end
- local half=math.max(.5,r(context)-math.max(1.5,frame.radius or 0))
- local result=context.goal.Position+context.forward*depth
-  +context.right*math.clamp((point-context.goal.Position):Dot(context.right),-half,half)
- frame.walkFlightTarget={depth=depth,at=os.clock(),point=result}
- return result
-end
-
-local function m(q,M)if not Q.focused or S:GetFocusedTextBox()then o(true);return;end;if not q.isCoverage and q.sourceTrajectory and not keeperFinalFlightCurrent(q)then o(true);return;end;if Q.allowPositioning then if not(a[5].KeeperAutoPosition)then o(true);return;end;else o(true);return;end;if Q.jump then o(false);return;elseif Q.controller then o(false);return;end;if a[5].KeeperManualFirst then if H()then Q.manualUntil=os.clock()+J.ManualReleaseGrace;o(false);return;end;end;if os.clock()<Q.manualUntil or os.clock()-q.readClock>=J.CachedFrameMaxAge then o(true);return;end;if V(q.character,q.root)or not E.Controllers.IsLanded(q.character,q.humanoid)then o(false);return;end;local F=q.eta and q.eta-math.max(0,os.clock()-q.readClock)or nil;local t,aE,KE=F~=nil and F>0 and q.goalPosition~=nil,q.isCoverage==true,a[5].KeeperStyle=="Legit";local SE=KE and"Legit"or a[5].KeeperPositionMode;if KE then if t then if q.pass or q.flick then o(true);return;elseif not(q.legitCommit and q.legitCommit>0)then o(true);return;end;end;else local _E=aE and(not keeperCoverageReady() or not(a[5].KeeperPreShotCoverage or q.rushOut or q.isBallCoverage and a[5].KeeperTrackBall==true));if _E or(if aE then not aE else not t)and SE=="Incoming Shots"then o(true);return;elseif q.eta then if not(t)then if not(q.loose)then o(true);return;end;end;end;end;local _E=q.context;local YE,dE,vE=_E.goal.Position,J.HomeDepth;if KE then local xE=0;if t then if q.miss then else local sE,RE,cE=math.max(0.5,r(_E)-2),q.state.Position-YE,q.goalPosition-YE;local mE,JE=RE:Dot(_E.forward),cE:Dot(_E.forward);local QE=mE-JE>0.001 and math.clamp((mE-dE)/(mE-JE),0,1)or 1;xE=math.clamp(RE:Lerp(cE,QE):Dot(_E.right),-sE,sE);end;else end;vE=q.isPassCoverage and q.coverageTarget or YE+_E.forward*dE+_E.right*xE;else local xE,sE=q.state.Position-YE,math.max(0.5,r(_E)-2);local RE=xE:Dot(_E.right)*dE/math.max(dE,xE:Dot(_E.forward));if t then xE=(q.goalPosition-YE):Dot(_E.right);RE=math.clamp((q.root.Position-YE):Dot(_E.right),xE-J.SafeLateralReach,xE+J.SafeLateralReach);dE=if q.state.Position.Y-q.root.Position.Y>5 then math.max(3.5,dE-2.5)else dE;else end;RE=math.clamp(RE,-sE,sE);vE=aE and q.coverageTarget or YE+_E.forward*dE+_E.right*RE;end;if t and not q.miss then local nativeTarget=keeperFlightWalkTarget(q,F,dE);if nativeTarget then vE=nativeTarget;Q.lastPositionReason='native flight at defensive depth';end;end;if Q.positionGoal~=_E.goal or Q.positionCoverage~=aE or Q.positionFlight~=q.flightKey or Q.positionMode~=SE then _();Q.positionGoal=_E.goal;Q.positionCoverage=aE;Q.positionFlight=q.flightKey;Q.positionMode=SE;Q.positionTarget=vE;elseif U(vE-Q.positionTarget).Magnitude>J.TargetChangeDeadzone then dE=t and F<0.35 and 1 or 1-math.exp(-math.clamp(M,0,0.1)/J.TargetResponseSeconds);Q.positionTarget=Q.positionTarget:Lerp(vE,dE);end;KE,YE,SE=U(Q.positionTarget-q.root.Position),aE and J.CoverageStartRadius or(t and J.PositionStartDeadzone or J.HomeRadius),aE and J.CoverageStopRadius or(t and J.PositionDeadzone or J.HomeStopRadius);YE=math.max(YE,SE+0.05);dE=KE.Magnitude;if Q.positionActive then if dE<=(aE and SE+math.min(0.15,(YE-SE)*0.5)or SE)then o(true);return;end;elseif dE<YE then if Q.ownedMove then o(true);end;return;else Q.positionActive=true;end;local _,vE=KE:Dot(_E.forward),KE:Dot(_E.right);YE=if if aE then not aE else if t then F>1.3 else not t then if math.abs(_)>1.4 then _E.forward*_+_E.right*vE*0.2 else if math.abs(vE)>SE then _E.right*vE else _E.forward*_ else if aE then KE else if F>0.65 then _E.forward*_*0.6+_E.right*vE else KE;if YE.Magnitude<0.05 then o(true);return;end;F,_=YE.Unit*math.clamp((dE-SE)/3,0,1),Q.ownedMove;F=if t and q.eta and q.eta-math.max(0,os.clock()-q.readClock)<J.UrgentShotSeconds then F elseif _ then(if _.Magnitude>0.001 then if _:Dot(F)<0 then Vector3.zero else _ else _):Lerp(F,1-math.exp(-math.clamp(M,0,0.1)/J.PositionResponseSeconds))else F;if F.Magnitude<0.005 then o(true);return;end;if aE then if Q.walkFiltered~=q.character then Q.walkFiltered=q.character;g.FilterDescendantsInstances={q.character};end;g.CollisionGroup=q.root.CollisionGroup;_,KE,SE=q.root.Position,F.Unit*math.min(dE,3),_E.right*math.max(0.5,q.root.Size.X*0.4);if a[6]:Raycast(_,KE,g)or a[6]:Raycast(_+SE,KE,g)or a[6]:Raycast(_-SE,KE,g)then o(true);Q.allowPositioning=false;return;end;end;E.Controllers.SetMoveCommand(q.character,F);Q.ownedMove,Q.moveCharacter=F,q.character;a[1].keeperWalking=F;end;local function _(g)if type(g)~="table"then return;end;if g.Kind=="Movement"or g.Kind=="Removed"then if g.BallId~=E.Renderer.GetMatchBallId()then return;end;Q.nextPlanAt=0;local q=g.Kind=="Movement"and b(g.State)or nil;if q and(q.movementSequence~=nil or q.actionId~=nil or q.flightStartedAt~=nil)then if Q.keeperWait then if not(h(Q.keeperWait.trajectory,q))then Q.keeperWait=nil;end;else Q.keeperWait=nil;end;else Q.keeperWait=nil;end;else local q=g.Kind=="Owned"and g.OwnerUserId==a[3].UserId and(g.IsDiveCatch or g.IsGoalkeeperJumpCatch);if q then if Q.pending then if g.BallId==Q.pending.ballId then
- local lease=Q.pending.lease;
- if lease and lease==Q.motionLease and not lease.closed and lease.character==a[3].Character then ownedRecovery.Caught(lease,os.clock());end;
- Q.pending=nil;
-end;end;end;end;end;local function g(q)local M=Q.pending;if M then if type(q)~="table"then return;elseif type(q.Command)~="table"then return;elseif q.Protocol~="ActionCommand"then return;elseif q.Phase~="ExecuteRejected"then return;elseif q.Command.ActionId~=(M.id or M.command.ActionId)then return;end;else return;end;M=math.max(0.25,tonumber(q.CooldownRemainingSeconds)or 0.25);M=if j(q.CooldownEndsAt)then math.max(M,q.CooldownEndsAt-a[6]:GetServerTimeNow())else M;Q.nextActionAt=math.max(Q.nextActionAt,os.clock()+M);M=Q.controller~=nil;B(true);if M then if a[3].Character then E.Presentation.Stop(a[3].Character);end;end;Q.pending=nil;end;-- Carrier-only geometry. Dimensions come from native CombatHitboxes.Parts;
--- never enlarge the Dive hitbox to make a predicted contact succeed.
-local function keeperReadCarrierBody(character,actor,position,velocity,lead)
- local humanoid=character and character:FindFirstChildOfClass('Humanoid')
- local root=character and character:FindFirstChild('HumanoidRootPart')
- if not character or not character.Parent or not humanoid or humanoid.Health<=0 or not root or not root.Parent then return nil end
- local cf=E.Motion.GetCFrame(character)
- if typeof(cf)~='CFrame'or not W(cf.Position)or not W(position)or not W(velocity)then return nil end
- local floor=E.Grounding.GetStandingY(humanoid,root)
- if not j(floor)then return nil end
- local point=position+U(velocity)*(lead or 0)
- return{character=character,actor=actor,root=root,humanoid=humanoid,cf=cf+(point-cf.Position),
-  position=point,velocity=velocity,floor=floor,airborne=not E.Controllers.IsLanded(character,humanoid)}
-end
-
-local function keeperBodyPose(body,seconds,gravity)
- local rise=body.airborne and math.max(body.floor-body.position.Y,body.velocity.Y*seconds-.5*gravity*seconds*seconds)or 0
- return body.cf+U(body.velocity)*seconds+Vector3.new(0,rise,0)
-end
-
-local function keeperBoxesOverlap(left,leftSize,right,rightSize)
- local delta=right.Position-left.Position
- local lh,rh=leftSize*.5,rightSize*.5
- if delta.Magnitude>lh.Magnitude+rh.Magnitude then return false end
- local la={left.RightVector,left.UpVector,left.LookVector}
- local ra={right.RightVector,right.UpVector,right.LookVector}
- local axes={la[1],la[2],la[3],ra[1],ra[2],ra[3]}
- for _,a in la do for _,b in ra do
-  local cross=a:Cross(b)
-  if cross.Magnitude>1e-6 then axes[#axes+1]=cross.Unit end
- end end
- local minimum=math.huge
- for _,axis in axes do
-  local lr=math.abs(axis:Dot(la[1]))*lh.X+math.abs(axis:Dot(la[2]))*lh.Y+math.abs(axis:Dot(la[3]))*lh.Z
-  local rr=math.abs(axis:Dot(ra[1]))*rh.X+math.abs(axis:Dot(ra[2]))*rh.Y+math.abs(axis:Dot(ra[3]))*rh.Z
-  local overlap=lr+rr-math.abs(delta:Dot(axis))
-  if overlap<0 then return false end
-  minimum=math.min(minimum,overlap)
- end
- return true,minimum
-end
-
--- Flat native Dive travel is monotone along its fixed launch direction.
--- A swept horizontal AABB may only reject impossible paths; actual contact
--- still requires the oriented native boxes below. This avoids simulating
--- every time step for actors standing entirely beside the Dive corridor.
-local function keeperCarrierSweepsMayMeet(frame,plan,body,limit,direction)
- local hitbox=E.Hitboxes.SlideTackle
- local start=fE(frame,plan,0).Position
- local finish=fE(frame,plan,limit).Position
- local box=CFrame.lookAt(start,start+direction)*hitbox.CFrameOffset
- local half=hitbox.Size*.5
- local dx=math.abs(box.RightVector.X)*half.X+math.abs(box.UpVector.X)*half.Y+math.abs(box.LookVector.X)*half.Z
- local dz=math.abs(box.RightVector.Z)*half.X+math.abs(box.UpVector.Z)*half.Y+math.abs(box.LookVector.Z)*half.Z
- local center=box.Position;local ending=center+(finish-start)
- local minX,maxX=math.min(center.X,ending.X)-dx,math.max(center.X,ending.X)+dx
- local minZ,maxZ=math.min(center.Z,ending.Z)-dz,math.max(center.Z,ending.Z)+dz
- local travel=U(body.velocity)*limit
- for _,part in E.Combat.Parts do
-  local cf=body.cf*part.CFrameOffset;local size=part.Size*.5
-  local x=math.abs(cf.RightVector.X)*size.X+math.abs(cf.UpVector.X)*size.Y+math.abs(cf.LookVector.X)*size.Z
-  local z=math.abs(cf.RightVector.Z)*size.X+math.abs(cf.UpVector.Z)*size.Y+math.abs(cf.LookVector.Z)*size.Z
-  local p=cf.Position;local last=p+travel
-  if math.min(p.X,last.X)-x<=maxX and math.max(p.X,last.X)+x>=minX
-   and math.min(p.Z,last.Z)-z<=maxZ and math.max(p.Z,last.Z)+z>=minZ then return true end
- end
- return false
-end
-
--- Fixed-orientation native boxes move along native Dive/body trajectories.
--- Cache their separating axes once per query, bracket between samples, then
--- confirm/refine against the actual curved poses. Search bounds are never
--- accepted as contact and native hitbox dimensions remain unchanged.
-local function keeperCarrierBodyContact(frame,plan,body,limit)
- local hitbox=E.Hitboxes.SlideTackle
- local direction=keeperCarrierDirection(plan)
- if not keeperCarrierSweepsMayMeet(frame,plan,body,limit,direction)then return nil end
- local root0=fE(frame,plan,0).Position
- if(root0-frame.context.goal.Position):Dot(frame.context.forward)<-.5 or(frame.zone and not P(frame.zone,root0))then return nil end
- local box0=CFrame.lookAt(root0,root0+direction)*hitbox.CFrameOffset
- local body0=keeperBodyPose(body,0,frame.gravity)
- local left={box0.RightVector,box0.UpVector,box0.LookVector}
- local half=hitbox.Size*.5
- local parts={}
- for _,part in E.Combat.Parts do
-  local pose=body0*part.CFrameOffset
-  local right={pose.RightVector,pose.UpVector,pose.LookVector}
-  local size=part.Size*.5
-  local axes={left[1],left[2],left[3],right[1],right[2],right[3]}
-  for _,a in left do for _,b in right do
-   local cross=a:Cross(b)
-   if cross.Magnitude>1e-6 then axes[#axes+1]=cross.Unit end
-  end end
-  local projections={}
-  local initialClearance=math.huge
-  for _,axis in axes do
-   local radius=math.abs(axis:Dot(left[1]))*half.X+math.abs(axis:Dot(left[2]))*half.Y+math.abs(axis:Dot(left[3]))*half.Z
-    +math.abs(axis:Dot(right[1]))*size.X+math.abs(axis:Dot(right[2]))*size.Y+math.abs(axis:Dot(right[3]))*size.Z
-   local origin=(pose.Position-box0.Position):Dot(axis)
-   initialClearance=math.min(initialClearance,radius-math.abs(origin))
-   projections[#projections+1]={axis=axis,radius=radius,origin=origin}
-  end
-  -- Current overlap needs no future path or remaining body-part projections.
-  if initialClearance>=0 then return 0,body0.Position,initialClearance end
-  parts[#parts+1]=projections
- end
- local function sample(seconds)
-  local root=fE(frame,plan,seconds).Position
-  local target=keeperBodyPose(body,seconds,frame.gravity).Position
-  local allowed=(root-frame.context.goal.Position):Dot(frame.context.forward)>=-.5 and(not frame.zone or P(frame.zone,root))
-  return target-body0.Position-(root-root0),target,allowed
- end
- local function hit(projections,shift)
-  local clearance=math.huge
-  for _,v in projections do
-   local overlap=v.radius-math.abs(v.origin+shift:Dot(v.axis))
-   if overlap<0 then return false end
-   clearance=math.min(clearance,overlap)
-  end
-  return true,clearance
- end
- local previous=Vector3.zero
- if limit<=0 then return nil end
- local count=math.max(1,math.ceil(limit/.01))
- local before=0
- for index=1,count do
-  local seconds=limit*index/count
-  local shift,_,nextAllowed=sample(seconds)
-  local change=shift-previous
-  local best,bestPoint,bestClearance
-  for _,part in parts do
-   local enter,leave=0,1
-   for _,v in part do
-    local start=v.origin+previous:Dot(v.axis)
-    local delta=change:Dot(v.axis)
-    if math.abs(delta)<1e-10 then
-     if math.abs(start)>v.radius then enter=2;break end
-    else
-     local a=(-v.radius-start)/delta
-     local b=(v.radius-start)/delta
-     if a>b then a,b=b,a end
-     enter=math.max(enter,a);leave=math.min(leave,b)
-     if enter>leave then break end
-    end
-   end
-   if enter<=leave and leave>=0 and enter<=1 then
-    enter=math.clamp(enter,0,1);leave=math.clamp(leave,0,1)
-    for _,alpha in {enter,(enter+leave)*.5,leave}do
-     local at=before+(seconds-before)*alpha
-     if best and at>=best then continue end
-     local actual,target,inside=sample(at)
-     local yes,clearance=hit(part,actual)
-     if yes and inside then
-      -- <=0.157ms bracket at the normal 10ms step. Test actual native poses,
-      -- rather than calling linear interpolation an authoritative collision.
-      local low,high=before,at
-      for _=1,6 do
-       local mid=(low+high)*.5
-       local candidate,position,valid=sample(mid)
-       local found,depth=hit(part,candidate)
-       if valid and found then high=mid;target=position;clearance=depth else low=mid end
-      end
-      if not best or high<best then best,bestPoint,bestClearance=high,target,clearance end
-      break
-     end
-    end
-   end
-  end
-  if best then return best,bestPoint,bestClearance end
-  if not nextAllowed then return nil end
-  before,previous=seconds,shift
- end
- return nil
-end
-
--- Collect identity/motion once per frame. Defer body/ground queries until an
--- actor can enter this particular assisted Dive, including display-time lead.
-local function keeperCarrierRivals(frame)
- if frame.carrierRivals then return frame.carrierRivals end
- local result,seen={},{}
- local function add(character,actor)
-  if not character or seen[character]or character==frame.character or character==frame.target or not character.Parent then return end
-  seen[character]=true
-  local humanoid=character:FindFirstChildOfClass('Humanoid')
-  if humanoid and humanoid.Health<=0 then return end
-  actor=actor or E.Actors.GetFromCharacter(character)
-  if not actor or not n(actor,character)or E.Motion.GetContext(character)~=frame.motionContext then return end
-  local position=E.Motion.GetPosition(character)
-  if not W(position)then return end
-  local velocity=E.Motion.GetVelocity(character)
-  local delay=E.Motion.GetDisplayDelaySeconds(character)
-  delay=(j(delay)and math.clamp(delay,0,.5)or 0)*math.clamp(a[5].AutoTackleLead or 100,0,200)/100
-  result[#result+1]={character=character,actor=actor,rawPosition=position,velocity=velocity,lead=delay,
-   position=position+(W(velocity)and U(velocity)*delay or Vector3.zero)}
- end
- for _,actor in a[8]:GetPlayers()do add(actor.Character,actor)end
- local characters=a[6]:FindFirstChild('Characters')
- local function folder(node)
-  if node then for _,child in node:GetChildren()do if child:IsA('Model')then add(child)end end end
- end
- folder(characters);folder(characters and characters:FindFirstChild('Players'));folder(characters and characters:FindFirstChild('NPCs'))
- frame.carrierRivals=result
- return result
-end
-
-local function keeperCarrierIsFirst(frame,plan,contactTime)
- -- Both contacts are refined below 0.16ms; keep a 1ms ordering margin.
- local horizon=contactTime+.001
- local origin=plan.origin.Position
- local distance=U(fE(frame,plan,horizon).Position-origin).Magnitude
- local hitbox=E.Hitboxes.SlideTackle
- local bodyReach=0
- for _,part in E.Combat.Parts do
-  bodyReach=math.max(bodyReach,part.CFrameOffset.Position.Magnitude+part.Size.Magnitude*.5)
- end
- local reach=distance+hitbox.CFrameOffset.Position.Magnitude+hitbox.Size.Magnitude*.5+bodyReach
- for _,candidate in keeperCarrierRivals(frame)do
-  local velocityKnown=W(candidate.velocity)
-  local move=velocityKnown and U(candidate.velocity).Magnitude*horizon or 0
-  if U(candidate.position-origin).Magnitude<=reach+move then
-   if not candidate.bodyRead then
-    candidate.bodyRead=true
-    candidate.body=keeperReadCarrierBody(candidate.character,candidate.actor,candidate.rawPosition,candidate.velocity,candidate.lead)
-   end
-   if not candidate.body then return false end
-   local earlier=keeperCarrierBodyContact(frame,plan,candidate.body,horizon)
-   if earlier then
-    Q.lastCloseBlocker=candidate.actor.UserId
-    Q.closeOtherActorRejects=(Q.closeOtherActorRejects or 0)+1
-    return false
-   end
-  end
- end
- return true
-end
-
-local function keeperCarrierAssist(frame,plan)
- if type(E.Assist.GetBodyAssist)~='function'then return nil end
- local body=frame.targetBody
- local result=E.Assist.GetBodyAssist(frame.root,plan.direction,{
-  Position=body.position,Velocity=body.velocity,GroundY=body.floor})
- if not result then return nil end
- for _,key in {'ExtraDistance','InitialVerticalVelocity','Gravity','TravelScale','YawRadians'}do
-  if not j(result[key])then return nil end
- end
- result=table.clone(result)
- E.Assist.DropBlockedLaunchYaw(frame.root,plan.direction,result)
- return result
-end
-
-local keeperCarrierReady=C
-local function keeperCloseReject(reason)
- Q.lastCloseReason=reason
- return nil
-end
-local function q(character,root,humanoid,ball)
- local now=os.clock()
- Q.lastCloseReadAt=now
- if not a[5].KeeperCloseRush then return keeperCloseReject('close rush disabled')end
- if Q.rushFailed then
-  if now<(Q.rushRetryAt or 0)then return keeperCloseReject('close rush error backoff')end
-  Q.rushFailed=nil
- end
- if not Q.focused then return keeperCloseReject('window unfocused')end
- if not j(ball.owner)or ball.owner==a[3].UserId then return keeperCloseReject('no opposing carrier')end
- if E.Renderer.GetOwnedUserId()~=ball.owner then return keeperCloseReject('owner changed')end
- if now<Q.nextActionAt then return keeperCloseReject('native dive cooldown')end
- if Q.jump or Q.motionLease then return keeperCloseReject('save already active')end
- if not C(character,humanoid)or not E.Role.IsGoalkeeper()then return keeperCloseReject('keeper unavailable')end
- if y()then return keeperCloseReject('manual jump priority')end
- local actor=E.Actors.GetByUserId(ball.owner)
- if not actor or actor.UserId~=ball.owner then return keeperCloseReject('actor does not match current owner')end
- local target=E.Actors.GetCharacter(actor)
- local targetHumanoid=target and target:FindFirstChildOfClass('Humanoid')
- if not target or not target.Parent or not targetHumanoid or targetHumanoid.Health<=0 then return keeperCloseReject('invalid carrier')end
- if not n(actor,target)then return keeperCloseReject('friendly carrier')end
- if E.Dribble.IsDribbling(target)then return keeperCloseReject('carrier dodge protected')end
- local position,velocity=E.Motion.GetPosition(target),E.Motion.GetVelocity(target)
- if not W(position)or not W(velocity)then return keeperCloseReject('invalid carrier motion')end
- local delay=E.Motion.GetDisplayDelaySeconds(target)
- delay=(j(delay)and math.clamp(delay,0,.5)or 0)*math.clamp(a[5].AutoTackleLead or 100,0,200)/100
- local motionContext=E.Motion.GetContext(character)
- if not motionContext or E.Motion.GetContext(target)~=motionContext then return keeperCloseReject('carrier in different motion context')end
- local targetBody=keeperReadCarrierBody(target,actor,position,velocity,delay)
- local distanceNative=E.Dive.GetDistance(character)
- if not targetBody or not j(distanceNative)or distanceNative<=0 then return keeperCloseReject('invalid native carrier body')end
- local predicted=targetBody.position
- local offset=U(predicted-root.Position)
- local distance=offset.Magnitude
- local range=j(a[5].KeeperCloseRange)and math.clamp(a[5].KeeperCloseRange,3,25)or J.RushRange
- -- Admission only: a closing carrier outside the static radius can enter the
- -- native Dive hitbox during its contact window. The actual swept/contact
- -- planner below still has to prove a reachable, unobstructed collision.
- local closing=distance>.001 and math.max(0,-U(velocity):Dot(offset.Unit))or 0
- local horizon=math.min(J.RushContactLimit,E.Dive.Constants.HitboxCurveSeconds)
- Q.lastCloseDistance=U(position-root.Position).Magnitude
- Q.lastClosePredictedDistance=distance;Q.lastCloseDisplayDelay=delay
- Q.lastCloseSearchRange=a[5].KeeperCarrierSilentAim==true and range or math.min(30,range+closing*horizon)
- if distance>Q.lastCloseSearchRange then return keeperCloseReject('carrier outside reachable search')end
- local ballPosition=E.Renderer.GetPosition()
- if not W(ballPosition)or(ballPosition-position).Magnitude>7 then return keeperCloseReject('ball detached from carrier')end
- local context=w(root)
- if not context or(predicted-context.goal.Position):Dot(context.forward)<0 then return keeperCloseReject('carrier beyond defended goal')end
- local floor=E.Grounding.GetStandingY(humanoid,root)
- if not j(floor)then return keeperCloseReject('no native ground height')end
- local camera=a[6].CurrentCamera
- Q.lastCloseReason='checking native contact'
- return {character=character,root=root,humanoid=humanoid,rootCF=root.CFrame,floorY=floor,context=context,
-  target=target,targetActor=actor,targetBody=targetBody,motionContext=motionContext,carrierDistance=distanceNative,targetPosition=predicted,targetVelocity=U(velocity),targetRise=velocity.Y,
-  targetAirborne=not E.Controllers.IsLanded(target,targetHumanoid),gravity=a[6].Gravity,
-  cameraCF=camera and camera.CFrame or root.CFrame,halfWidth=r(context),zone=Z(context),owner=ball.owner,ballId=ball.ballId}
-end;
-local function y(B,M)local C,F=B:Dot(M.forward),B:Dot(M.right);if C<-0.2 then return false;end;B=a[5].KeeperDiveFilter;if B=="Forward"then return C>0.9;end;if B=="Left"then return F<-0.35;end;if B=="Right"then return F>0.35;end;if B=="Left + Right"then return math.abs(F)>0.35;end;return true;end;local function B()if not(Q.tackleBox)then local M,C,F=math.huge,-math.huge,math.huge;for t,t in E.Combat.Parts,nil,nil do M,C=math.min(M,t.CFrameOffset.Y-t.Size.Y*0.5),math.max(C,t.CFrameOffset.Y+t.Size.Y*0.5);F=math.min(F,t.Size.X,t.Size.Z);end;local t=E.Hitboxes.SlideTackle;assert(j(C-M)and j(F)and W(t.Size));Q.tackleBox={Size=t.Size+Vector3.new(F,C-M,F),CFrameOffset=t.CFrameOffset};Q.tackleBodyHeight=(C+M)*0.5;end;return Q.tackleBox,Q.tackleBodyHeight;end;local function M(C,F)
- return keeperCarrierBodyContact(C,F,C.targetBody,math.min(J.RushContactLimit,E.Dive.Constants.HitboxCurveSeconds))
-end;
-local function B(C,F,t)local b=C.context;local h=F:Dot(b.forward);if h>=0 then return true;end;local aE=t-b.goal.Position;t=aE:Dot(b.forward);if t<=0 then return false;end;local KE=aE:Dot(b.right)+F:Dot(b.right)*t/-h;return math.abs(KE)>C.halfWidth+E.Physics.BallRadius;end;-- Native body travel and the contact line must both be unobstructed. A body
--- overlap at time zero is still on the other side of a wall if this line hits.
-local function C(frame,plan,contactTime)
- local ignored={frame.character,frame.target}
- local ball=E.Renderer.GetBall()
- if ball then ignored[#ignored+1]=ball end
- z.FilterDescendantsInstances=ignored
- z.CollisionGroup=frame.root.CollisionGroup
- local direction=keeperCarrierDirection(plan)
- local side=Vector3.new(-direction.Z,0,direction.X)*math.max(.5,frame.root.Size.X*.4)
- local previous=frame.root.Position
- local seconds=0
- while seconds<contactTime-1e-6 do
-  seconds=math.min(contactTime,seconds+.05)
-  local position=fE(frame,plan,seconds).Position
-  local delta=position-previous
-  if delta.Magnitude>.001 then
-   if a[6]:Raycast(previous,delta,z)or a[6]:Raycast(previous+side,delta,z)
-    or a[6]:Raycast(previous-side,delta,z)then return false end
-  end
-  previous=position
- end
- local target=keeperBodyPose(frame.targetBody,contactTime,frame.gravity).Position
- local contact=target-previous
- return contact.Magnitude<=.001 or not a[6]:Raycast(previous,contact,z)
-end;
-
-local function z(frame)
- local toward=p(frame.targetPosition-frame.root.Position,frame.context.forward)
- local look=p(frame.rootCF.LookVector)
- local best
- local function consider(plan)
-  local direction=keeperCarrierDirection(plan)
-  if not y(direction,frame.context)then return end
-  local at,point,clearance
-  if direction:Dot(toward)>0 then at,point,clearance=M(frame,plan)
-  else at,point,clearance=keeperCarrierBodyContact(frame,plan,frame.targetBody,0)end
-  if direction:Dot(toward)<=0 and at~=0 then return end
-  if at==nil or not B(frame,direction,point)or not C(frame,plan,at)or not keeperCarrierIsFirst(frame,plan,at)then return end
-  plan.contactTime=at;plan.clearance=clearance
-  local preferred=at==0 and frame.context.forward or toward
-  plan.score=at+.08*(1-direction:Dot(preferred))-.02*math.min(clearance or 0,1)
-  if not best or plan.score<best.score then best=plan end
- end
- if a[5].KeeperCarrierSilentAim==true then
-  local choice=E.Dive.GetDirectionChoiceByName('F')
-  local plan={kind='DIVE',name='F',choice=choice,direction=toward,origin=frame.rootCF,delay=0,
-   silentOwner=true,ownerBasis=CFrame.lookAt(frame.root.Position,frame.root.Position+toward)}
-  consider(plan)
-  local assist=keeperCarrierAssist(frame,plan)
-  if assist then local assisted=table.clone(plan);assisted.assist=assist;consider(assisted)end
-  if best then return best end
- end
- for _,name in s do
-  local choice=E.Dive.GetDirectionChoiceByName(name)
-  local direction=E.Dive.GetWorldDirection(choice,frame.cameraCF,look)
-  if y(direction,frame.context)then
-   local plan={kind='DIVE',name=name,choice=choice,direction=direction,origin=frame.rootCF,delay=0}
-   consider(plan)
-   local assist=keeperCarrierAssist(frame,plan)
-   if assist then local assisted=table.clone(plan);assisted.assist=assist;consider(assisted)end
-  end
- end
- return best
-end;
--- Re-evaluate only the chosen native direction with current carrier motion.
--- This is not another eight-direction search and does not change native reach.
-local function keeperRevalidateCarrierPlan(character,root,humanoid,ball,oldFrame,oldPlan)
- local fresh=q(character,root,humanoid,ball)
- if not fresh then return nil end
- if fresh.target~=oldFrame.target or fresh.owner~=oldFrame.owner or fresh.ballId~=oldFrame.ballId
-  or fresh.context.goal~=oldFrame.context.goal or fresh.context.team~=oldFrame.context.team then
-  keeperCloseReject('carrier context changed before dive');return nil
- end
- local direction=oldPlan.silentOwner and p(fresh.targetPosition-root.Position,fresh.context.forward)
-  or E.Dive.GetWorldDirection(oldPlan.choice,fresh.cameraCF,p(root.CFrame.LookVector))
- if not W(direction)or not y(direction,fresh.context)then
-  keeperCloseReject('carrier left selected dive direction');return nil
- end
- local plan=table.clone(oldPlan)
- plan.direction=direction;plan.origin=fresh.rootCF;
- if plan.silentOwner then plan.ownerBasis=CFrame.lookAt(root.Position,root.Position+direction)end
- plan.assist=oldPlan.assist and keeperCarrierAssist(fresh,plan)or nil
- local assistedDirection=keeperCarrierDirection(plan)
- if not W(assistedDirection)or not y(assistedDirection,fresh.context)then
-  keeperCloseReject('fresh carrier assist changed allowed direction');return nil
- end
- local contactTime,contactPoint=M(fresh,plan)
- if assistedDirection:Dot(p(fresh.targetPosition-root.Position,fresh.context.forward))<=0 and contactTime~=0 then
-  keeperCloseReject('carrier left selected dive direction');return nil
- end
- if contactTime==nil or not B(fresh,keeperCarrierDirection(plan),contactPoint)or not C(fresh,plan,contactTime)or not keeperCarrierIsFirst(fresh,plan,contactTime)then
-  keeperCloseReject('carrier contact no longer reachable');return nil
- end
- plan.contactTime=contactTime
- return plan,fresh
-end
--- Keep native Role.Dive's locks, cooldown, command and cleanup. Only its own
--- synchronous Run call gets the already verified carrier assist and basis.
--- No camera writes, no retargeting to another player/flight after launch.
--- Native Role.Dive still owns cooldowns, locks, presentation and the command.
--- A silent owner plan supplies the same direction to its command AND motion.
--- These three synchronous adapters are restored on every exit; camera untouched.
-local function keeperFinalCarrierContact(character,plan,frame)
- local fresh=q(character,frame.root,frame.humanoid,{owner=frame.owner,ballId=frame.ballId})
- if not fresh or fresh.target~=frame.target or fresh.context.goal~=frame.context.goal
-  or fresh.context.team~=frame.context.team or fresh.carrierDistance~=frame.carrierDistance then return false end
- local checked=table.clone(plan);checked.origin=fresh.rootCF
- local direction=keeperCarrierDirection(checked)
- if not W(direction)or not y(direction,fresh.context)then return false end
- local at,point=M(fresh,checked)
- if at==nil or direction:Dot(p(fresh.targetPosition-fresh.root.Position,fresh.context.forward))<=0 and at~=0 then return false end
- return B(fresh,direction,point)and C(fresh,checked,at)and keeperCarrierIsFirst(fresh,checked,at)
-end
-local function keeperCarrierTransport(character,plan,frame)
- local original=E.Dive.Run
- local oldChoice,oldDirection=E.Dive.GetDirectionChoice,E.Dive.GetWorldDirection
- local called=false
- local function ownerCurrent()
-  local actor=E.Actors.GetByUserId(frame.owner)
-  return E.Renderer.GetOwnedUserId()==frame.owner and E.Renderer.GetMatchBallId()==frame.ballId
-   and actor and actor.UserId==frame.owner and E.Actors.GetCharacter(actor)==frame.target and frame.target.Parent
-   and frame.target:FindFirstChild('HumanoidRootPart')==frame.targetBody.root
-   and frame.target:FindFirstChildOfClass('Humanoid')==frame.targetBody.humanoid
-   and E.Motion.GetContext(frame.target)==frame.motionContext
-   and frame.targetBody.humanoid.Health>0 and n(actor,frame.target)and not E.Dribble.IsDribbling(frame.target)
- end
- if not ownerCurrent()then return true,false end
- local silent=plan.silentOwner==true
- local replacementChoice=function(move,camera,look)
-  if silent and W(move)and move.Magnitude>.001 and move.Unit:Dot(plan.direction)>.9999 then return plan.choice end
-  return oldChoice(move,camera,look)
- end
- local replacementDirection=function(choice,camera,look)
-  if silent and choice==plan.choice then return plan.direction end
-  return oldDirection(choice,camera,look)
- end
- local replacement=function(root,humanoid,choice,basis,options)
-  if root~=frame.root or humanoid~=frame.humanoid or called then return original(root,humanoid,choice,basis,options)end
-  called=true
-  if not ownerCurrent()then return nil end
-  if not keeperFinalCarrierContact(character,plan,frame)then
-   Q.finalCloseContactRejects=(Q.finalCloseContactRejects or 0)+1
-   keeperCloseReject('carrier contact changed during native preparation');return nil
-  end
-  local camera=silent and plan.ownerBasis or basis()
-  local direction=oldDirection(choice,camera,p(root.CFrame.LookVector))
-  if not W(direction)or direction:Dot(plan.direction)<.9999 then return nil end
-  local cfg=table.clone(options or{})
-  cfg.Assist=plan.assist and table.clone(plan.assist)or nil
-  cfg.OnCurveUpdated=nil
-  cfg.ForbiddenCarrierOwner=frame.owner
-  Q.lastCloseLockedOwner=frame.owner
-  Q.lastCloseSilentAim=silent
-  return original(root,humanoid,choice,function()return camera end,cfg)
- end
- E.Dive.Run=replacement
- if silent then E.Dive.GetDirectionChoice=replacementChoice;E.Dive.GetWorldDirection=replacementDirection end
- local ok,nativeOK,accepted=pcall(T,character,plan,frame.cameraCF,p(frame.rootCF.LookVector))
- if E.Dive.Run==replacement then E.Dive.Run=original end
- if E.Dive.GetDirectionChoice==replacementChoice then E.Dive.GetDirectionChoice=oldChoice end
- if E.Dive.GetWorldDirection==replacementDirection then E.Dive.GetWorldDirection=oldDirection end
- if not ok then return false,false end
- return nativeOK,accepted==true and called
-end
-
--- Cheap range-edge read on owned-ball frames. Only entry bypasses the 30Hz
--- search interval; repeated in-range frames do not repeat the costly planner.
-local function keeperCarrierEnteredRadius(root,ball)
- if a[5].KeeperCarrierSilentAim~=true or not a[5].KeeperCloseRush then return false end
- local actor=ball.owner and E.Actors.GetByUserId(ball.owner)
- local target=actor and actor.UserId==ball.owner and E.Actors.GetCharacter(actor)
- local position=target and E.Motion.GetPosition(target)
- local velocity=target and E.Motion.GetVelocity(target)
- local inside=false
- if W(position)and W(velocity)then
-  local delay=E.Motion.GetDisplayDelaySeconds(target)
-  delay=(j(delay)and math.clamp(delay,0,.5)or 0)*math.clamp(a[5].AutoTackleLead or 100,0,200)/100
-  local range=j(a[5].KeeperCloseRange)and math.clamp(a[5].KeeperCloseRange,3,25)or J.RushRange
-  inside=U(position+U(velocity)*delay-root.Position).Magnitude<=range
- end
- local entered=inside and not Q.closeBoundaryInside
- Q.closeBoundaryInside=inside
- if entered then Q.closeRadiusEntries=(Q.closeRadiusEntries or 0)+1;Q.lastCloseRadiusEntryAt=os.clock()end
- return entered
-end
-
-local function s(character,root,humanoid,ball)
- local started=os.clock()
- -- The normal search already ran at 30 Hz; throttle admission reads as well.
- -- A different owner, ball or character bypasses the old owner's throttle.
- if Q.closePlanOwner~=ball.owner or Q.closePlanBall~=ball.ballId or Q.closePlanCharacter~=character then
-  Q.closePlanOwner=ball.owner;Q.closePlanBall=ball.ballId;Q.closePlanCharacter=character
-  Q.nextClosePlanAt=0;Q.closeRefusedUntil=0;Q.closeBoundaryInside=nil
- end
- if started<(Q.closeRefusedUntil or 0)then return false end
- local entered=keeperCarrierEnteredRadius(root,ball)
- if started<(Q.nextClosePlanAt or 0)and not entered then return false end
- Q.nextClosePlanAt=started+1/30
- local frame=q(character,root,humanoid,ball)
- if not frame then return false end
- Q.closeChecks=(Q.closeChecks or 0)+1
- local plan=z(frame)
- if not plan then keeperCloseReject('no verified native carrier contact');return false end
- if os.clock()-started>.09 then
-  Q.closeStalePlanRejects=(Q.closeStalePlanRejects or 0)+1
-  keeperCloseReject('carrier plan aged before dive');return false
- end
- plan,frame=keeperRevalidateCarrierPlan(character,root,humanoid,ball,frame,plan)
- if not plan then Q.closeContactRechecksRejected=(Q.closeContactRechecksRejected or 0)+1;return false end
- if os.clock()-started>.09 then
-  Q.closeStalePlanRejects=(Q.closeStalePlanRejects or 0)+1
-  keeperCloseReject('carrier recheck aged before dive');return false
- end
- if E.Renderer.GetOwnedUserId()~=frame.owner or E.Renderer.GetMatchBallId()~=frame.ballId then
-  keeperCloseReject('owner changed before dive');return false
- end
- if not keeperCarrierReady(character,humanoid)or V(character,root)or E.Dribble.IsDribbling(frame.target)then
-  keeperCloseReject('action blocked before dive');return false
- end
- Q.lastClosePlan={direction=plan.direction,name=plan.name,score=plan.score,owner=frame.owner,
-  at=os.clock(),contactTime=plan.contactTime}
- Q.closeAttempts=(Q.closeAttempts or 0)+1
- if Q.ownedMove then o(true)end
- local ok,accepted=keeperCarrierTransport(character,plan,frame)
- if not ok then
-  Q.rushFailed=true;Q.rushRetryAt=os.clock()+1;pcall(E.Role.Cleanup)
-  keeperCloseReject('native dive error');return false
- end
- if not accepted then
-  -- Only a refused local request backs off. First/accepted actions acquire no
-  -- extra delay; the actual native repeat cooldown below stays authoritative.
-  Q.closeRefusedUntil=os.clock()+1/30
-  Q.closeNativeRefusals=(Q.closeNativeRefusals or 0)+1
-  keeperCloseReject('native dive refused');return false
- end
- Q.closeRefusedUntil=0
- Q.closeAccepted=(Q.closeAccepted or 0)+1;Q.lastCloseReason='native carrier dive accepted'
- Q.nextActionAt=math.max(Q.nextActionAt,os.clock()+keeperRepeatSeconds())
- Q.nextPlanAt=0;Q.allowPositioning=false;Q.pending=nil
- return true
-end;
-
-Q.closeProbe=function()
- local character=a[3].Character
- local root=character and character:FindFirstChild('HumanoidRootPart')
- local humanoid=character and character:FindFirstChildOfClass('Humanoid')
- if not root or not humanoid then return {reason='no character',actionsSent=false}end
- local frame=q(character,root,humanoid,G())
- local plan=frame and z(frame)
- if frame and not plan then keeperCloseReject('no verified native carrier contact')end
- return {reason=Q.lastCloseReason,actionsSent=false,distance=Q.lastCloseDistance,
-  predictedDistance=Q.lastClosePredictedDistance,searchRange=Q.lastCloseSearchRange,plan=plan and {name=plan.name,direction=tostring(plan.direction),score=plan.score}}
-end;
-local function z(p,y,q)local T=U(q)*J.CoverageLeadSeconds;q=y+(if T.Magnitude>J.CoverageMaximumLead then T.Unit*J.CoverageMaximumLead else T)-p.goal.Position;local T,B,M=q:Dot(p.right),q:Dot(p.forward),r(p);if B<=2 then return nil;elseif B>J.CoverageRange then return nil;end;q,y=math.min(math.clamp(B*0.3,J.CoverageMinimumDepth,math.max(J.CoverageMinimumDepth,J.HomeDepth)),B-1.25),Vector3.new(-M-T,0,-B).Unit+Vector3.new(M-T,0,-B).Unit;if math.abs(y.Z)<1.0E-4 then return nil;end;local C=math.max(0.5,M-1.5);return p.goal.Position+p.forward*q+p.right*math.clamp(T+(q-B)*y.X/y.Z,-C,C);end;-- A pass is still free: cover an actually predicted opposing receiver without
--- pretending that they already own/claimed the ball and without sending Dive.
--- Native receive-hitbox timing supplies the receiver; native goal-angle
--- coverage supplies the walking target. A real threatened goal stays priority.
--- A free pass need not have a confirmed receiver to require a lateral step.
--- This function never sends an action and never follows a speculative kick.
-local function keeperBallCover(frame,dt)
- if not a[5].KeeperAutoPosition or a[5].KeeperTrackBall~=true or not Q.focused
-  or frame.goalPosition~=nil and not frame.miss or frame.loose
-  or not frame.state or frame.state.Mode=='Resting' then return false end
- if not keeperCarrierReady(frame.character,frame.humanoid)or Q.jump or Q.controller or Q.motionLease
-  or V(frame.character,frame.root)or not E.Controllers.IsLanded(frame.character,frame.humanoid)
-  or not keeperFinalFlightCurrent(frame)then return false end
- local context=frame.context
- local offset=frame.root.Position-context.goal.Position
- if offset:Dot(context.forward)<-1 or offset:Dot(context.forward)>J.CoverageRange
-  or math.abs(offset:Dot(context.right))>r(context)+22 then return false end
- local elapsed=math.max(0,os.clock()-frame.readClock)
- local sampled=E.Physics.GetStateAtTime(frame.state,frame.at+elapsed,frame.world,{})
- local point=sampled and sampled.Position
- if not W(point)then return false end
- local ballOffset=point-context.goal.Position
- if ballOffset:Dot(context.forward)<=2 or ballOffset:Dot(context.forward)>J.CoverageRange then return false end
- -- Native 100 ms forecast follows rebounds/curves; bounded displacement avoids
- -- chasing a fast cross to a distant, unconfirmed receiver.
- local nextState=E.Physics.GetStateAtTime(frame.state,frame.at+elapsed+J.CoverageLeadSeconds,frame.world,{})
- if nextState and W(nextState.Position)then
-  local delta=U(nextState.Position-point)
-  point+=delta.Magnitude>J.CoverageMaximumLead and delta.Unit*J.CoverageMaximumLead or delta
- end
- local target=z(context,point,Vector3.zero)
- if not target or not keeperFinalFlightCurrent(frame)then return false end
- local cover={isCoverage=true,isPassCoverage=true,isBallCoverage=true,character=frame.character,
-  root=frame.root,humanoid=frame.humanoid,context=context,coverageTarget=target,rushOut=false,
-  state={Position=point},flightKey=frame.flightKey,readClock=frame.readClock,goalFrame=context.goal.CFrame}
- Q.ballCoverFrame=cover;Q.followFrames=(Q.followFrames or 0)+1
- Q.lastPositionReason='following native free-ball flight'
- Q.allowPositioning=true;m(cover,dt)
- return true
-end
-
-local function keeperBuildPassCover(frame,dt)
- local settings=a[5]
- if not settings.KeeperPreShotCoverage or not settings.KeeperAutoPosition or not frame.pass
-  or frame.state and frame.state.Mode=='Resting'
-  or frame.goalPosition~=nil and not frame.miss then return false end
- if not keeperCarrierReady(frame.character,frame.humanoid)or Q.jump or Q.controller or Q.motionLease
-  or V(frame.character,frame.root)or not E.Controllers.IsLanded(frame.character,frame.humanoid)then return false end
- if not keeperFinalFlightCurrent(frame)then return false end
- local now=os.clock()
- local key=Q.passCoverKey
- local same=key and key.character==frame.character and key.root==frame.root
-  and key.ballId==frame.ballId and key.flightKey==frame.flightKey and key.world==frame.world
-  and key.goal==frame.context.goal and key.team==frame.context.team
-  and key.goalFrame==frame.context.goal.CFrame and h(key.trajectory,frame.sourceTrajectory)
- if same and now<(Q.passCoverNextAt or 0)then
-  local cover=Q.passCoverFrame
-  if cover and cover.target.Parent and cover.targetHumanoid.Health>0
-   and n(cover.targetActor,cover.target)and not E.Dribble.IsDribbling(cover.target)
-   and now-cover.readClock<J.CachedFrameMaxAge then
-   Q.allowPositioning=true;m(cover,dt);return true
-  end
-  return false
- end
- Q.passCoverKey={character=frame.character,root=frame.root,ballId=frame.ballId,flightKey=frame.flightKey,
-  world=frame.world,goal=frame.context.goal,team=frame.context.team,goalFrame=frame.context.goal.CFrame,
-  trajectory=frame.sourceTrajectory}
- Q.passCoverNextAt=now+1/J.CoverageUpdateHz;Q.passCoverFrame=nil
- Q.passCoverChecks=(Q.passCoverChecks or 0)+1
- local points=frame.passCoverageSamples or KE(frame,J.PredictionHorizon)
- local eta=keeperReceiverTime(frame,nil,points)
- if not j(eta)or eta<=0 or eta>J.PredictionHorizon or frame.receiverScanFailed
-  or frame.receiverContextMissing then Q.lastPassCoverReason='no reliable receiver';return false end
- local target=frame.receiverCharacter
- local actor=frame.receiverActor or(target and E.Actors.GetFromCharacter(target))
- local humanoid=target and target:FindFirstChildOfClass('Humanoid')
- if not target or not target.Parent or not actor or not humanoid or humanoid.Health<=0
-  or not n(actor,target)or E.Dribble.IsDribbling(target)then
-  Q.lastPassCoverReason='receiver unavailable or friendly';return false
- end
- local context=frame.context
- local keeperOffset=frame.root.Position-context.goal.Position
- local depth=keeperOffset:Dot(context.forward)
- if depth< -1 or depth>J.CoverageRange or math.abs(keeperOffset:Dot(context.right))>r(context)+22 then
-  Q.lastPassCoverReason='outside coverage area';return false
- end
- local receiving=E.Physics.GetStateAtTime(frame.state,frame.at+eta,frame.world,{})
- local point=receiving and receiving.Position
- if not W(point)then Q.lastPassCoverReason='invalid receive point';return false end
- local targetPosition=z(context,point,Vector3.zero)
- if not targetPosition then Q.lastPassCoverReason='receiver outside defended angle';return false end
- -- Solver cost or a new source must not turn walking into stale chasing.
- if not keeperFinalFlightCurrent(frame)then return false end
- local cover={isCoverage=true,isPassCoverage=true,character=frame.character,root=frame.root,humanoid=frame.humanoid,
-  context=context,target=target,targetActor=actor,targetHumanoid=humanoid,owner=actor.UserId,ballId=frame.ballId,
-  phase='MOVEMENT',coverageTarget=targetPosition,rushOut=false,state={Position=point},
-  flightKey=frame.flightKey,readClock=frame.readClock,goalFrame=context.goal.CFrame}
- Q.passCoverFrame=cover;Q.lastPassCoverReason='covering predicted opposing receiver'
- Q.lastPassCoverOwner=actor.UserId;Q.lastPassCoverEta=eta
- Q.allowPositioning=true;m(cover,dt)
- return true
-end
-
-local function keeperPassCover(frame,dt)
- if not keeperCoverageReady()then return false end
- local ok,result=pcall(function()if keeperBallCover(frame,dt)then return true end;return keeperBuildPassCover(frame,dt)end)
- if not ok then keeperCoverageError(result);return false end
- return result
-end
-local function keeperCoverageOnlyPass(frame)
- return not keeperPassInterceptionEnabled and frame.pass
-  and(not frame.state or frame.state.Mode~='Resting')
-  and(frame.goalPosition==nil or frame.miss)
-end
--- This path cannot send Dive or Jump. Preserve natural receipt, then cover the
--- receiving striker. Real goal crossings use the unchanged native save search.
-local function keeperPlanPassCoverage(frame,dt)
- if not keeperCoverageOnlyPass(frame)then return false end
- Q.passPlanShortcuts=(Q.passPlanShortcuts or 0)+1
- local holding=false
- if frame.eta and frame.eta>J.GoalMarginSeconds then
-  frame.passCoverageSamples=KE(frame,J.PredictionHorizon)
-  local hold=mE(frame,frame.passCoverageSamples)
-  if hold and hold.contact.time<=J.ClaimHoldSeconds then R(frame);holding=true end
- end
- if not holding and not keeperPassCover(frame,dt)then
-  if Q.lastFrame==frame then
-   Q.allowPositioning=frame.legit or a[5].KeeperPositionMode~='Incoming Shots'
-   m(frame,dt)
-  end
- end
- -- Retain the original computation-cost throttle on this shorter planner path.
- local finished=os.clock()
- if Q.lastFrame then
-  Q.nextPlanAt=math.max(Q.nextPlanAt,finished+math.max(0,finished-frame.readClock)*J.PlannerCostRatio)
- end
- return true
-end
-local function p(y,q,T,B)local M=Z(y);if M then if not(P(M,T))then return nil;end;else return nil;end;local C=U(T-y.goal.Position);T=C:Dot(y.forward);if T<=r(y,y.forward)+J.RushOutGap then return nil;elseif T>J.RushOutDepth then return nil;elseif U(B):Dot(y.forward)>J.RushOutRetreat then return nil;end;for U,Z in a[8]:GetPlayers()do U=Z.Character;if Z~=a[3]then if U then if U~=q then if U.Parent then if n(Z,U)then B=E.Motion.GetPosition(U);if W(B)then if P(M,B)then if(B-y.goal.Position):Dot(y.forward)<T+J.RushOutLane then return nil;end;end;end;end;end;end;end;end;end;local U,q,T,Z=M.CFrame:PointToObjectSpace(y.goal.Position+C.Unit*(C.Magnitude-J.RushOutGap)),math.max(0,M.Size.X*0.5-J.RushOutZoneMargin),math.max(0,M.Size.Z*0.5-J.RushOutZoneMargin),M.CFrame;B=f[40](Vector3.new(math.clamp(U.X,-q,q),U.Y,math.clamp(U.Z,-T,T)));return Z:PointToWorldSpace(f:ce(B));end;local function U(y,q,T,B,M)local C=B.phase=="VOLLEY";local Z=C and B.state.VolleyUserId or B.owner;if B.phase~="OWNED"and not C then return nil;elseif j(Z)then if Z==a[3].UserId then return nil;end;else return nil;end;local j=E.Actors.GetByUserId(Z);local P=j and E.Actors.GetCharacter(j);local F=P and(P:FindFirstChildOfClass("Humanoid"));if F then if F.Health<=0 then return nil;elseif not(n(j,P))then return nil;end;else return nil;end;j=E.Motion.GetPosition(P);local n,t=C and j or E.Renderer.GetPosition(),E.Motion.GetVelocity(P);if W(n)then if W(j)then if W(t)then if(n-j).Magnitude>7 then return nil;end;else return nil;end;else return nil;end;else return nil;end;j=q.Position-M.goal.Position;local W=j:Dot(M.forward);if W<-1 then return nil;elseif W>J.CoverageRange then return nil;elseif math.abs(j:Dot(M.right))>r(M)+22 then return nil;end;j=a[5].KeeperRushOut and not C and p(M,P,n,t)or nil;W=j or(a[5].KeeperPreShotCoverage and z(M,n,t)or nil);if not W then return nil;end;return{isCoverage=true,character=y,root=q,humanoid=T,context=M,target=P,targetHumanoid=F,owner=Z,ballId=B.ballId,phase=B.phase,coverageTarget=W,rushOut=j~=nil,state={Position=n},flightKey=C and B.flightKey or Z,readClock=os.clock(),goalFrame=M.goal.CFrame};end;local function z(j,W,p,y,q,T)local B=a[5].KeeperPreShotCoverage or a[5].KeeperRushOut;if(not B or not keeperCoverageReady())or not a[5].KeeperAutoPosition or Q.jump or Q.controller or not E.Controllers.IsLanded(j,p)then Q.coverageFrame=nil;Q.allowPositioning=false;o(true);return false;end;if a[5].KeeperManualFirst then if H()then Q.manualUntil=os.clock()+J.ManualReleaseGrace;Q.coverageFrame=nil;Q.allowPositioning=false;o(false);return false;end;end;local H,M,C,r=Q.coverageFrame,os.clock(),y.phase=="VOLLEY"and y.state.VolleyUserId or y.owner,y.flightKey or y.owner;if(if H then M>=Q.coverageNextAt else not H)or H.owner~=C or H.phase~=y.phase or r~=H.flightKey or H.root~=W or H.context.goal~=q.goal or H.goalFrame~=q.goal.CFrame then H=U(j,W,p,y,q);Q.coverageFrame=H;Q.coverageNextAt=M+1/J.CoverageUpdateHz;else end;if(if H then M-H.readClock>J.CachedFrameMaxAge else not H)or not H.target.Parent or H.targetHumanoid.Health<=0 then Q.allowPositioning=false;o(true);return false;end;q=G();B=q.phase=="VOLLEY"and q.state.VolleyUserId or q.owner;if q.phase~=H.phase then i(true);return false;elseif B~=H.owner then i(true);return false;elseif q.ballId~=H.ballId then i(true);return false;elseif(q.flightKey or q.owner)~=H.flightKey then i(true);return false;end;Q.allowPositioning=true;m(H,T);return true;end;local function U(j,W,p,H,y)local q=Q.centreFrame;if q then else q={state={},flightKey="centre"};Q.centreFrame=q;end;q.character=j;q.root=W;q.humanoid=p;q.context=H;q.readClock=os.clock();Q.allowPositioning=true;m(q,y);end;local function j(W)local p=Q.legitRead;if p then if p.userId~=W then local H={userId=W};Q.legitRead=H;p=H;else end;else local H={userId=W};Q.legitRead=H;p=H;end;local H=a[9]("Client.Gameplay.Actions.TackleEffects");if H then if type(H.GetObservedChargeFill)~="function"then return;end;else return;end;local y,q=pcall(H.GetObservedChargeFill,W);if y then if q==nil then return;end;else return;end;q=os.clock();if p.seenAt then if q-p.seenAt>J.LegitReadFreshSeconds then p.since=q;end;else p.since=q;end;p.seenAt=q;end;local function W(p)local H=Q.legitShot;if if H then H.flightKey~=p.flightKey else not H then local y=p.sourceTrajectory.flightStartedAt;local q,T=y and math.clamp(p.at-p.lead-y,0,1)or 0,Q.legitRead;local y,B=T~=nil and T.userId==p.lastKickerUserId and T.since~=nil and p.readClock-T.seenAt<=J.LegitReadFreshSeconds and T.seenAt-T.since>=J.LegitReadSeconds,a[5].LegitReactionMs/1000;T=math.max(0,B-J.LegitFloorSlider)*0.5+(y and J.LegitReadFloor+math.random()*J.LegitReadFloorSpread or J.LegitBlindFloor+math.random()*J.LegitBlindFloorSpread);H={flightKey=p.flightKey,urgentAt=p.readClock+T,readyAt=p.readClock+math.max(T,B*(0.85+math.random()*0.25)-q),commit=J.LegitCommitSeconds+math.random()*J.LegitCommitSpread};Q.legitShot=H;else end;local y=os.clock();if y>=H.readyAt then p.legitCommit=H.commit;return true;end;if y>=H.urgentAt then p.legitCommit=0;return true;end;Q.nextPlanAt=math.min(Q.nextPlanAt,H.urgentAt);return false;end;local function p(H)O();I();local y=a[3].Character;local q,T=y and(y:FindFirstChildOfClass("Humanoid")),y and(y:FindFirstChild("HumanoidRootPart"));if(if T then not q else not T)or q.Health<=0 then if N()then L(false);end;return;end;if y~=Q.lastChar then if N()then L(false);else i(false);end;Q.jump=nil;Q.pending=nil;Q.currentContext=nil;Q.lastChar=y;Q.ballPhase=nil;Q.rushFailed=nil;Q.coverageFailed=nil;end;if not(E.Match.IsGoalkeeperCharacter(y))then if N()then L(true);end;return;end;Q.wasKeeper=true;local I=X();if I then Q.nativeRepeatUntil=I+E.Dive.Constants.RepeatDelaySeconds;end;I=x(y,T,q);if c(nil)then u();end;if os.clock()<Q.manualActionUntil then i(false);return;end;local x=G();local G=x.flightKey or x.owner;if x.phase~=Q.ballPhase or x.ballId~=Q.ballId or G~=Q.ballFlight then i(true);Q.ballPhase,Q.ballId=x.phase,x.ballId;Q.ballFlight=G;end;
+end;F.lockTime=aE;return aE;end;local function F(aE,mE,JE)if aE.receiverChecked then return aE.receiverTime;end;aE.receiverChecked=true;local EE=math.min(J.PredictionHorizon,JE[#JE].t);if EE<=0 then return nil;elseif E.Motion.GetContext(aE.character)==nil then return nil;end;local QE,GE={};local function UE(NE,gE)if NE then if NE==aE.character then return;elseif QE[NE]then return;end;else return;end;QE[NE]=true;local QE,zE=pcall(cE,aE,NE,gE,JE,GE and math.min(EE,GE)or EE);if QE then if zE then GE=zE;end;end;end;local function cE(JE)if not(JE)then return;end;for EE,EE in JE:GetChildren()do if EE:IsA("Model")then UE(EE);end;end;end;for JE,JE in a[8]:GetPlayers()do UE(JE.Character,JE);end;mE=a[6]:FindFirstChild("Characters");cE(mE);cE(mE and mE:FindFirstChild("Players"));cE(mE and mE:FindFirstChild("NPCs"));aE.receiverChecked=true;aE.receiverTime=GE;return GE;end;local function aE(cE,mE,JE)if cE.flickControlUntil then if cE.at<cE.flickControlUntil then if cE.eta>J.UrgentShotSeconds then if mE.contact.time>J.FlickContactLimit then return false;end;end;end;end;local EE,QE=F(cE,mE,JE),(cE.intercept or cE.loose or cE.pass or cE.flick)and J.WaitContactOrderMarginSeconds or-J.WaitContactOrderMarginSeconds;if EE then if EE<=mE.contact.time+QE then return false;end;end;QE,JE=pcall(N,cE);if QE then if JE then if JE<=mE.contact.time+J.LockContactMarginSeconds then return false;end;end;end;if cE.intercept and(mE.kind=="DIVE"or mE.kind=="JUMP_DIVE")then if mE.contact.time-mE.delay>J.CatchWindowSeconds then return false;end;end;if cE.intercept or cE.loose then if mE.contact.clearance<J.InterceptMinimumClearance then return false;end;if mE.kind=="JUMP"or mE.kind=="JUMP_DIVE"then if mE.contact.time>J.WaitForecastSeconds then return false;end;end;EE,QE=E.Physics.GetStateAtTime(cE.state,cE.at+mE.contact.time,cE.world,{}),Z(cE.context);if EE.Velocity:Dot(cE.context.forward)>2 then return false;elseif(EE.Position-cE.context.goal.Position):Dot(cE.context.forward)<r(cE.context,cE.context.forward)then return false;elseif QE then if not(P(QE,EE.Position))then return false;end;end;end;return true;end;local function cE(mE,JE,EE)table.sort(mE,vE);for QE,QE in mE,nil,nil do if aE(JE,QE,EE)then return QE;end;end;return nil;end;local function mE(JE,EE)return EE and EE.character==JE.character and EE.root==JE.root and EE.ballId==JE.ballId and EE.flightKey==JE.flightKey and EE.world==JE.world and EE.goal==JE.context.goal and EE.team==JE.context.team and h(EE.trajectory,JE.sourceTrajectory);end;local function JE(EE,QE,GE)if not(mE(EE,Q.keeperWait))then Q.keeperWait=nil;end;if not QE or QE.kind~="DIVE"then return QE;elseif QE.delay~=0 then return QE;end;local mE,UE=J.WaitLaunchReserveSeconds,math.max(EE.readClock,os.clock());if EE.eta<=J.WaitUrgentGoalSeconds then return QE;elseif QE.contact.time<=mE then return QE;elseif Q.keeperWait then if UE>=Q.keeperWait.deadline-J.WaitMinimumSeconds then return QE;end;end;local NE=F(EE,QE,GE);if(EE.intercept or EE.loose)and QE.contact.time>J.WaitForecastSeconds then elseif QE.contact.time>J.LateCommitSeconds then elseif NE then if NE>=QE.contact.time-J.WaitContactOrderMarginSeconds then return QE;end;else return QE;end;local gE=math.min(0.12,QE.contact.clearance);local function zE(jE)local WE=dE(EE,"DIVE",jE,QE.name,GE);if WE then if WE.contact.clearance>=gE then if aE(EE,WE,GE)then return WE;end;end;end;return nil;end;NE=Q.keeperWait;if NE then local GE=NE.deadline-EE.readClock;local gE=GE>J.WaitMinimumSeconds and GE>UE-EE.readClock and zE(GE);if gE then return gE;end;end;local GE,gE;for jE=#m,1,-1 do if m[jE]<EE.eta-J.GoalMarginSeconds-mE then GE=zE(m[jE]);if GE then gE=jE;break;end;else end;end;if not(GE)then return QE;end;local jE=GE.delay-mE;jE=if NE then math.min(jE,NE.deadline-EE.readClock)else jE;if jE<=J.WaitMinimumSeconds then return QE;elseif jE<=UE-EE.readClock then return QE;end;NE=zE(jE);if NE then else for mE=gE-1,1,-1 do if m[mE]<=jE+1.0E-6 then NE=zE(m[mE]);if NE then break;end;else end;end;end;if NE then if NE.delay<=J.WaitMinimumSeconds then return QE;elseif NE.delay<=UE-EE.readClock then return QE;end;else return QE;end;UE=EE.readClock+NE.delay;if UE<=os.clock()+J.WaitMinimumSeconds then return QE;end;if Q.keeperWait then Q.keeperWait.deadline=math.min(Q.keeperWait.deadline,UE);else Q.keeperWait={character=EE.character,root=EE.root,ballId=EE.ballId,flightKey=EE.flightKey,world=EE.world,goal=EE.context.goal,team=EE.context.team,trajectory=EE.sourceTrajectory,deadline=UE};end;return NE;end;local function m(mE,EE,QE)local GE,UE=pcall(JE,mE,EE,QE);if GE then return UE;end;return EE;end;local function mE(JE,EE)local QE,GE={kind="HOLD",delay=0};if Q.ownedMove then GE=table.clone(JE);GE.movementVelocity=Vector3.zero;else GE=JE;end;JE=YE(GE,QE,EE,true);if not JE then return nil;end;QE.contact=JE;QE.score=L(QE,JE);return QE;end;local function JE(EE,QE)local GE=math.max(EE:Dot(QE),0);return(EE-QE*GE).Magnitude<=J.ClaimSideReach+GE*J.ClaimYawReach;end;local function EE(QE)local GE=KE(QE,J.PredictionHorizon);local UE=mE(QE,GE);if UE and UE.contact.time<=J.ClaimHoldSeconds then return UE;elseif os.clock()<Q.nextActionAt then return UE;end;local NE,gE=QE.context,QE.rootCF.Position;local zE,jE,WE,pE,HE,yE=U(QE.state.Position-gE),U(QE.settle-gE),r(NE,NE.forward),Z(NE),{},x[a[5].KeeperDiveFilter]or(a[5].KeeperBackRecovery and not QE.ownThrow and v or d);for d,v in yE,nil,nil do d=E.Dive.GetDirectionChoiceByName(v);local x=(NE.forward*d.Forward+NE.right*d.Right).Unit;if JE(zE,x)or JE(jE,x)then d=E.Dash.GetBoundaryClearedTravel(QE.root,x,E.Dive.Constants.Distance,QE.rootCF);local JE=gE+x*d;if(JE-NE.goal.Position):Dot(NE.forward)>=WE and(if pE then P(pE,JE)else not pE)then local x=dE(QE,"DIVE",0,v,GE,nil);if x then if U(fE(QE,x,x.contact.time).Position-gE).Magnitude<=d+0.5 then table.insert(HE,x);end;end;end;end;end;return cE(HE,QE,GE)or UE;end;local function d(v,x)if x.kind~="DIVE"then local JE=E.Hitboxes.GoalkeeperAirReceive;local QE=E.Physics.GetStateAtTime(v.state,v.at+x.contact.time,v.world,{}).Position.Y-(v.rootCF.Position.Y+JE.CFrameOffset.Y+JE.Size.Y*0.5);JE=if QE>0 then if v.gravity>0 then(v.jumpSpeed-math.sqrt(math.max(0,v.jumpSpeed^2-2*v.gravity*QE)))/v.gravity else 0 else 0;if x.contact.time<=math.max(v.legitCommit,J.LegitJumpLead,x.queueDelay+JE+J.LegitTravelMargin)then return x;end;return nil;end;local JE=(E.Physics.GetStateAtTime(v.state,v.at+x.contact.time,v.world,{}).Position-x.origin.Position):Dot(e(x));local e=E.Dive.GetCurveSecondsForTravel(math.max(JE-J.LegitReachSlack,0),E.Dive.Constants.Distance);if x.contact.time<=math.max(v.legitCommit,e+J.LegitTravelMargin)then return x;end;return nil;end;local function v(x,e)if a[5].KeeperTryEveryShot or x.miss or x.legit then if x.intercept then return nil;elseif x.loose then return nil;elseif x.eta>J.TryDiveSeconds then return nil;end;else return nil;end;local JE;for QE,QE in _E(x)do local GE,UE=SE(x,"DIVE",0,QE),x.immediate and x.immediate[QE];UE=if UE==nil then(YE(x,GE,e,true))else UE;if UE and UE.time~=nil then if JE then if UE.miss<JE.contact.miss then GE.contact=UE;GE.try=true;JE=GE;else end;else GE.contact=UE;GE.try=true;JE=GE;end;else end;end;if not(JE)then return nil;end;local QE=F(x,JE,e);if QE then if QE<x.eta then return nil;end;end;e,QE=pcall(N,x);if e then if QE then if QE<x.eta then return nil;end;end;end;return JE;end;local function x(F,e,JE)local QE,GE={},a[5].KeeperHighBallJumps and not Q.jump and F.landed and os.clock()>=Q.nextJumpAt and F.jumpSpeed>0;if GE then local UE,NE={kind="JUMP",delay=0,queueDelay=Q.queueEstimate};if F.legit then if Q.ownedMove then local gE=table.clone(F);gE.movementVelocity=Vector3.zero;NE=gE;else NE=F;end;else NE=F;end;local gE=YE(NE,UE,e,true);if gE then UE.contact=gE;UE.score=L(UE,gE);table.insert(QE,UE);end;end;if not(sE(F,e,JE))then return cE(QE,F,e);end;local L=_E(F);local sE,UE=pcall(RE,F,L,e);L=if sE then UE else L;for RE,RE in L,nil,nil do sE=dE(F,"DIVE",0,RE,e,nil);if sE then table.insert(QE,sE);end;end;if#QE>0 then if F.legit then table.sort(QE,vE);for vE,vE in QE,nil,nil do if aE(F,vE,e)then F.legitHold=true;if d(F,vE)then return vE;end;if vE.kind=="DIVE"then break;end;end;end;if F.legitHold then return nil;end;else UE=cE(QE,F,e);if UE then return m(F,UE,e);end;end;local d,vE=pcall(N,F);if d then if vE then return nil;end;end;table.clear(QE);end;if F.intercept then return nil;end;local d={};local function N(vE,sE,RE)if sE>=JE-0.005 then return;end;local JE=SE(F,vE,sE,RE);sE=YE(F,JE,e,false);if sE then JE.rawMiss=sE.miss;JE.rawContact=sE;table.insert(d,JE);end;end;for vE,vE in L,nil,nil do for L,L in R,nil,nil do N("DIVE",L,vE);end;if GE and a[5].KeeperJumpThenDive and not F.legit then for R,R in c,nil,nil do N("JUMP_DIVE",Q.queueEstimate+R,vE);end;end;end;table.sort(d,xE);for R,c in d,nil,nil do if R>J.MaxFinalCandidates then break;end;R=dE(F,c.kind,c.delay,c.name,e,c);if R then table.insert(QE,R);end;end;return cE(QE,F,e);end;local function d(R)local c=math.min(J.PredictionHorizon,R.eta-J.GoalMarginSeconds);if c<=1.0E-4 then return nil;end;local N=KE(R,c);local L=mE(R,N);if L then return L;end;if Q.jump then if not(a[5].KeeperJumpThenDive)then return nil;end;end;R.legitHold=nil;L=x(R,N,c);if L then return L;elseif R.legitHold then return L;end;if R.legit then if R.miss then if R.legitCommit==0 then return nil;end;end;end;return v(R,N);end;local function v(x,R)local c=a[5].KeeperHighBallJumps;local N=if c then R.kind=="JUMP_DIVE"and not a[5].KeeperJumpThenDive else not c;if N then return false;elseif C(x.character,x.humanoid)then if y()then return false;end;else return false;end;if Q.ownedMove then o(true);Q.nextPlanAt=0;return false;end;N=k(x.character,x.root,x.humanoid);if N then if not(h(x.sourceTrajectory,N.sourceTrajectory))then Q.lastFrame=nil;Q.nextPlanAt=0;return false;end;end;if if N then not N.eta else not N then return false;elseif N.eta<=0 then return false;elseif N.flightKey~=x.flightKey then return false;elseif N.context.goal~=x.context.goal then return false;elseif N.context.team~=x.context.team then return false;elseif N.landed then if N.jumpSpeed<=0 then return false;elseif Q.jump then return false;elseif os.clock()<Q.nextJumpAt then return false;end;else return false;end;x=nil;if R.kind=="JUMP_DIVE"then if not(table.find(_E(N),R.name))then return false;end;x=SE(N,"JUMP_DIVE",R.delay,R.name);if R.useAssist then x.assist=t(N,x);end;else x={kind="JUMP",delay=0,queueDelay=Q.queueEstimate};end;R=math.min(J.PredictionHorizon,N.eta-J.GoalMarginSeconds);if R<=1.0E-4 then return false;end;c=KE(N,R);x.contact=YE(N,x,c,true);if x.contact then if not(aE(N,x,c))then return false;end;else return false;end;c=E.Controllers.CreateNativeJumpImpulseReader(N.character);if C(N.character,N.humanoid)then if V(N.character,N.root)then return false;elseif y()then return false;elseif Q.jump then return false;elseif os.clock()<Q.nextJumpAt then return false;elseif not(E.Controllers.IsLanded(N.character,N.humanoid))then return false;end;else return false;end;local R,L=pcall(E.Movement.Jump);Q.nextJumpAt=os.clock()+J.JumpRetrySeconds;if if R then not L else not R then if not(y())then pcall(E.Movement.ReleaseJump);end;return false;end;Q.jump={phase="QUEUED",requested=os.clock(),reader=c,character=N.character,root=N.root,initialY=N.root.Position.Y,flightKey=N.flightKey,latch=true,planned=x.kind,validationFrame=N};Q.pending=nil;return true;end;local function x(R,c,N)local L=Q.jump;if not(L)then return false;end;if L.character~=R or not c.Parent then M();Q.jump=nil;return false;end;if L.phase=="QUEUED"then local F=if L.reader then L.reader()else c.AssemblyLinearVelocity.Y>1 and c.Position.Y>L.initialY+0.035 and not E.Controllers.IsLanded(R,N);if F then L.phase,L.launched="AIRBORNE",os.clock();Q.queueEstimate=Q.queueEstimate*0.7+math.clamp(L.launched-L.requested,0.015,0.2)*0.3;M();elseif L.reader and F==nil then u();elseif os.clock()-L.requested>J.JumpQueueTimeout then u();end;return true;end;if E.Controllers.IsLanded(R,N)then M();Q.jump=nil;end;return false;end;local function R(c)if not(C(c.character,c.humanoid))then return;end;Q.allowPositioning=false;if Q.ownedMove then local N=o(true);Q.lastFrame=nil;Q.nextPlanAt=0;if N then return;end;end;local N=k(c.character,c.root,c.humanoid);if(if N then not N.eta else not N)or N.eta<=0 or N.flightKey~=c.flightKey or N.root~=c.root or N.context.goal~=c.context.goal then Q.lastFrame=nil;Q.nextPlanAt=0;return;end;if C(N.character,N.humanoid)then if V(N.character,N.root)then return;end;else return;end;c=math.min(J.PredictionHorizon,N.eta-J.GoalMarginSeconds);if c<=1.0E-4 or not YE(N,{kind="HOLD",delay=0},KE(N,c),true)then Q.lastFrame=nil;Q.nextPlanAt=0;return;end;N.plannerAnchor=os.clock();Q.lastFrame=N;Q.nextPlanAt=math.min(Q.nextPlanAt,A(N));end;local function c(N)local L=Q.jump;if L then if L.phase~="QUEUED"then return false;end;else return false;end;local F=a[5].KeeperHighBallJumps;local e=if F then L.planned=="JUMP_DIVE"and not a[5].KeeperJumpThenDive else not F;return e or S:GetFocusedTextBox()~=nil or os.clock()<Q.manualActionUntil or N~=nil and(N.phase~="MOVEMENT"or L.flightKey~=N.flightKey
+ or L.validationFrame~=nil and(N.world~=L.validationFrame.world or l(L.validationFrame,N)));end;local function N(L)local F;if L.reader then F=L.reader();else local e=L.character and L.character:FindFirstChildOfClass("Humanoid");F=L.root and L.root.Parent and e and j(L.initialY)and L.root.AssemblyLinearVelocity.Y>1 and L.root.Position.Y>L.initialY+0.035 and not E.Controllers.IsLanded(L.character,e);end;if Q.jump~=L then return;end;if F then L.phase,L.launched="AIRBORNE",os.clock();else u();end;end;local function L(F)pcall(i,F);if Q.jump then if Q.jump.phase=="QUEUED"then pcall(N,Q.jump);end;end;pcall(M);if Q.jump then if Q.jump.phase~="QUEUED"then if not(Q.jump.latch)then Q.jump=nil;end;end;end;B(true);T();if Q.jumpBlockOwned then Q.jumpBlockOwned=not pcall(E.Movement.SetJumpStateBlocked,"GoalkeeperSave.Queue",false);end;Q.currentContext=nil;Q.pending=nil;Q.wasKeeper=false;end;local function N()return Q.wasKeeper or Q.motionLease~=nil or Q.jump~=nil or Q.ownedMove~=nil or Q.recovery~=nil or Q.jumpBlockOwned;end;local function T(F,e,dE,vE)local xE=E.Controllers.GetMoveCommand(F);if not(W(xE))then return true,false;end;local sE=false;a[1].keeperDiving=true;local RE,cE=pcall(function()sE=true;E.Controllers.SetMoveCommand(F,e.direction);if E.Dive.GetDirectionChoice(E.Controllers.GetMoveCommand(F),dE,vE).Name~=e.choice.Name then return false;end;return E.Role.Dive();end);a[1].keeperDiving=false;if not(pcall(function()if sE then if a[3].Character~=F then return;elseif not(F.Parent)then return;end;else return;end;local dE=E.Controllers.GetMoveCommand(F);assert(W(dE));if dE.Magnitude>0.01 then if dE.Unit:Dot(e.direction)>0.999 then E.Controllers.SetMoveCommand(F,xE);end;end;end))then Q.failed=true;end;return RE,cE==true;end;local function F(e,dE)if C(e.character,e.humanoid)then if dE.kind~="DIVE"then return false;elseif dE.delay~=0 then return false;elseif Q.jump then return false;elseif os.clock()-e.readClock>0.09 then return false;elseif V(e.character,e.root)then return false;elseif os.clock()<Q.nextActionAt then return false;elseif not(E.Role.IsGoalkeeper())then return false;end;else return false;end;o(true);local vE=k(e.character,e.root,e.humanoid);if vE then if not(h(e.sourceTrajectory,vE.sourceTrajectory))then Q.lastFrame=nil;Q.nextPlanAt=0;return false;end;end;if vE then if vE.legit then if vE.eta then if vE.flightKey~=e.flightKey then return false;elseif vE.context.goal~=e.context.goal then return false;elseif vE.context.team~=e.context.team then return false;elseif not(table.find(_E(vE),dE.name))then return false;end;else return false;end;else return false;end;else return false;end;e=SE(vE,"DIVE",0,dE.name);e.assist=t(vE,e);local xE=math.min(E.Dive.Constants.SaveWindowSeconds,vE.eta-J.GoalMarginSeconds);if xE<=1.0E-4 then return false;end;local sE=KE(vE,xE);e.contact=YE(vE,e,sE,true);if e.contact then if not(aE(vE,e,sE))then Q.rejectedReceiverOrder=(Q.rejectedReceiverOrder or 0)+1;return false;end;else return false;end;dE,sE=T(vE.character,e,vE.cameraCF,vE.look);if not dE then pcall(E.Role.Cleanup);error("dive");end;if not sE then return false;end;Q.nextActionAt=math.max(Q.nextActionAt,os.clock()+E.Dive.Constants.RepeatDelaySeconds);Q.nextPlanAt=0;Q.allowPositioning=false;Q.pending=nil;return true;end;local function e(dE,vE)if dE.legit then return F(dE,vE);end;local F=C(dE.character,dE.humanoid);local xE=(if F then vE.kind~="DIVE"else not F)or vE.delay~=0 or Q.jump and not a[5].KeeperJumpThenDive;if xE or os.clock()-dE.readClock>0.09 or Q.jump and(Q.jump.phase~="AIRBORNE"or os.clock()-Q.jump.launched<J.JumpDiveMinimumAge)then return false;elseif V(dE.character,dE.root)then return false;elseif os.clock()<Q.nextActionAt then return false;end;o(true);local sE=k(dE.character,dE.root,dE.humanoid);if sE and not h(dE.sourceTrajectory,sE.sourceTrajectory)then Q.lastFrame=nil;Q.nextPlanAt=0;return false;end;if not sE or not sE.eta then return false;elseif sE.flightKey~=dE.flightKey then return false;elseif sE.context.goal~=dE.context.goal then return false;elseif sE.context.team~=dE.context.team then return false;end;if not(table.find(_E(sE),vE.name))then return false;end;local _E=SE(sE,"DIVE",0,vE.name);if vE.useAssist then _E.assist=t(sE,_E);elseif vE.try then _E.assist=t(sE,_E);end;F=math.min(E.Dive.Constants.SaveWindowSeconds,sE.eta-J.GoalMarginSeconds);if F<=1.0E-4 then return false;end;xE=KE(sE,F);F=YE(sE,_E,xE,true);if F then else if _E.assist then _E.assist=nil;F=YE(sE,_E,xE,true);else end;end;if not F then return false;end;_E.contact=F;if not(aE(sE,_E,xE))then Q.rejectedReceiverOrder=(Q.rejectedReceiverOrder or 0)+1;return false;end;dE=(sE.loose or vE.try)and _E or m(sE,_E,xE);if dE.delay>0 then Q.lastFrame=sE;D(sE,dE);Q.nextPlanAt=A(sE);Q.allowPositioning=true;return false;end;if os.clock()-sE.readClock>0.09 then Q.nextPlanAt=0;return false;end;xE,dE={sE.character},E.Renderer.GetBall();if dE then table.insert(xE,dE);end;z.FilterDescendantsInstances=xE;z.CollisionGroup=sE.root.CollisionGroup;dE=fE(sE,_E,F.closest).Position-sE.root.Position;if dE.Magnitude>0.05 and a[6]:Raycast(sE.root.Position,dE,z)then return false;elseif C(sE.character,sE.humanoid)then if Q.motionLease then return false;elseif Q.jump then if not(a[5].KeeperJumpThenDive)then return false;end;end;else return false;end;Q.leaseId=Q.leaseId+1;local m={};m.character=sE.character;m.root=sE.root;m.lockName="GoalkeeperSave."..Q.leaseId;m.lockHeld=false;m.closed=false;m.deadline=os.clock()+E.Dive.Constants.DurationSeconds+2;m.diveAt=os.clock();Q.motionLease=m;Q.nextActionAt=os.clock()+E.Dive.Constants.RepeatDelaySeconds;local t,aE;local KE=false;local function SE()return _E.basis;end;local function YE(vE,vE)if Q.motionLease==m then if m.controller then if m.controller==vE then B(false,m);end;else B(false,m);end;end;end;if setstackhidden then setstackhidden(SE,true);setstackhidden(YE,true);end;dE=pcall(function()m.lockHeld=true;E.Movement.LockMovement(m.lockName);t=E.Dive.Run(sE.root,sE.humanoid,_E.choice,SE,{Assist=_E.assist,StartedAt=sE.at,Finish=YE});assert(t and Q.motionLease==m and not m.closed);local SE=t;m.controller,Q.controller=SE,SE;assert(C(sE.character,sE.humanoid));SE=E.Actions.GoalkeeperDive({AimDirection=_E.direction,DirectionName=_E.name,DiveMotion=assert(E.Dive.GetMotionSample(sE.root)),ShotTime=sE.at});aE={command=SE,ballId=sE.ballId};Q.pending=aE;local YE,vE=pcall(E.Protocol.Send,SE);if YE then if j(vE)then if SE.ActionId~=vE then KE=true;error("send");end;else KE=true;error("send");end;else KE=true;error("send");end;aE.id=vE;if Q.motionLease==m then if not(m.closed)then pcall(E.Presentation.Play,sE.character,_E.name,sE.at);end;end;end);Q.nextActionAt=math.max(Q.nextActionAt,os.clock()+(dE and E.Dive.Constants.RepeatDelaySeconds or 0.4));if not dE then F=m.controller~=nil;B(true,m);if t and not F then pcall(t.Cancel);end;if Q.pending==aE then Q.pending=nil;end;if KE then Q.failed=true;L(true);end;return false;end;q(m.diveAt);M();Q.jump=nil;return true;end;local function m(q,M)if Q.allowPositioning then if not(a[5].KeeperAutoPosition)then o(true);return;end;else o(true);return;end;if Q.jump then o(false);return;elseif Q.controller then o(false);return;end;if a[5].KeeperManualFirst then if H()then Q.manualUntil=os.clock()+J.ManualReleaseGrace;o(false);return;end;end;if os.clock()<Q.manualUntil or os.clock()-q.readClock>=J.CachedFrameMaxAge then o(true);return;end;if V(q.character,q.root)or not E.Controllers.IsLanded(q.character,q.humanoid)then o(false);return;end;local F=q.eta and q.eta-math.max(0,os.clock()-q.readClock)or nil;local t,aE,KE=F~=nil and F>0 and q.goalPosition~=nil,q.isCoverage==true,a[5].KeeperStyle=="Legit";local SE=KE and"Legit"or a[5].KeeperPositionMode;if KE then if t then if q.pass or q.flick then o(true);return;elseif not(q.legitCommit and q.legitCommit>0)then o(true);return;end;end;else local _E=aE and(Q.coverageFailed or not(a[5].KeeperPreShotCoverage or q.rushOut));if _E or(if aE then not aE else not t)and SE=="Incoming Shots"then o(true);return;elseif q.eta then if not(t)then if not(q.loose)then o(true);return;end;end;end;end;local _E=q.context;local YE,dE,vE=_E.goal.Position,J.HomeDepth;if KE then local xE=0;if t then if q.miss then else local sE,RE,cE=math.max(0.5,r(_E)-2),q.state.Position-YE,q.goalPosition-YE;local mE,JE=RE:Dot(_E.forward),cE:Dot(_E.forward);local QE=mE-JE>0.001 and math.clamp((mE-dE)/(mE-JE),0,1)or 1;xE=math.clamp(RE:Lerp(cE,QE):Dot(_E.right),-sE,sE);end;else end;vE=YE+_E.forward*dE+_E.right*xE;else local xE,sE=q.state.Position-YE,math.max(0.5,r(_E)-2);local RE=xE:Dot(_E.right)*dE/math.max(dE,xE:Dot(_E.forward));if t then xE=(q.goalPosition-YE):Dot(_E.right);RE=math.clamp((q.root.Position-YE):Dot(_E.right),xE-J.SafeLateralReach,xE+J.SafeLateralReach);dE=if q.state.Position.Y-q.root.Position.Y>5 then math.max(3.5,dE-2.5)else dE;else end;RE=math.clamp(RE,-sE,sE);vE=aE and q.coverageTarget or YE+_E.forward*dE+_E.right*RE;end;if Q.positionGoal~=_E.goal or Q.positionCoverage~=aE or Q.positionFlight~=q.flightKey or Q.positionMode~=SE then _();Q.positionGoal=_E.goal;Q.positionCoverage=aE;Q.positionFlight=q.flightKey;Q.positionMode=SE;Q.positionTarget=vE;elseif U(vE-Q.positionTarget).Magnitude>J.TargetChangeDeadzone then dE=t and F<0.35 and 1 or 1-math.exp(-math.clamp(M,0,0.1)/J.TargetResponseSeconds);Q.positionTarget=Q.positionTarget:Lerp(vE,dE);end;KE,YE,SE=U(Q.positionTarget-q.root.Position),aE and J.CoverageStartRadius or(t and J.PositionStartDeadzone or J.HomeRadius),aE and J.CoverageStopRadius or(t and J.PositionDeadzone or J.HomeStopRadius);YE=math.max(YE,SE+0.05);dE=KE.Magnitude;if Q.positionActive then if dE<=(aE and SE+math.min(0.15,(YE-SE)*0.5)or SE)then o(true);return;end;elseif dE<YE then if Q.ownedMove then o(true);end;return;else Q.positionActive=true;end;local _,vE=KE:Dot(_E.forward),KE:Dot(_E.right);YE=if if aE then not aE else if t then F>1.3 else not t then if math.abs(_)>1.4 then _E.forward*_+_E.right*vE*0.2 else if math.abs(vE)>SE then _E.right*vE else _E.forward*_ else if aE then KE else if F>0.65 then _E.forward*_*0.6+_E.right*vE else KE;if YE.Magnitude<0.05 then o(true);return;end;F,_=YE.Unit*math.clamp((dE-SE)/3,0,1),Q.ownedMove;F=if _ then(if _.Magnitude>0.001 then if _:Dot(F)<0 then Vector3.zero else _ else _):Lerp(F,1-math.exp(-math.clamp(M,0,0.1)/J.PositionResponseSeconds))else F;if F.Magnitude<0.005 then o(true);return;end;if aE then if Q.walkFiltered~=q.character then Q.walkFiltered=q.character;g.FilterDescendantsInstances={q.character};end;g.CollisionGroup=q.root.CollisionGroup;_,KE,SE=q.root.Position,F.Unit*math.min(dE,3),_E.right*math.max(0.5,q.root.Size.X*0.4);if a[6]:Raycast(_,KE,g)or a[6]:Raycast(_+SE,KE,g)or a[6]:Raycast(_-SE,KE,g)then o(true);Q.allowPositioning=false;return;end;end;E.Controllers.SetMoveCommand(q.character,F);Q.ownedMove,Q.moveCharacter=F,q.character;a[1].keeperWalking=F;end;local function _(g)if type(g)~="table"then return;end;if g.Kind=="Movement"or g.Kind=="Removed"then if g.BallId~=E.Renderer.GetMatchBallId()then return;end;Q.nextPlanAt=0;local q=g.Kind=="Movement"and b(g.State)or nil;if q and(q.movementSequence~=nil or q.actionId~=nil or q.flightStartedAt~=nil)then if Q.keeperWait then if not(h(Q.keeperWait.trajectory,q))then Q.keeperWait=nil;end;else Q.keeperWait=nil;end;else Q.keeperWait=nil;end;else local q=g.Kind=="Owned"and g.OwnerUserId==a[3].UserId and(g.IsDiveCatch or g.IsGoalkeeperJumpCatch);if q then if Q.pending then if g.BallId==Q.pending.ballId then Q.pending=nil;end;end;end;end;end;local function g(q)local M=Q.pending;if M then if type(q)~="table"then return;elseif type(q.Command)~="table"then return;elseif q.Protocol~="ActionCommand"then return;elseif q.Phase~="ExecuteRejected"then return;elseif q.Command.ActionId~=(M.id or M.command.ActionId)then return;end;else return;end;M=math.max(0.25,tonumber(q.CooldownRemainingSeconds)or 0.25);M=if j(q.CooldownEndsAt)then math.max(M,q.CooldownEndsAt-a[6]:GetServerTimeNow())else M;Q.nextActionAt=math.max(Q.nextActionAt,os.clock()+M);M=Q.controller~=nil;B(true);if M then if a[3].Character then E.Presentation.Stop(a[3].Character);end;end;Q.pending=nil;end;local function q(B,M,F,t)if a[5].KeeperCloseRush then if Q.rushFailed then return nil;elseif j(t.owner)then if t.owner==a[3].UserId then return nil;elseif os.clock()<Q.nextActionAt then return nil;end;else return nil;end;else return nil;end;local b=E.Actors.GetByUserId(t.owner);t=b and E.Actors.GetCharacter(b);local h=t and(t:FindFirstChildOfClass("Humanoid"));local aE=h and E.Motion.GetPosition(t);local KE=aE and E.Motion.GetVelocity(t);if W(aE)then if not(W(KE))then return nil;end;else return nil;end;local SE=E.Motion.GetDisplayDelaySeconds(t)*a[5].AutoTackleLead/100;local _E=aE+U(KE)*(j(SE)and SE or 0);if U(_E-M.Position).Magnitude>J.RushRange then return nil;end;if h.Health<=0 then return nil;elseif Q.jump then return nil;elseif Q.motionLease then return nil;elseif C(B,F)then if y()then return nil;elseif E.Role.IsGoalkeeper()then if E.Controllers.IsLanded(B,F)then if n(b,t)then if E.Dribble.IsDribbling(t)then return nil;end;else return nil;end;else return nil;end;else return nil;end;else return nil;end;SE,b=E.Renderer.GetPosition(),w(M);if W(SE)then if(SE-aE).Magnitude>7 then return nil;elseif b then if(_E-b.goal.Position):Dot(b.forward)<0 then return nil;end;else return nil;end;else return nil;end;aE=E.Grounding.GetStandingY(F,M);if not(j(aE))then return nil;end;SE=a[6].CurrentCamera;local y={character=B,root=M,humanoid=F,rootCF=M.CFrame,floorY=aE,context=b,target=t,targetPosition=_E,targetVelocity=U(KE),targetRise=KE.Y,targetAirborne=not E.Controllers.IsLanded(t,h),gravity=a[6].Gravity,cameraCF=SE and SE.CFrame or M.CFrame,halfWidth=r(b),zone=Z(b)};return y;end;local function y(B,M)local C,F=B:Dot(M.forward),B:Dot(M.right);if C<-0.2 then return false;end;B=a[5].KeeperDiveFilter;if B=="Forward"then return C>0.9;end;if B=="Left"then return F<-0.35;end;if B=="Right"then return F>0.35;end;if B=="Left + Right"then return math.abs(F)>0.35;end;return true;end;local function B()if not(Q.tackleBox)then local M,C,F=math.huge,-math.huge,math.huge;for t,t in E.Combat.Parts,nil,nil do M,C=math.min(M,t.CFrameOffset.Y-t.Size.Y*0.5),math.max(C,t.CFrameOffset.Y+t.Size.Y*0.5);F=math.min(F,t.Size.X,t.Size.Z);end;local t=E.Hitboxes.SlideTackle;assert(j(C-M)and j(F)and W(t.Size));Q.tackleBox={Size=t.Size+Vector3.new(F,C-M,F),CFrameOffset=t.CFrameOffset};Q.tackleBodyHeight=(C+M)*0.5;end;return Q.tackleBox,Q.tackleBodyHeight;end;local function M(C,F)local t,b=B();local B,h,aE,KE=C.context,C.zone,math.min(J.RushContactLimit,E.Dive.Constants.HitboxCurveSeconds),0;while KE<aE-1.0E-6 do KE=math.min(aE,KE+J.RushStep);local aE=fE(C,F,KE).Position;if(aE-B.goal.Position):Dot(B.forward)<-0.5 then return nil;elseif h then if not(P(h,aE))then return nil;end;end;local B,h=C.targetPosition+C.targetVelocity*KE,C.targetAirborne and math.max(C.targetPosition.Y+C.targetRise*KE-0.5*C.gravity*KE*KE,C.rootCF.Position.Y)or C.targetPosition.Y;B=Vector3.new(B.X,h+b,B.Z);if E.Hitboxes.ContainsPointAtCFrame(CFrame.lookAt(aE,aE+F.direction)*t.CFrameOffset,t,B)then return KE,B;end;end;return nil;end;local function B(C,F,t)local b=C.context;local h=F:Dot(b.forward);if h>=0 then return true;end;local aE=t-b.goal.Position;t=aE:Dot(b.forward);if t<=0 then return false;end;local KE=aE:Dot(b.right)+F:Dot(b.right)*t/-h;return math.abs(KE)>C.halfWidth+E.Physics.BallRadius;end;local function C(F,t,b)local h,aE={F.character,F.target},E.Renderer.GetBall();if aE then table.insert(h,aE);end;z.FilterDescendantsInstances=h;z.CollisionGroup=F.root.CollisionGroup;local KE,SE,_E=Vector3.new(-t.direction.Z,0,t.direction.X)*math.max(0.5,F.root.Size.X*0.4),0,F.root.Position;while SE<b-1.0E-6 do SE=math.min(b,SE+0.05);h=fE(F,t,SE).Position;aE=h-_E;if aE.Magnitude>0.001 then if a[6]:Raycast(_E,aE,z)then return false;elseif a[6]:Raycast(_E+KE,aE,z)then return false;elseif a[6]:Raycast(_E-KE,aE,z)then return false;end;end;_E=h;end;return true;end;local function z(F)local t,b=p(F.targetPosition-F.root.Position,F.context.forward),p(F.rootCF.LookVector);local h;for fE,aE in s,nil,nil do fE=E.Dive.GetDirectionChoiceByName(aE);local s=E.Dive.GetWorldDirection(fE,F.cameraCF,b);if y(s,F.context)then if s:Dot(t)>0 then local y={kind="DIVE",name=aE,choice=fE,direction=s,origin=F.rootCF,delay=0};local b,fE=M(F,y);if b then if B(F,s,fE)then y.score=b+0.08*(1-s:Dot(t));h=if h then if y.score<h.score then if C(F,y,b)then y else h else h else if C(F,y,b)then y else h;else end;else end;else end;else end;end;return h;end;local function s(y,B,M,C)local F=q(y,B,M,C);C=F and(z(F));if not C then return false;end;M=p(B.CFrame.LookVector);if Q.ownedMove then o(true);end;local z,p=T(y,C,F.cameraCF,M);if not(z)then Q.rushFailed=true;pcall(E.Role.Cleanup);return false;end;if not(p)then return false;end;Q.nextActionAt=math.max(Q.nextActionAt,os.clock()+E.Dive.Constants.RepeatDelaySeconds);Q.nextPlanAt=0;Q.allowPositioning=false;Q.pending=nil;return true;end;local function z(p,y,q)local T=U(q)*J.CoverageLeadSeconds;q=y+(if T.Magnitude>J.CoverageMaximumLead then T.Unit*J.CoverageMaximumLead else T)-p.goal.Position;local T,B,M=q:Dot(p.right),q:Dot(p.forward),r(p);if B<=2 then return nil;elseif B>J.CoverageRange then return nil;end;q,y=math.min(math.clamp(B*0.3,J.CoverageMinimumDepth,math.max(J.CoverageMinimumDepth,J.HomeDepth)),B-1.25),Vector3.new(-M-T,0,-B).Unit+Vector3.new(M-T,0,-B).Unit;if math.abs(y.Z)<1.0E-4 then return nil;end;local C=math.max(0.5,M-1.5);return p.goal.Position+p.forward*q+p.right*math.clamp(T+(q-B)*y.X/y.Z,-C,C);end;local function p(y,q,T,B)local M=Z(y);if M then if not(P(M,T))then return nil;end;else return nil;end;local C=U(T-y.goal.Position);T=C:Dot(y.forward);if T<=r(y,y.forward)+J.RushOutGap then return nil;elseif T>J.RushOutDepth then return nil;elseif U(B):Dot(y.forward)>J.RushOutRetreat then return nil;end;for U,Z in a[8]:GetPlayers()do U=Z.Character;if Z~=a[3]then if U then if U~=q then if U.Parent then if n(Z,U)then B=E.Motion.GetPosition(U);if W(B)then if P(M,B)then if(B-y.goal.Position):Dot(y.forward)<T+J.RushOutLane then return nil;end;end;end;end;end;end;end;end;end;local U,q,T,Z=M.CFrame:PointToObjectSpace(y.goal.Position+C.Unit*(C.Magnitude-J.RushOutGap)),math.max(0,M.Size.X*0.5-J.RushOutZoneMargin),math.max(0,M.Size.Z*0.5-J.RushOutZoneMargin),M.CFrame;B=f[40](Vector3.new(math.clamp(U.X,-q,q),U.Y,math.clamp(U.Z,-T,T)));return Z:PointToWorldSpace(f:ce(B));end;local function U(y,q,T,B,M)local C=B.phase=="VOLLEY";local Z=C and B.state.VolleyUserId or B.owner;if B.phase~="OWNED"and not C then return nil;elseif j(Z)then if Z==a[3].UserId then return nil;end;else return nil;end;local j=E.Actors.GetByUserId(Z);local P=j and E.Actors.GetCharacter(j);local F=P and(P:FindFirstChildOfClass("Humanoid"));if F then if F.Health<=0 then return nil;elseif not(n(j,P))then return nil;end;else return nil;end;j=E.Motion.GetPosition(P);local n,t=C and j or E.Renderer.GetPosition(),E.Motion.GetVelocity(P);if W(n)then if W(j)then if W(t)then if(n-j).Magnitude>7 then return nil;end;else return nil;end;else return nil;end;else return nil;end;j=q.Position-M.goal.Position;local W=j:Dot(M.forward);if W<-1 then return nil;elseif W>J.CoverageRange then return nil;elseif math.abs(j:Dot(M.right))>r(M)+22 then return nil;end;j=a[5].KeeperRushOut and not C and p(M,P,n,t)or nil;W=j or(a[5].KeeperPreShotCoverage and z(M,n,t)or nil);if not W then return nil;end;return{isCoverage=true,character=y,root=q,humanoid=T,context=M,target=P,targetHumanoid=F,owner=Z,ballId=B.ballId,phase=B.phase,coverageTarget=W,rushOut=j~=nil,state={Position=n},flightKey=C and B.flightKey or Z,readClock=os.clock(),goalFrame=M.goal.CFrame};end;local function z(j,W,p,y,q,T)local B=a[5].KeeperPreShotCoverage or a[5].KeeperRushOut;if(if B then Q.coverageFailed else not B)or not a[5].KeeperAutoPosition or Q.jump or Q.controller or not E.Controllers.IsLanded(j,p)then Q.coverageFrame=nil;Q.allowPositioning=false;o(true);return false;end;if a[5].KeeperManualFirst then if H()then Q.manualUntil=os.clock()+J.ManualReleaseGrace;Q.coverageFrame=nil;Q.allowPositioning=false;o(false);return false;end;end;local H,M,C,r=Q.coverageFrame,os.clock(),y.phase=="VOLLEY"and y.state.VolleyUserId or y.owner,y.flightKey or y.owner;if(if H then M>=Q.coverageNextAt else not H)or H.owner~=C or H.phase~=y.phase or r~=H.flightKey or H.root~=W or H.context.goal~=q.goal or H.goalFrame~=q.goal.CFrame then H=U(j,W,p,y,q);Q.coverageFrame=H;Q.coverageNextAt=M+1/J.CoverageUpdateHz;else end;if(if H then M-H.readClock>J.CachedFrameMaxAge else not H)or not H.target.Parent or H.targetHumanoid.Health<=0 then Q.allowPositioning=false;o(true);return false;end;q=G();B=q.phase=="VOLLEY"and q.state.VolleyUserId or q.owner;if q.phase~=H.phase then i(true);return false;elseif B~=H.owner then i(true);return false;elseif q.ballId~=H.ballId then i(true);return false;elseif(q.flightKey or q.owner)~=H.flightKey then i(true);return false;end;Q.allowPositioning=true;m(H,T);return true;end;local function U(j,W,p,H,y)local q=Q.centreFrame;if q then else q={state={},flightKey="centre"};Q.centreFrame=q;end;q.character=j;q.root=W;q.humanoid=p;q.context=H;q.readClock=os.clock();Q.allowPositioning=true;m(q,y);end;local function j(W)local p=Q.legitRead;if p then if p.userId~=W then local H={userId=W};Q.legitRead=H;p=H;else end;else local H={userId=W};Q.legitRead=H;p=H;end;local H=a[9]("Client.Gameplay.Actions.TackleEffects");if H then if type(H.GetObservedChargeFill)~="function"then return;end;else return;end;local y,q=pcall(H.GetObservedChargeFill,W);if y then if q==nil then return;end;else return;end;q=os.clock();if p.seenAt then if q-p.seenAt>J.LegitReadFreshSeconds then p.since=q;end;else p.since=q;end;p.seenAt=q;end;local function W(p)local H=Q.legitShot;if if H then H.flightKey~=p.flightKey else not H then local y=p.sourceTrajectory.flightStartedAt;local q,T=y and math.clamp(p.at-p.lead-y,0,1)or 0,Q.legitRead;local y,B=T~=nil and T.userId==p.lastKickerUserId and T.since~=nil and p.readClock-T.seenAt<=J.LegitReadFreshSeconds and T.seenAt-T.since>=J.LegitReadSeconds,a[5].LegitReactionMs/1000;T=math.max(0,B-J.LegitFloorSlider)*0.5+(y and J.LegitReadFloor+math.random()*J.LegitReadFloorSpread or J.LegitBlindFloor+math.random()*J.LegitBlindFloorSpread);H={flightKey=p.flightKey,urgentAt=p.readClock+T,readyAt=p.readClock+math.max(T,B*(0.85+math.random()*0.25)-q),commit=J.LegitCommitSeconds+math.random()*J.LegitCommitSpread};Q.legitShot=H;else end;local y=os.clock();if y>=H.readyAt then p.legitCommit=H.commit;return true;end;if y>=H.urgentAt then p.legitCommit=0;return true;end;Q.nextPlanAt=math.min(Q.nextPlanAt,H.urgentAt);return false;end;local function p(H)O();I();local y=a[3].Character;local q,T=y and(y:FindFirstChildOfClass("Humanoid")),y and(y:FindFirstChild("HumanoidRootPart"));if(if T then not q else not T)or q.Health<=0 then if N()then L(false);end;return;end;if y~=Q.lastChar then if N()then L(false);else i(false);end;Q.jump=nil;Q.pending=nil;Q.currentContext=nil;Q.lastChar=y;Q.ballPhase=nil;Q.rushFailed=nil;Q.coverageFailed=nil;end;if not(E.Match.IsGoalkeeperCharacter(y))then if N()then L(true);end;return;end;Q.wasKeeper=true;local I=X();if I then Q.nextActionAt=math.max(Q.nextActionAt,I+E.Dive.Constants.RepeatDelaySeconds);end;I=x(y,T,q);if c(nil)then u();end;if os.clock()<Q.manualActionUntil then i(false);return;end;local x=G();local G=x.flightKey or x.owner;if x.phase~=Q.ballPhase or x.ballId~=Q.ballId or G~=Q.ballFlight then i(true);Q.ballPhase,Q.ballId=x.phase,x.ballId;Q.ballFlight=G;end;
 if x.phase=="OWNED" and x.owner==a[3].UserId then
- local lease=Q.motionLease;
- if lease and not lease.closed and lease.ballId==x.ballId and lease.character==y then ownedRecovery.Caught(lease,os.clock());end;
  i(true);u();Q.currentContext=nil;Q.ownedBallSkips=(Q.ownedBallSkips or 0)+1;
  return;
 end;
 G=w(T,x.state);if not G then i(true);u();Q.currentContext=nil;return;end;if Q.currentContext and(Q.currentContext.goal~=G.goal or Q.currentContext.team~=G.team)then i(true);u();end;Q.currentContext=G;if c(x)then
  if u()then Q.cancelledStaleJump=(Q.cancelledStaleJump or 0)+1;Q.lastJumpCancellation="flight or action changed";end;
  i(true);
-end;if I then if Q.jump then Q.allowPositioning=false;return;end;end;if Q.controller then Q.allowPositioning=false;o(false);return;end;if V(y,T)then i(false);return;end;if S:GetFocusedTextBox()then i(true);return;end;if x.phase~="MOVEMENT"then Q.lastFrame=nil;I=a[5].KeeperStyle=="Legit"and(x.phase=="VOLLEY"or x.phase=="OWNED"and not a[5].KeeperCloseRush);if I then if x.owner~=a[3].UserId then local c=x.owner or x.state.VolleyUserId;if type(c)=="number"then j(c);end;U(y,T,q,G,H);return;end;end;if x.phase=="OWNED"then local c,U=pcall(s,y,T,q,x);if c then if U then Q.coverageFrame=nil;return;end;else Q.rushFailed=true;Q.rushRetryAt=os.clock()+1;Q.rushErrors=(Q.rushErrors or 0)+1;Q.lastRushError=tostring(U):sub(1,350);end;end;if x.phase=="OWNED"or x.phase=="VOLLEY"then local s,c=pcall(z,y,T,q,x,G,H);if s then if c then return;end;else keeperCoverageError(c);i(true);end;else i(true);end;Q.allowPositioning=false;o(true);return;end;I=Q.lastFrame;if I and(I.flightKey~=x.flightKey or I.world~=x.world or I.root~=T)then i(true);I=nil;else end;if I and l(I,x)then Q.correctedTrajectoryPlans=(Q.correctedTrajectoryPlans or 0)+1;Q.lockThreat=nil;i(true);I=nil;end;if os.clock()<Q.nextPlanAt then if Q.allowPositioning then if I then if not keeperPassCover(I,H)and Q.lastFrame==I then m(I,H);end;end;end;return;end;x=k(y,T,q);Q.lastFrame=x;if not x then i(true);return;end;Q.currentContext=x.context;x.plannerAnchor=os.clock();Q.nextPlanAt=A(x);if keeperPlanPassCoverage(x,H)then return;end;T=x.eta;if if T then x.eta<=0 else not T then if keeperPassCover(x,H)then return;end;Q.allowPositioning=x.legit or a[5].KeeperPositionMode~="Incoming Shots";m(x,H);return;end;if x.eta>J.PredictionHorizon then if not(x.loose)then if not(x.intercept)then Q.allowPositioning=true;m(x,H);return;end;end;end;if x.legit then if not(W(x))then Q.allowPositioning=false;o(true);return;end;end;Q.allowPositioning=false;T=if x.loose then(EE(x))else(d(x));D(x,T);q=os.clock();Q.nextPlanAt=math.max(A(x),q+(q-x.readClock)*J.PlannerCostRatio);if T and T.kind=="HOLD"then R(x);elseif if T then os.clock()<Q.nextActionAt else not T then if keeperPassCover(x,H)then return;end;Q.allowPositioning=true;m(x,H);elseif T.kind=="JUMP"then v(x,T);elseif T.kind=="JUMP_DIVE"then v(x,T);elseif T.delay>0 then Q.nextPlanAt=math.min(Q.nextPlanAt,x.readClock+T.delay);Q.allowPositioning=true;m(x,H);else if not e(x,T)then keeperPassCover(x,H);end;end;end;local function d(v,x)if v.UserInputType==Enum.UserInputType.Touch then Q.touches[v]=true;end;if x then return;elseif not(Q.wasKeeper)then return;end;for s,R in Y,nil,nil do x,s=pcall(E.Keybinds.Matches,R,v);if x then if s then Q.manualActionUntil=os.clock()+0.3;Q.allowPositioning=false;o(false);return;end;end;end;end;local function Y()if Q.connected then return true;end;if Q.unavailable then
+end;if I then if Q.jump then Q.allowPositioning=false;return;end;end;if Q.controller then Q.allowPositioning=false;o(false);return;end;if V(y,T)then i(false);return;end;if S:GetFocusedTextBox()then i(true);return;end;if x.phase~="MOVEMENT"then Q.lastFrame=nil;I=a[5].KeeperStyle=="Legit"and(x.phase=="OWNED"or x.phase=="VOLLEY");if I then if x.owner~=a[3].UserId then local c=x.owner or x.state.VolleyUserId;if type(c)=="number"then j(c);end;U(y,T,q,G,H);return;end;end;if x.phase=="OWNED"then local c,U=pcall(s,y,T,q,x);if c then if U then Q.coverageFrame=nil;return;end;else Q.rushFailed=true;Q.rushErrors=(Q.rushErrors or 0)+1;Q.lastRushError=tostring(U):sub(1,350);end;end;if x.phase=="OWNED"or x.phase=="VOLLEY"then local s,c=pcall(z,y,T,q,x,G,H);if s then if c then return;end;else Q.coverageFailed=true;Q.coverageErrors=(Q.coverageErrors or 0)+1;Q.lastCoverageError=tostring(c):sub(1,350);i(true);end;else i(true);end;Q.allowPositioning=false;o(true);return;end;I=Q.lastFrame;if I and(I.flightKey~=x.flightKey or I.world~=x.world or I.root~=T)then i(true);I=nil;else end;if I then if l(I,x)then Q.nextPlanAt=0;end;end;if os.clock()<Q.nextPlanAt then if Q.allowPositioning then if I then m(I,H);end;end;return;end;x=k(y,T,q);Q.lastFrame=x;if not x then i(true);return;end;Q.currentContext=x.context;x.plannerAnchor=os.clock();Q.nextPlanAt=A(x);T=x.eta;if if T then x.eta<=0 else not T then Q.allowPositioning=x.legit or a[5].KeeperPositionMode~="Incoming Shots";m(x,H);return;end;if x.eta>J.PredictionHorizon then if not(x.loose)then if not(x.intercept)then Q.allowPositioning=true;m(x,H);return;end;end;end;if x.legit then if not(W(x))then Q.allowPositioning=false;o(true);return;end;end;Q.allowPositioning=false;T=if x.loose then(EE(x))else(d(x));D(x,T);q=os.clock();Q.nextPlanAt=math.max(A(x),q+(q-x.readClock)*J.PlannerCostRatio);if T and T.kind=="HOLD"then R(x);elseif if T then os.clock()<Q.nextActionAt else not T then Q.allowPositioning=true;m(x,H);elseif T.kind=="JUMP"then v(x,T);elseif T.kind=="JUMP_DIVE"then v(x,T);elseif T.delay>0 then Q.nextPlanAt=math.min(Q.nextPlanAt,x.readClock+T.delay);Q.allowPositioning=true;m(x,H);else e(x,T);end;end;local function d(v,x)if v.UserInputType==Enum.UserInputType.Touch then Q.touches[v]=true;end;if x then return;elseif not(Q.wasKeeper)then return;end;for s,R in Y,nil,nil do x,s=pcall(E.Keybinds.Matches,R,v);if x then if s then Q.manualActionUntil=os.clock()+0.3;Q.allowPositioning=false;o(false);return;end;end;end;end;local function Y()if Q.connected then return true;end;if Q.unavailable then
  if os.clock()<(Q.connectRetryAt or 0)then return false;end;
  Q.unavailable=nil;
 end;
 Q.connectAttempts=(Q.connectAttempts or 0)+1;
-local v=a[10]:FindFirstChild("Remotes");local x=v and(v:FindFirstChild("Ball"));local s,R=x and(x:FindFirstChild("State")),x and(x:FindFirstChild("Tackle"));for c,m in K,nil,nil do E[c]=a[9](m);s=if E[c]then s else nil;end;if s then if not(R)then Q.unavailable=true;Q.connectRetryAt=os.clock()+1;return false;end;else Q.unavailable=true;Q.connectRetryAt=os.clock()+1;return false;end;local flightRulesSignal=E.Physics.FlightRulesChanged;Q.connected=true;local K,c,m={},S.InputBegan:Connect(d),function(d)if d.KeyCode==Enum.KeyCode.Thumbstick1 then Q.stick=Vector2.new(d.Position.X,d.Position.Y);end;end;x,v=S.InputChanged:Connect(m),function(d)Q.touches[d]=nil;if d.KeyCode==Enum.KeyCode.Thumbstick1 then Q.stick=Vector2.zero;end;end;local d,E=S.InputEnded:Connect(v),function()Q.focused,Q.stick=false,Vector2.zero;table.clear(Q.touches);end;m,v=S.WindowFocusReleased:Connect(E),function()Q.focused=true;Q.manualUntil=os.clock()+J.ManualReleaseGrace;Q.nextPlanAt=0;end;local G,U=S.WindowFocused:Connect(v),function(S)a[11](_,S);end;v,E=s.OnClientEvent:Connect(U),function(S)a[11](g,S);end;f:te(K,0,c,x,d,m,G,v,R.OnClientEvent:Connect(E));
-if flightRulesSignal then
- table.insert(K,flightRulesSignal:Connect(function()
-  Q.flightRulesRevision=(Q.flightRulesRevision or 0)+1
-  Q.lockThreat=nil;i(true)
- end))
-end
-Q.connections=K;return true;end;local function f(K)if Q.busy then return;elseif os.clock()<Q.retryAt then return;elseif not(Y())then return;end;if Q.failed then if N()then a[11](L,true);end;return;end;Q.busy=true;local S=a[12]and a[13]and a[13]();if S then a[12](2);end;local keeperStarted=os.clock();local _,keeperError=pcall(p,K);
+local v=a[10]:FindFirstChild("Remotes");local x=v and(v:FindFirstChild("Ball"));local s,R=x and(x:FindFirstChild("State")),x and(x:FindFirstChild("Tackle"));for c,m in K,nil,nil do E[c]=a[9](m);s=if E[c]then s else nil;end;if s then if not(R)then Q.unavailable=true;Q.connectRetryAt=os.clock()+1;return false;end;else Q.unavailable=true;Q.connectRetryAt=os.clock()+1;return false;end;Q.connected=true;local K,c,m={},S.InputBegan:Connect(d),function(d)if d.KeyCode==Enum.KeyCode.Thumbstick1 then Q.stick=Vector2.new(d.Position.X,d.Position.Y);end;end;x,v=S.InputChanged:Connect(m),function(d)Q.touches[d]=nil;if d.KeyCode==Enum.KeyCode.Thumbstick1 then Q.stick=Vector2.zero;end;end;local d,E=S.InputEnded:Connect(v),function()Q.focused,Q.stick=false,Vector2.zero;table.clear(Q.touches);end;m,v=S.WindowFocusReleased:Connect(E),function()Q.focused=true;Q.manualUntil=os.clock()+J.ManualReleaseGrace;Q.nextPlanAt=0;end;local G,U=S.WindowFocused:Connect(v),function(S)a[11](_,S);end;v,E=s.OnClientEvent:Connect(U),function(S)a[11](g,S);end;f:te(K,0,c,x,d,m,G,v,R.OnClientEvent:Connect(E));Q.connections=K;return true;end;local function f(K)if Q.busy then return;elseif os.clock()<Q.retryAt then return;elseif not(Y())then return;end;if Q.failed then if N()then a[11](L,true);end;return;end;Q.busy=true;local S=a[12]and a[13]and a[13]();if S then a[12](2);end;local keeperStarted=os.clock();local _,keeperError=pcall(p,K);
 local keeperCost=math.max(0,(os.clock()-keeperStarted)*1000);
 Q.profileFrames=(Q.profileFrames or 0)+1;
 Q.profileTotalMs=(Q.profileTotalMs or 0)+keeperCost;
 Q.profilePeakMs=math.max(Q.profilePeakMs or 0,keeperCost);
 Q.profileLastMs=keeperCost;
 if keeperCost>=8 then Q.profileSlowFrames=(Q.profileSlowFrames or 0)+1;end;
-if not _ then Q.totalRuntimeErrors=(Q.totalRuntimeErrors or 0)+1;Q.lastError=tostring(keeperError):sub(1,350);end;if S then a[12](S);end;Q.busy=false;if _ then Q.failures=0;Q.retryAt=0;return;end;Q.failures=Q.failures+1;Q.retryAt=os.clock()+J.RuntimeErrorRetrySeconds;a[11](L,true);if Q.failures>=J.RuntimeErrorLimit then Q.failed=true;end;end;local function K()for S,S in Q.connections,nil,nil do S:Disconnect();end;table.clear(Q.connections);if Q.connected then a[11](L,true);end;Q.connected=nil;Q.failed=nil;Q.rushFailed=nil;Q.coverageFailed=nil;Q.failures=0;Q.retryAt=0;Q.focused,Q.stick=true,Vector2.zero;table.clear(Q.touches);end;local function S()Q.unavailable=nil;Q.connectRetryAt=0;Q.rushFailed=nil;Q.coverageFailed=nil;if Q.connected then a[11](i,true);end;end;return f,K,S,Q;end;end;end
+if not _ then Q.totalRuntimeErrors=(Q.totalRuntimeErrors or 0)+1;Q.lastError=tostring(keeperError):sub(1,350);end;if S then a[12](S);end;Q.busy=false;if _ then Q.failures=0;Q.retryAt=0;return;end;Q.failures=Q.failures+1;Q.retryAt=os.clock()+J.RuntimeErrorRetrySeconds;a[11](L,true);if Q.failures>=J.RuntimeErrorLimit then Q.failed=true;end;end;local function K()for S,S in Q.connections,nil,nil do S:Disconnect();end;table.clear(Q.connections);if Q.connected then a[11](L,true);end;Q.connected=nil;Q.failed=nil;Q.rushFailed=nil;Q.coverageFailed=nil;Q.failures=0;Q.retryAt=0;Q.focused,Q.stick=true,Vector2.zero;table.clear(Q.touches);end;local function S()Q.unavailable=nil;Q.connectRetryAt=0;Q.rushFailed=nil;Q.coverageFailed=nil;if Q.connected then a[11](i,true);end;end;return f,K,S;end;end;end
 local services={ [40]=table.pack, [49]=table.move, [104]=table.unpack }
 services.te=function(V,o,s,...)local X=V[40](...);V[49](X,1,X.n,s+1,o);end
 services.ce=function(V,o)return V[104](o,1,o.n);end
 return function(context)
     local initializer=factory(services)(context,nil,nil)
-    local step,stop,refresh,state=initializer()
-    return {Step=step,Stop=stop,Refresh=refresh,State=state}
+    local step,stop,refresh=initializer()
+    return {Step=step,Stop=stop,Refresh=refresh}
 end
 
 end)()
@@ -1379,12 +326,12 @@ local savedKeeperSettings=previous and table.clone(previous.Settings)or vikiPrev
 if previous and type(previous.Destroy)=='function' then previous.Destroy() end
 -- These are adapter defaults, not a claim to recover the original UI preset.
 local settings={
-    AutoGoalkeeper=true,KeeperStyle='Blatant',KeeperPositionMode='Incoming Shots',
+    AutoGoalkeeper=true,KeeperStyle='Legit',KeeperPositionMode='Incoming Shots',
     KeeperMissMargin=1,LegitReactionMs=0,AutoTackleLead=100,
     KeeperFriendCheck=false,KeeperReactToMisses=false,KeeperDiveFilter='All',
     KeeperBackRecovery=true,KeeperTryEveryShot=false,KeeperHighBallJumps=true,
     KeeperJumpThenDive=true,KeeperAutoPosition=true,KeeperTrackBall=true,KeeperManualFirst=true,
-    KeeperPreShotCoverage=true,KeeperCloseRush=false,KeeperRushOut=false,KeeperCloseRange=12,KeeperCarrierSilentAim=true,
+    KeeperPreShotCoverage=true,KeeperCloseRush=false,KeeperRushOut=false,KeeperCloseRange=12,
     KeeperSaveReserveMs=45,KeeperLeadUnitsV9=false,
 }
 if savedKeeperSettings then for k,v in savedKeeperSettings do if type(settings[k])==type(v)then settings[k]=v end end end
@@ -1539,7 +486,7 @@ local inputBridge=createKeeperInputBridge({
  end,
 })
 
-local api={Settings=settings,Controller=controller,Errors=errors,Version='2026-11-30-r19-repeat-zero-catch-recovery'}
+local api={Settings=settings,Controller=controller,Errors=errors,Version='2026-11-27-kalihub-keeper-reserve-v5'}
 function api.Status()
     return {
         enabled=lifecycle.Running and settings.AutoGoalkeeper,destroyed=destroyed,steps=steps,
@@ -1566,50 +513,17 @@ function api.Status()
         emergencyDives=nativeState and nativeState.emergencyDives or 0,
         groundPickups=nativeState and nativeState.groundPickups or 0,
         lastPositionReason=nativeState and nativeState.lastPositionReason,
-        walkFlightReadErrors=nativeState and nativeState.walkFlightReadErrors or 0,
         unavailable=nativeState and nativeState.unavailable or false,
         errors=#errors+(nativeState and nativeState.failures or 0),modules=33,phase=nativeState and nativeState.ballPhase,
         diveFilter=settings.KeeperDiveFilter,closeRush=settings.KeeperCloseRush,rushOut=settings.KeeperRushOut,
-        saveReserveMode='custom',saveReserveMs=(type(settings.KeeperSaveReserveMs)=='number'and settings.KeeperSaveReserveMs==settings.KeeperSaveReserveMs and math.abs(settings.KeeperSaveReserveMs)<math.huge)and math.clamp(settings.KeeperSaveReserveMs,0,200)or 45,closeRangeStuds=settings.KeeperCloseRange,carrierSilentAim=settings.KeeperCarrierSilentAim,
-        closeRadiusEntries=nativeState and nativeState.closeRadiusEntries or 0,lastCloseSilentAim=nativeState and nativeState.lastCloseSilentAim,
+        saveReserveMode='custom',saveReserveMs=(type(settings.KeeperSaveReserveMs)=='number'and settings.KeeperSaveReserveMs==settings.KeeperSaveReserveMs and math.abs(settings.KeeperSaveReserveMs)<math.huge)and math.clamp(settings.KeeperSaveReserveMs,0,200)or 45,closeRangeStuds=12,
         goalThreatOnly=false,capturedOriginalFactory=false,capturedFactoryContactFix=true,closeCarrierRequiresNativeContact=true,
-        trackBall=settings.KeeperTrackBall,autoPosition=settings.KeeperAutoPosition,walking=automation.keeperWalking~=nil,
+        trackBall=settings.KeeperAutoPosition,walking=automation.keeperWalking~=nil,
         followFrames=nativeState and nativeState.followFrames or 0,
         cancelledStaleJump=nativeState and nativeState.cancelledStaleJump or 0,
         expiredLockThreats=nativeState and nativeState.expiredLockThreats or 0,
         nativeRuntimeErrors=nativeState and nativeState.totalRuntimeErrors or 0,
         nativeTimerSearches=nativeState and nativeState.diveClockSearches or 0,
-        trajectoryCorrections=nativeState and nativeState.correctedTrajectoryPlans or 0,
-        invalidTrajectoryReads=nativeState and nativeState.invalidTrajectoryReads or 0,
-        flightRulesRevision=nativeState and nativeState.flightRulesRevision or 0,
-        closeChecks=nativeState and nativeState.closeChecks or 0,
-        closeNativeAttempts=nativeState and nativeState.closeAttempts or 0,
-        closeNativeAccepted=nativeState and nativeState.closeAccepted or 0,
-        closeReason=nativeState and nativeState.lastCloseReason,
-        closeStalePlanRejects=nativeState and nativeState.closeStalePlanRejects or 0,
-        closeContactRechecksRejected=nativeState and nativeState.closeContactRechecksRejected or 0,
-        closeNativeRefusals=nativeState and nativeState.closeNativeRefusals or 0,
-        finalFlightRejects=nativeState and nativeState.finalFlightRejects or 0,
-        lastFinalFlightRejection=nativeState and nativeState.lastFinalFlightRejection,
-        futureTrajectoryReads=nativeState and nativeState.futureTrajectoryReads or 0,
-        passCoverChecks=nativeState and nativeState.passCoverChecks or 0,
-        passCoverReason=nativeState and nativeState.lastPassCoverReason,
-        passCoverOwner=nativeState and nativeState.lastPassCoverOwner,
-        passCoverEta=nativeState and nativeState.lastPassCoverEta,
-        uncertainPassRejects=nativeState and nativeState.uncertainPassRejects or 0,
-        disabledPassInterceptions=nativeState and nativeState.disabledPassInterceptions or 0,
-        passInterceptionMode='coverage only',
-        freeFlightRequiresGoal=not settings.KeeperReactToMisses,
-        nonGoalFlightActionsRejected=nativeState and nativeState.nonGoalFlightActionsRejected or 0,
-        lastFlightActionRejection=nativeState and nativeState.lastFlightActionRejection,
-        closeLockedOwner=nativeState and nativeState.lastCloseLockedOwner,
-        closeBlocker=nativeState and nativeState.lastCloseBlocker,
-        closeOtherActorRejects=nativeState and nativeState.closeOtherActorRejects or 0,
-
-        coverageRecoveries=nativeState and nativeState.coverageRecoveries or 0,
-        passPlanShortcuts=nativeState and nativeState.passPlanShortcuts or 0,
-
-
         rejectedReceiverOrder=nativeState and nativeState.rejectedReceiverOrder or 0,
         ownedBallSkips=nativeState and nativeState.ownedBallSkips or 0,
         connectAttempts=nativeState and nativeState.connectAttempts or 0,
@@ -1625,15 +539,6 @@ function api.Status()
           lastMs=nativeState and nativeState.profileLastMs or 0,
           slowFrames=nativeState and nativeState.profileSlowFrames or 0},
     }
-end
-function api.RecoveryStatus()
- local state=controller.State;local lease=state and state.motionLease;local recovery=state and state.recovery;
- return{scriptRepeatMs=0,nativeRepeatSeconds=resolve('Modules.Actions.GoalkeeperDive').Constants.RepeatDelaySeconds,
-  activeMotion=lease~=nil,recovery=recovery~=nil,caught=lease and lease.caughtAt~=nil or recovery and recovery.caughtAt~=nil,
-  cleanupErrors=state and state.recoveryCleanupErrors or 0,cleanupRetries=state and state.recoveryCleanupRetries or 0,
-  latchedCatches=state and state.latchedDiveCatches or 0,lastActionBlock=state and state.lastActionBlock,
-  nextScriptAction=state and math.max(0,state.nextActionAt-os.clock())or 0,
-  nativeRepeatRemaining=state and state.nativeRepeatUntil and math.max(0,state.nativeRepeatUntil-os.clock())or 0};
 end
 function api.ProbeCloseCarrier()
  if nativeState and nativeState.closeProbe then return nativeState.closeProbe()end
@@ -2579,14 +1484,6 @@ local replacement=function(inputDirection,cameraFrame,fallback,...)
 end
 local nativeRun=dive.Run
 local replacementRun=function(root,humanoid,choice,basis,options,...)
- local keeper=env.KaliRecoveredKeeper
- -- The automatic keeper already verified this exact native motion/contact.
- -- A second solver must not steer it into another ball/receiver trajectory.
- if keeper and keeper.IsExecutingDive and keeper.IsExecutingDive()
-  or options and options.ForbiddenCarrierOwner~=nil then
-  pending[choice]=nil;stopTracking()
-  return nativeRun(root,humanoid,choice,basis,options,...)
- end
  if not allowed()or root.Parent~=player.Character then return nativeRun(root,humanoid,choice,basis,options,...)end
  local state=pending[choice];pending[choice]=nil
  if not state or state.root~=root or os.clock()-state.started>.15 or state.ballId~=renderer.GetMatchBallId()then
@@ -2617,7 +1514,7 @@ local replacementRun=function(root,humanoid,choice,basis,options,...)
 end
 dive.GetDirectionChoice=replacement
 dive.Run=replacementRun
-local api={Settings=settings,Stats=stats,Version='2026-11-27-r13-verified-keeper-dive-ownership'}
+local api={Settings=settings,Stats=stats,Version='2026-11-26-v38-premium-flight-cache-fix'}
 function api.SetEnabled(enabled)settings.DiveAimbot=enabled==true;if not settings.DiveAimbot then stopTracking();table.clear(pending)end end
 function api.Status()
  return{enabled=settings.DiveAimbot,connected=runtime.Running,tracking=tracked~=nil,aimed=stats.aimed,
@@ -2685,10 +1582,10 @@ local Stats = game:GetService("Stats")
 local LP = Players.LocalPlayer
 
 local VERSION = "3.0"
-local GUI_NAME = "ForbiddenVikiCollectionR19FIXUI"
-local HUD_NAME = "ForbiddenVikiCollectionR19FIXHUD"
-local PREF_PATH = "ForbiddenVikiCollectionR19FIX/vesper-ui.json"
-local CONFIG_DIR = "ForbiddenVikiCollectionR19FIX/configs"
+local GUI_NAME = "ForbiddenVikiCollectionV5Reaction0UI"
+local HUD_NAME = "ForbiddenVikiCollectionV5Reaction0HUD"
+local PREF_PATH = "ForbiddenVikiCollectionV5Reaction0/vesper-ui.json"
+local CONFIG_DIR = "ForbiddenVikiCollectionV5Reaction0/configs"
 local WHITE = Color3.new(1, 1, 1)
 local BLACK = Color3.new(0, 0, 0)
 
@@ -3995,7 +2892,7 @@ local logoGlow = new("UIStroke", { Thickness = 0, Transparency = 0.5, Parent = l
 paint(logoGlow, "Color", "accent")
 local brand = text(side, "Forbidden Viki", 15, FONT.black, "white", { Position = UDim2.fromOffset(56, 15), Size = UDim2.new(1, -60, 0, 22) })
 paint(brand, "TextColor3", "text")
-local brandSub=text(side, "Вратарь / R19 FIX", 11, FONT.semi, "muted", { Position = UDim2.fromOffset(56, 36), Size = UDim2.new(1, -74, 0, 16) })
+local brandSub=text(side, "Вратарь / v5", 11, FONT.semi, "muted", { Position = UDim2.fromOffset(56, 36), Size = UDim2.new(1, -74, 0, 16) })
 
 local nav = new("ScrollingFrame", { Parent = side, Position = UDim2.fromOffset(10, 72), Size = UDim2.new(1, -20, 1, -144),
 	BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 0, CanvasSize = UDim2.new(), ScrollingDirection = Enum.ScrollingDirection.Y })
@@ -4556,7 +3453,6 @@ local UNIT_LABELS = { percent = "Проценты (%)", raw = "Единицы с
  b:toggle({key="keeper.KeeperPreShotCoverage",label="Прикрывать ворота до удара"})
  b:toggle({key="keeper.KeeperBackRecovery",label="Возвращаться назад"})
  b:toggle({key="keeper.KeeperCloseRush",label="Автоотбор: Dive в соперника с мячом",desc="Ближний отбор при настоящем владении соперника и проверенном контакте. Отдельно от выхода шагом."})
- b:toggle({key="keeper.KeeperCarrierSilentAim",label="Silent Aim: Dive в владельца мяча",desc="Точное направление без поворота камеры. Срабатывает при входе в радиус, если контакт доступен и Dive готов."})
  b:slider({key="keeper.KeeperCloseRange",label="Радиус Dive в соперника с мячом",min=3,max=25,step=1,suffix=" studs"})
  b:slider({key='keeper.AutoTackleLead',label='Упреждение движения соперника',min=0,max=200,step=5,suffix='%'})
  b:label('Радиус по умолчанию — 12 studs. Упреждение 100% учитывает игровую задержку отображения; 0% берёт текущую позицию. Отбор направлен только на соперника, который владеет мячом. Стена, защищённый Dribble и недоступный контакт отменяют попытку.')
@@ -5264,7 +4160,7 @@ local env=getgenv()
 local keeper=assert(env.KaliRecoveredKeeper,'Viki: keeper missing')
 local stamina=assert(env.KaliRecoveredStamina,'Viki: stamina missing')
 local dive=assert(env.ForbiddenDiveAim,'Viki: Dive Aimbot missing')
-local settingsPath='ForbiddenVikiCollectionR19FIX/settings.json'
+local settingsPath='ForbiddenVikiCollectionV5Reaction0/settings.json'
 local values={['keeper.enabled']=true,['stamina.enabled']=true,['dive.enabled']=true,
  ['dive.coverVolley']=true,['dive.fov']=180,['dive.range']=65,
  ['bind.keeper']='',['bind.dive']='',['bind.stamina']='',
@@ -5287,11 +4183,13 @@ local function filtered(snapshot)
  return normalizeInterfaceSettings(result,true)
 end
 for key,value in filtered(persisted)do values[key]=value end
+values['keeper.LegitReactionMs']=0
+defaults['keeper.LegitReactionMs']=0
 local ui
 local function save()
  if type(writefile)~='function'then return end
  pcall(function()
-  if type(makefolder)=='function'then pcall(makefolder,'ForbiddenVikiCollectionR19FIX')end
+  if type(makefolder)=='function'then pcall(makefolder,'ForbiddenVikiCollectionV5Reaction0')end
   writefile(settingsPath,game:GetService('HttpService'):JSONEncode({version=1,settings=values}))
  end)
 end
@@ -5347,7 +4245,7 @@ ui=createModernInterface({Load=function()return{settings=values}end,Defaults=def
 env.ForbiddenUI=ui;env.KaliVesperUI=ui
 function ui.RestoreSettings(snapshot)restore(snapshot)end
 function ui.ApplySetting(key,value)changed(key,value);ui:SetSettings(values);save()end
-env.ForbiddenViki={Version='2026-11-30-viki-collection-r19fix',UI=ui,Keeper=keeper,Dive=dive,Stamina=stamina,Destroy=unload}
+env.ForbiddenViki={Version='2026-11-30-viki-collection-v5',UI=ui,Keeper=keeper,Dive=dive,Stamina=stamina,Destroy=unload}
 local originalDestroy=ui.Destroy
 destroyInterface=function()
  if env.ForbiddenUI==ui then env.ForbiddenUI=nil end
@@ -5365,7 +4263,7 @@ task.spawn(function()
  end
 end)
 save()
-print('FORBIDDEN_VIKI_R19FIX_READY; Insert menu')
+print('FORBIDDEN_VIKI_V5_READY; Insert menu')
 return env.ForbiddenViki
 
 end,
