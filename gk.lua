@@ -1,9 +1,9 @@
--- Forbidden Viki Kali GK FIX 1: bounded planner and close-dive recovery.
+-- Forbidden Viki R55: goalkeeper, Dive assist, stamina and AutoDribble.
 
 local env=getgenv()
 local function preflight()
  local rep=game:GetService('ReplicatedStorage')
- for _,path in {'Modules.Actions.GoalkeeperDive','Modules.Gameplay.MatchSettings',
+ for _,path in {'Modules.Actions.Sprint','Modules.Actions.GoalkeeperDive','Modules.Gameplay.MatchSettings',
   'Client.Gameplay.Ball.Renderer','Client.Gameplay.Player.GoalkeeperRole','Client.Gameplay.Player.Movement'}do
   local node=rep
   for key in path:gmatch('[^.]+')do node=node and node:FindFirstChild(key)end
@@ -32,9 +32,9 @@ local function stopKnown()
 end
 
 local function snapshot()
- local saved=env.ForbiddenUI and env.ForbiddenUI.GetSettings and env.ForbiddenUI:GetSettings()
- if type(readfile)=='function'and type(isfile)=='function'and isfile('ForbiddenVikiR36KALIGKKeeperOnly/settings.json')then
-  local ok,data=pcall(function()return game:GetService('HttpService'):JSONDecode(readfile('ForbiddenVikiR36KALIGKKeeperOnly/settings.json'))end)
+ local saved=env.ForbiddenUI and env.ForbiddenUI.GetSettings and env.ForbiddenUI.GetSettings()
+ if type(readfile)=='function'and type(isfile)=='function'and isfile('ForbiddenVikiR55/settings.json')then
+  local ok,data=pcall(function()return game:GetService('HttpService'):JSONDecode(readfile('ForbiddenVikiR55/settings.json'))end)
   if ok and type(data)=='table'then saved=data.settings or data end
  end
  return type(saved)=='table'and table.clone(saved)or nil
@@ -85,7 +85,7 @@ return function(c)
 end
 
 end)()
-return startFamily({Env=env,Variant='R36 KALI GKCloseFix',Profile='ForbiddenVikiR36KALIGKKeeperOnly',Preflight=preflight,Snapshot=snapshot,
+return startFamily({Env=env,Variant='R55',Profile='ForbiddenVikiR55',Preflight=preflight,Snapshot=snapshot,
 Retire=function(previous)
  if previous and previous.Active then previous.Active.Destroy()end
 -- Repair the retired recovery TEST's known malformed Protect binding before
@@ -156,7 +156,71 @@ if type(vikiPreviousSettings)=='table'then
  end
  if type(vikiPreviousSettings['keeper.enabled'])=='boolean'then vikiPreviousKeeper.AutoGoalkeeper=vikiPreviousSettings['keeper.enabled']end
 end
-if not getgenv().KaliRecoveredKeeper or getgenv().KaliRecoveredKeeper.Version~='2026-11-30-ordinary-keeper-recovery-fix1' then
+if not getgenv().KaliRecoveredStamina or getgenv().KaliRecoveredStamina.Version~='2026-11-23-stamina-rebind-v2' then
+(function()
+-- Port of preserved InfiniteStamina behavior, using the actual game Sprint module.
+-- A separate source name makes unloading reversible without clearing game Warmup.
+local env=getgenv()
+local players=game:GetService('Players')
+local player=players.LocalPlayer
+local sprint=require(game:GetService('ReplicatedStorage').Modules.Actions.Sprint)
+assert(type(sprint.SetUnlimitedStamina)=='function' and type(sprint.HasUnlimitedStamina)=='function','Sprint API changed')
+local previous=env.KaliRecoveredStamina
+if previous then previous.Destroy() end
+local source='KaliRecovered.InfiniteStamina'
+local enabled=true
+local destroyed=false
+local connections={}
+local function apply()
+    sprint.ClearUnlimitedStaminaSource(source)
+    if enabled and not destroyed then
+        sprint.SetUnlimitedStamina(player,source,true)
+        if player.Character then sprint.SetUnlimitedStamina(player.Character,source,true) end
+    end
+end
+local api={Version='2026-11-23-stamina-rebind-v2'}
+local repairs=0
+function api.SetEnabled(value)
+    assert(not destroyed,'Stamina controller unloaded')
+    enabled=value==true;apply()
+    print('[recovered-stamina] '..(enabled and 'ON' or 'OFF'))
+end
+function api.Status()
+    return {enabled=enabled,destroyed=destroyed,repairs=repairs,playerUnlimited=sprint.HasUnlimitedStamina(player),
+        characterUnlimited=player.Character~=nil and sprint.HasUnlimitedStamina(player.Character)}
+end
+function api.Destroy()
+    if destroyed then return end
+    destroyed=true;enabled=false;apply()
+    for _,connection in connections do connection:Disconnect() end
+    if env.KaliRecoveredStamina==api then env.KaliRecoveredStamina=nil end
+end
+connections[#connections+1]=player.CharacterAdded:Connect(function(character)
+    if enabled and not destroyed then sprint.SetUnlimitedStamina(character,source,true)end
+end)
+local elapsed=0
+connections[#connections+1]=game:GetService('RunService').Heartbeat:Connect(function(dt)
+    elapsed+=dt
+    if elapsed<.5 then return end
+    elapsed=0
+    if not enabled or destroyed then return end
+    if not sprint.HasUnlimitedStamina(player)then sprint.SetUnlimitedStamina(player,source,true);repairs+=1 end
+    local character=player.Character
+    if character and not sprint.HasUnlimitedStamina(character)then sprint.SetUnlimitedStamina(character,source,true);repairs+=1 end
+end)
+connections[#connections+1]=game:GetService('UserInputService').InputBegan:Connect(function(input,processed)
+    if env.ForbiddenUI then return end
+    if not processed and input.KeyCode==Enum.KeyCode.F4 then api.SetEnabled(not enabled) end
+end)
+env.KaliRecoveredStamina=api
+apply()
+print('KALI_STAMINA_STATUS '..game:GetService('HttpService'):JSONEncode(api.Status()))
+return api
+
+end)()
+end
+
+if not getgenv().KaliRecoveredKeeper or getgenv().KaliRecoveredKeeper.Version~='2026-12-02-r55-urgent-commit' then
 (function()
 local createKeeper=(function()
 local construct=(function()
@@ -204,6 +268,96 @@ return function()
     for H,H in M,nil,nil do 
         H.FilterType=Enum.RaycastFilterType.Exclude;
         H.RespectCanCollide=true;end;
+    local selectSaveReserve=(function()
+-- An optional early-save margin must not erase the entire remaining contact
+-- window on an already-confirmed urgent goal. Native contact checks still run.
+return function(frame,reserve,sampleStep)
+ if not frame.legit and not frame.miss and not frame.intercept and not frame.loose
+  and frame.goalPosition and type(frame.eta)=='number'and frame.eta>0
+  and frame.eta<=reserve+sampleStep*2 then
+  return 0
+ end
+ return reserve
+end
+
+end)()
+    local function saveReserve(frame)return selectSaveReserve(frame,Constants.GoalMarginSeconds,Constants.SampleStep)end
+    local makeTrajectoryRelock=(function()
+-- Re-arm the native correction only when the authoritative trajectory changes.
+-- The native closure otherwise keys only on FlightStartedAt. Keep all native
+-- reach/yaw/gravity limits and pass the actual, unmodified physics state.
+return function(c)
+ local previous,world,revision,lastAt
+ local native=c.Create(c.Read,c.Root)
+ local function signature(s)
+  if not s then return nil end
+  return {s.FlightStartedAt or s.StartedAt,s.MovementSequence,s.ActionId,
+   s.LastKickerUserId,s.LastKickKind,s.LastPassType,s.VolleyUserId}
+ end
+ local function different(a,b)
+  if not a or not b then return a~=b end
+  for i=1,7 do if a[i]~=b[i]then return true end end
+  return false
+ end
+ previous,world=c.Read();revision=signature(previous)
+ previous=previous and table.clone(previous)
+ return function(controller,now)
+  if not controller then return end
+  local state,currentWorld=c.Read()
+  -- A delayed packet from the same flight must not reverse an active save.
+  -- A genuinely newer action is still processed even if its clock resets.
+  if state and previous and currentWorld==world
+   and (state.FlightStartedAt or state.StartedAt)==(previous.FlightStartedAt or previous.StartedAt)
+   and state.ActionId==previous.ActionId
+   and type(state.UpdatedAt)=='number'and type(previous.UpdatedAt)=='number'
+   and state.UpdatedAt<previous.UpdatedAt then return end
+  local nextRevision=signature(state)
+  local changed=different(revision,nextRevision)or currentWorld~=world
+  -- A corrected packet may retain every action identifier. Compare it with
+  -- the old physical forecast at exactly that packet's timestamp, not with
+  -- the previous position (which changes continuously during normal flight).
+  local stamp=state and state.UpdatedAt
+  if not changed and state and previous and type(stamp)=='number'
+   and stamp~=previous.UpdatedAt and stamp~=lastAt then
+   lastAt=stamp
+   if type(previous.UpdatedAt)=='number'and stamp>=previous.UpdatedAt
+    and stamp-previous.UpdatedAt<=.5 then
+    local ok,predicted=pcall(c.Predict,table.clone(previous),stamp,currentWorld,{})
+    if ok and predicted and predicted.Position and predicted.Velocity then
+     changed=(predicted.Position-state.Position).Magnitude>.5
+      or(predicted.Velocity-state.Velocity).Magnitude>3
+    end
+   end
+  end
+  if changed and state and currentWorld then
+   local seed=true
+   native=c.Create(function()
+    if seed then seed=false;return nil end
+    return c.Read()
+   end,c.Root)
+   if c.Changed then c.Changed()end
+  end
+  if changed or state and (not previous or stamp~=previous.UpdatedAt)then
+   previous=state and table.clone(state);revision=nextRevision;world=currentWorld
+  end
+  return native(controller,now)
+ end
+end
+
+end)()
+    local function noteSave(reason,frame,plan)
+     local now=os.clock();State.lastDecision=reason
+     if reason==State.lastRecordedDecision and now<(State.nextDecisionRecordAt or 0)then return end
+     State.lastRecordedDecision=reason;State.nextDecisionRecordAt=now+.1
+     local ring=State.decisions or {};State.decisions=ring
+     local row={at=now,reason=reason,cooldown=math.max(0,State.nextActionAt-now),
+      phase=State.ballPhase,motion=State.motionLease~=nil,recovery=State.recovery~=nil}
+     if frame then row.eta=frame.eta;row.flight=frame.flightKey;row.age=now-frame.readClock;
+      row.reserve=saveReserve(frame);row.miss=frame.miss;row.loose=frame.loose;row.intercept=frame.intercept end
+     if plan then row.kind=plan.kind;row.delay=plan.delay;row.contact=plan.contact and plan.contact.time end
+     State.decisionSequence=(State.decisionSequence or 0)+1;row.sequence=State.decisionSequence
+     ring[(row.sequence-1)%256+1]=row
+    end
     local function keeperHelper1(H)
         return Vector3.new(H.X,0,H.Z);
     end;
@@ -332,21 +486,70 @@ return function()
             if setupvalue then 
                 pcall(setupvalue,State.diveClockFn,State.diveClockIndex,O);end;end;
     end;
+    local ownedRecovery=(function()
+-- Own movement sources only. A failed cleanup stays queued for retry instead
+-- of forgetting the name while the game still holds its zero-speed multiplier.
+return function(c)
+ local pending={}
+ local function valid(name)return type(name)=='string'and name:match('^GoalkeeperSave%.%d+$')~=nil end
+ local api={}
+ local function attempt(name,record)
+  if c.Clock()<record.nextAt then return end
+  record.nextAt=c.Clock()+.1
+  local failed=false
+  for key,callback in pairs(record.operations)do
+   local ok,message=pcall(callback,name)
+   if ok then record.operations[key]=nil else failed=true;c.Error(message)end
+  end
+  if next(record.operations)==nil then pending[name]=nil;c.Cleaned(name)
+  elseif failed then c.Waiting(name)end
+ end
+ function api.Release(name)
+  if not valid(name)then return false end
+  local record=pending[name]
+  if not record then
+   record={nextAt=0,operations={clear=c.Movement.ClearMultiplier,unlock=c.Movement.UnlockMovement,
+    jump=function(key)return c.Movement.SetJumpStateBlocked(key,false)end}}
+   pending[name]=record
+  end
+  attempt(name,record);return true
+ end
+ function api.Step()for name,record in pairs(pending)do attempt(name,record)end end
+ function api.Pending()local count=0;for _ in pairs(pending)do count+=1 end;return count end
+ function api.Caught(record,at)
+  if not record or not valid(record.lockName)or record.caughtAt then return end
+  record.caughtAt=at or c.Clock();c.Caught()
+ end
+ function api.RestoreAt(record,constants)
+  local normal=record.diveAt+constants.MovementRestoreStartsAtSeconds
+  if record.caughtAt then return math.min(normal,math.max(record.caughtAt,record.diveAt+constants.CaughtMovementRestoreStartsAtSeconds))end
+  return normal
+ end
+ return api
+end
+
+end)()({Clock=os.clock,Movement={
+ ClearMultiplier=function(name)return Modules.Movement.ClearMultiplier(name)end,
+ UnlockMovement=function(name)return Modules.Movement.UnlockMovement(name)end,
+ SetJumpStateBlocked=function(name,value)return Modules.Movement.SetJumpStateBlocked(name,value)end},
+ Error=function(message)State.lastRecoveryError=tostring(message):sub(1,240)end,
+ Cleaned=function()end,Waiting=function()end,Caught=function()State.latchedCatches=(State.latchedCatches or 0)+1 end})
     local function keeperHelper13()
         local a=State.recovery;
         if not(a)then 
             return;end;
         State.recovery=nil;
-        pcall(Modules.Movement.ClearMultiplier,a.lockName);
-        pcall(Modules.Movement.UnlockMovement,a.lockName);
+        ownedRecovery.Release(a.lockName);
     end;
     local function restoreMovement14()
+        ownedRecovery.Step();
         local e=State.recovery;
         if not(e)then 
             return;end;
         local J,U=os.clock(),Modules.Dive.Constants;
         if (context.HasOwnedBall)()then 
-            e.restoreAt=math.min(e.restoreAt,math.max(J,e.diveAt+U.CaughtMovementRestoreStartsAtSeconds));end;
+            ownedRecovery.Caught(e,J);end;
+        e.restoreAt=ownedRecovery.RestoreAt(e,U);
         if J<e.restoreAt then 
             return;end;
         local A=(J-e.restoreAt)/U.MovementRestoreSeconds;
@@ -382,9 +585,9 @@ return function()
             A.lockHeld=false;
             if if J then not J else A.diveAt then 
                 keeperHelper13();
-                State.recovery={lockName=A.lockName,diveAt=A.diveAt,restoreAt=A.diveAt+Modules.Dive.Constants.MovementRestoreStartsAtSeconds};
+                State.recovery={lockName=A.lockName,diveAt=A.diveAt,caughtAt=A.caughtAt,restoreAt=ownedRecovery.RestoreAt(A,Modules.Dive.Constants)};
             else 
-                pcall(Modules.Movement.UnlockMovement,A.lockName);end;end;
+                ownedRecovery.Release(A.lockName);end;end;
     end;
     local function keeperHelper16()
         local U=State.motionLease;
@@ -619,6 +822,19 @@ return function()
         local b,h,iy,Ty=keeperHelper2(d.MovementSequence)and d.MovementSequence or nil,keeperHelper2(d.ActionId)and d.ActionId or nil,keeperHelper2(d.FlightStartedAt)and d.FlightStartedAt or nil,keeperHelper2(d.Radius)and d.Radius or nil;
         return k.movementSequence~=b or k.actionId~=h or k.flightStartedAt~=iy or k.radius~=Ty or k.blockedGoalTeam~=d.BlockedGoalTeamName or k.lastKickerUserId~=d.LastKickerUserId or k.lastPassType~=d.LastPassType or k.lastKickerTeam~=d.LastKickerTeamName or k.lastKickKind~=d.LastKickKind;
     end;
+    local planDeadline=(function()
+return function(frame,scheduled,now,costRatio,sampleStep)
+ local deadline=math.max(scheduled,now+math.max(0,now-frame.readClock)*costRatio)
+ -- Cost backoff cannot consume most of an already confirmed goal window.
+ if frame.goalPosition and not frame.miss and not frame.loose and not frame.intercept
+  and type(frame.eta)=='number'and frame.eta>0 and frame.eta<=.55 then
+  local remaining=frame.eta-math.max(0,now-frame.readClock)
+  if remaining>0 then deadline=math.min(deadline,now+math.min(sampleStep,remaining*.25))end
+ end
+ return deadline
+end
+
+end)()
     local function keeperHelper34(h)
         local k=(h.near or keeperHelper2(h.eta)and h.eta<=Constants.UrgentShotSeconds)and Constants.CloseShotPlannerHz or Constants.PlannerHz;
         local d=(h.plannerAnchor or h.readClock)+1/k;
@@ -862,7 +1078,7 @@ return function()
     end;
     local function keeperHelper48(qy,gy,Sy,jy)
         local Wy=gy.kind=="DIVE"or gy.kind=="JUMP_DIVE";
-        local ty,cy=Wy and gy.delay or(gy.kind=="JUMP"and gy.queueDelay+Constants.SampleStep or 0),math.min(qy.eta-Constants.GoalMarginSeconds,Wy and gy.delay+Modules.Dive.Constants.SaveWindowSeconds or Constants.PredictionHorizon);
+        local ty,cy=Wy and gy.delay or(gy.kind=="JUMP"and gy.queueDelay+Constants.SampleStep or 0),math.min(qy.eta-saveReserve(qy),Wy and gy.delay+Modules.Dive.Constants.SaveWindowSeconds or Constants.PredictionHorizon);
         cy=if gy.kind=="JUMP"then if qy.gravity>0 then math.min(cy,gy.queueDelay+2*qy.jumpSpeed/qy.gravity)else cy else cy;
         if cy<=ty then 
             return nil;end;
@@ -937,7 +1153,7 @@ return function()
                                 if Ty<=1 then 
                                     Jy=Sy+(ey-Sy)*Ty;
                                     if if _y then Jy<Fy else not _y then 
-                                        if Jy<qy.eta-Constants.GoalMarginSeconds-1.0E-6 then 
+                                        if Jy<qy.eta-saveReserve(qy)-1.0E-6 then 
                                             ay=ay and math.min(ay,Jy)or Jy;
                                             ry=0;
                                             fy=ry;
@@ -1389,7 +1605,7 @@ return function()
                 return Qy;end;end;
         local My,Qy;
         for yy=#c,1,-1 do 
-            if c[yy]<Dy.eta-Constants.GoalMarginSeconds-Cy then 
+            if c[yy]<Dy.eta-saveReserve(Dy)-Cy then 
                 My=Hy(c[yy]);
                 if My then 
                     Qy=yy;
@@ -1428,7 +1644,24 @@ return function()
             State.keeperWait={character=Dy.character,root=Dy.root,ballId=Dy.ballId,flightKey=Dy.flightKey,world=Dy.world,goal=Dy.context.goal,team=Dy.context.team,trajectory=Dy.sourceTrajectory,deadline=sy};end;
         return Cy;
     end;
+    local urgentCommit=(function()
+return function(frame,plan,now,urgentSeconds,reserve)
+ if not frame.goalPosition or frame.miss or frame.loose or frame.intercept then return false end
+ if not plan or plan.kind~='DIVE'or plan.delay~=0 or not plan.contact then return false end
+ if type(frame.eta)~='number'or frame.eta~=frame.eta or frame.eta<=0 then return false end
+ local elapsed=math.max(0,now-frame.readClock)
+ local remaining=frame.eta-elapsed
+ -- This only removes optional waiting from an already verified immediate dive.
+ -- Native reach, receiver order, obstruction and cooldown gates remain intact.
+ return remaining>0 and remaining<=urgentSeconds+reserve
+end
+
+end)()
     local function keeperHelper68(Cy,Dy,Ny)
+        if urgentCommit(Cy,Dy,os.clock(),Constants.UrgentShotSeconds,saveReserve(Cy))then
+            State.keeperWait=nil;noteSave('urgent verified dive: no optional wait',Cy,Dy);
+            return Dy;
+        end;
         local My,sy=pcall(keeperHelper67,Cy,Dy,Ny);
         if My then 
             return sy;end;
@@ -1525,7 +1758,7 @@ return function()
                         local Ny=(S.goalPosition-S.rootCF.Position):Dot(S.context.right);
                         local My=Modules.Dive.GetCurveSecondsForTravel(math.max(math.abs(Ny)-Constants.LegitReachSlack,0),Modules.Dive.Constants.Distance);
                         if math.abs(Ny)>Constants.LegitReachSlack then 
-                            if S.eta-Constants.GoalMarginSeconds<=math.max(S.legitCommit,My+Constants.LegitTravelMargin)then 
+                            if S.eta-saveReserve(S)<=math.max(S.legitCommit,My+Constants.LegitTravelMargin)then 
                                 local My=table.clone(S);
                                 My.eta=My.eta+Constants.LegitReboundSeconds;
                                 if keeperHelper69(My,keeperHelper44(My,math.min(Constants.PredictionHorizon,My.eta)))then 
@@ -1630,7 +1863,7 @@ return function()
         return keeperHelper65(Fy,E,k);
     end;
     local function keeperHelper75(W)
-        local t=math.min(Constants.PredictionHorizon,W.eta-Constants.GoalMarginSeconds);
+        local t=math.min(Constants.PredictionHorizon,W.eta-saveReserve(W));
         if t<=1.0E-4 then 
             return nil;end;
         local s=keeperHelper44(W,t);
@@ -1695,7 +1928,7 @@ return function()
                 S.assist=keeperHelper54(t,S);end;
         else 
             S={kind="JUMP",delay=0,queueDelay=State.queueEstimate};end;
-        s=math.min(Constants.PredictionHorizon,t.eta-Constants.GoalMarginSeconds);
+        s=math.min(Constants.PredictionHorizon,t.eta-saveReserve(t));
         if s<=1.0E-4 then 
             return false;end;
         W=keeperHelper44(t,s);
@@ -1769,7 +2002,7 @@ return function()
                 return;end;
         else 
             return;end;
-        t=math.min(Constants.PredictionHorizon,s.eta-Constants.GoalMarginSeconds);
+        t=math.min(Constants.PredictionHorizon,s.eta-saveReserve(s));
         if t<=1.0E-4 or not keeperHelper48(s,{kind="HOLD",delay=0},keeperHelper44(s,t),true)then 
             State.lastFrame=nil;
             State.nextPlanAt=0;
@@ -1892,7 +2125,7 @@ return function()
             return false;end;
         k=selectDiveDirection52(gy,"DIVE",0,wy.name);
         k.assist=keeperHelper54(gy,k);
-        local Sy=math.min(Modules.Dive.Constants.SaveWindowSeconds,gy.eta-Constants.GoalMarginSeconds);
+        local Sy=math.min(Modules.Dive.Constants.SaveWindowSeconds,gy.eta-saveReserve(gy));
         if Sy<=1.0E-4 then 
             return false;end;
         local jy=keeperHelper44(gy,Sy);
@@ -1921,7 +2154,7 @@ return function()
         local E=keeperHelper19(wy.character,wy.humanoid);
         local Sy=(if E then gy.kind~="DIVE"else not E)or gy.delay~=0 or State.jump and not (context.Settings).KeeperJumpThenDive;
         if Sy or os.clock()-wy.readClock>0.09 or State.jump and(State.jump.phase~="AIRBORNE"or os.clock()-State.jump.launched<Constants.JumpDiveMinimumAge)then 
-            return false;elseif keeperHelper20(wy.character,wy.root)then 
+            State.nextPlanAt=0;noteSave('assisted dive plan expired');return false;elseif keeperHelper20(wy.character,wy.root)then 
             return false;elseif os.clock()<State.nextActionAt then 
             return false;
         end;
@@ -1944,7 +2177,7 @@ return function()
             xy.assist=keeperHelper54(jy,xy);elseif gy.try then 
             xy.assist=keeperHelper54(jy,xy);
         end;
-        Sy=math.min(Modules.Dive.Constants.SaveWindowSeconds,jy.eta-Constants.GoalMarginSeconds);
+        Sy=math.min(Modules.Dive.Constants.SaveWindowSeconds,jy.eta-saveReserve(jy));
         if Sy<=1.0E-4 then 
             return false;end;
         E=keeperHelper44(jy,Sy);
@@ -1995,12 +2228,14 @@ return function()
         c.lockHeld=false;
         c.closed=false;
         c.deadline=os.clock()+Modules.Dive.Constants.DurationSeconds+2;
-        c.diveAt=os.clock();
+        c.diveAt=os.clock();c.ballId=jy.ballId;
         State.motionLease=c;
         State.nextActionAt=os.clock()+Modules.Dive.Constants.RepeatDelaySeconds;
         local E,K;
         local Ty=false;
-        local ly,wy=pcall(Modules.Assist.CreateDiveRelock,Modules.Renderer.GetAuthoritativeMovementState,jy.root);
+        local ly,wy=pcall(makeTrajectoryRelock,{Read=Modules.Renderer.GetAuthoritativeMovementState,Root=jy.root,
+ Create=Modules.Assist.CreateDiveRelock,Predict=Modules.Physics.GetStateAtTime,
+ Changed=function()State.trajectoryRelocks=(State.trajectoryRelocks or 0)+1;noteSave('authoritative trajectory changed during dive')end});
         local function my()
             if ly then 
                 if c.controller then 
@@ -2035,7 +2270,7 @@ return function()
             qy=assert(Modules.Dive.GetMotionSample(jy.root));
             Wy=Modules.Dive.GetDirectionChoice(qy.Direction,jy.cameraCF,jy.look).Name;
             local ly=Modules.Actions.GoalkeeperDive({AimDirection=xy.direction,DirectionName=Wy,DiveMotion=qy,ShotTime=jy.at});
-            K={command=ly,ballId=jy.ballId};
+            K={command=ly,ballId=jy.ballId,lease=c};
             State.pending=K;
             local wy,xy=pcall(Modules.Protocol.Send,ly);
             if wy then 
@@ -2066,6 +2301,7 @@ return function()
                 State.failed=true;
                 releaseQueuedJump81(true);end;
             return false;end;
+        noteSave('dive command sent',jy,xy);
         keeperHelper12(c.diveAt);
         keeperHelper17();
         State.jump=nil;
@@ -2207,7 +2443,9 @@ return function()
             local V=Y.Kind=="Owned"and Y.OwnerUserId==(context.Player).UserId and(Y.IsDiveCatch or Y.IsGoalkeeperJumpCatch);
             if V then 
                 if State.pending then 
-                    if Y.BallId==State.pending.ballId then 
+                    if Y.BallId==State.pending.ballId then
+                        local lease=State.pending.lease
+                        if lease and lease==State.motionLease and not lease.closed and lease.character==(context.Player).Character then ownedRecovery.Caught(lease,os.clock())end
                         State.pending=nil;end;end;end;end;
     end;
     local function keeperHelper88(V)
@@ -2224,7 +2462,7 @@ return function()
             return;end;
         U=math.max(0.25,tonumber(V.CooldownRemainingSeconds)or 0.25);
         U=if keeperHelper2(V.CooldownEndsAt)then math.max(U,V.CooldownEndsAt-(context.World):GetServerTimeNow())else U;
-        State.nextActionAt=math.max(State.nextActionAt,os.clock()+U);
+        State.nextActionAt=math.max(State.nextActionAt,os.clock()+U);noteSave('server rejected dive');
         V=State.controller~=nil;
         finishMotionLease15(true);
         if V then 
@@ -2248,6 +2486,7 @@ return function()
             end;
         else 
             return nil;end;
+        local carrierId,carrierBallId=n.owner,n.ballId;
         local I=Modules.Actors.GetByUserId(n.owner);
         n=I and Modules.Actors.GetCharacter(I);
         local Ty=n and(n:FindFirstChildOfClass("Humanoid"));
@@ -2260,7 +2499,7 @@ return function()
             return nil;end;
         local xy=Modules.Motion.GetDisplayDelaySeconds(n)*(context.Settings).AutoTackleLead/100;
         local my=ly+keeperHelper1(wy)*(keeperHelper2(xy)and xy or 0);
-        if keeperHelper1(my-E.Position).Magnitude>Constants.RushRange then 
+        if math.min(keeperHelper1(ly-E.Position).Magnitude,keeperHelper1(my-E.Position).Magnitude)>Constants.RushRange then 
             return nil;end;
         if Ty.Health<=0 then 
             return nil;elseif State.jump then 
@@ -2297,7 +2536,7 @@ return function()
         if not(keeperHelper2(I))then 
             return nil;end;
         ly=(context.World).CurrentCamera;
-        local v={character=U,root=E,humanoid=K,rootCF=E.CFrame,floorY=I,context=xy,target=n,targetPosition=my,targetVelocity=keeperHelper1(wy),targetRise=wy.Y,targetAirborne=not Modules.Controllers.IsLanded(n,Ty),gravity=(context.World).Gravity,cameraCF=ly and ly.CFrame or E.CFrame,halfWidth=keeperHelper22(xy),zone=keeperHelper24(xy)};
+        local v={character=U,root=E,humanoid=K,rootCF=E.CFrame,floorY=I,context=xy,target=n,carrierId=carrierId,carrierBallId=carrierBallId,targetPosition=my,targetVelocity=keeperHelper1(wy),targetRise=wy.Y,targetAirborne=not Modules.Controllers.IsLanded(n,Ty),gravity=(context.World).Gravity,cameraCF=ly and ly.CFrame or E.CFrame,halfWidth=keeperHelper22(xy),zone=keeperHelper24(xy)};
         return v;
     end;
     local function keeperHelper90(U,R)
@@ -2328,20 +2567,32 @@ return function()
         return State.tackleBox,State.tackleBodyHeight;
     end;
     local function keeperHelper92(E,K)
-        local n,I=keeperHelper91();
-        local U,Ty,ly,wy=E.context,E.zone,math.min(Constants.RushContactLimit,Modules.Dive.Constants.HitboxCurveSeconds),0;
-        while wy<ly-1.0E-6 do 
-            wy=math.min(ly,wy+Constants.RushStep);
-            local ly=keeperHelper42(E,K,wy).Position;
-            if(ly-U.goal.Position):Dot(U.forward)<-0.5 then 
-                return nil;elseif Ty then 
-                if not(keeperHelper25(Ty,ly))then 
-                    return nil;end;
+        local box,bodyHeight=keeperHelper91();
+        local goal,zone=E.context,E.zone;
+        local limit=math.min(Constants.RushContactLimit,Modules.Dive.Constants.HitboxCurveSeconds);
+        local function targetAt(t)
+            local p=E.targetPosition+E.targetVelocity*t;
+            local y=E.targetAirborne and math.max(E.targetPosition.Y+E.targetRise*t-.5*E.gravity*t*t,E.rootCF.Position.Y)or E.targetPosition.Y;
+            return Vector3.new(p.X,y+bodyHeight,p.Z);
+        end;
+        local previousRoot=keeperHelper42(E,K,0).Position;
+        local previousTarget=targetAt(0);
+        if(previousRoot-goal.goal.Position):Dot(goal.forward)<-.5 or zone and not keeperHelper25(zone,previousRoot)then return nil end;
+        if Modules.Hitboxes.ContainsPointAtCFrame(CFrame.lookAt(previousRoot,previousRoot+K.direction)*box.CFrameOffset,box,previousTarget)then return 0,previousTarget end;
+        local t=0;
+        while t<limit-1e-6 do
+            local before=t;t=math.min(limit,t+Constants.RushStep);
+            local root=keeperHelper42(E,K,t).Position;
+            if(root-goal.goal.Position):Dot(goal.forward)<-.5 or zone and not keeperHelper25(zone,root)then return nil end;
+            local target=targetAt(t);
+            local pose=CFrame.lookAt(root,root+K.direction);
+            s.CFrame=pose;
+            local alpha=Modules.Hitboxes.GetSegmentEnterAlpha(s,box,previousTarget+root-previousRoot,target);
+            if keeperHelper2(alpha)and alpha>=0 and alpha<=1 then
+                return before+(t-before)*alpha,previousTarget:Lerp(target,alpha);
             end;
-            local U,Ty=E.targetPosition+E.targetVelocity*wy,E.targetAirborne and math.max(E.targetPosition.Y+E.targetRise*wy-0.5*E.gravity*wy*wy,E.rootCF.Position.Y)or E.targetPosition.Y;
-            U=Vector3.new(U.X,Ty+I,U.Z);
-            if Modules.Hitboxes.ContainsPointAtCFrame(CFrame.lookAt(ly,ly+K.direction)*n.CFrameOffset,n,U)then 
-                return wy,U;end;end;
+            previousRoot,previousTarget=root,target;
+        end;
         return nil;
     end;
     local function keeperHelper93(E,K,n)
@@ -2398,9 +2649,14 @@ return function()
     end;
     local function keeperHelper96(v,U,R,E)
         local K=readCarrierFrame89(v,U,R,E);
+        if not K then noteSave('carrier outside valid native contact context')end;
         E=K and(selectDiveDirection95(K));
+        if K and not E then noteSave('carrier has no clear reachable contact')end;
         if not E then 
             return false;end;
+        if Modules.Renderer.GetOwnedUserId()~=K.carrierId or Modules.Renderer.GetMatchBallId()~=K.carrierBallId then
+            State.nextPlanAt=0;noteSave('carrier released ball before dive');return false;end;
+        if Modules.Dribble.IsDribbling(K.target)then noteSave('carrier started dribble');return false;end;
         R=keeperHelper4(U.CFrame.LookVector);
         if State.ownedMove then 
             keeperHelper9(true);end;
@@ -2410,7 +2666,8 @@ return function()
             pcall(Modules.Role.Cleanup);
             return false;end;
         if not(L)then 
-            return false;end;
+            noteSave('native carrier dive rejected');return false;end;
+        noteSave('native carrier dive accepted');
         State.nextActionAt=math.max(State.nextActionAt,os.clock()+Modules.Dive.Constants.RepeatDelaySeconds);
         State.nextPlanAt=0;
         State.allowPositioning=false;
@@ -2614,6 +2871,7 @@ return function()
         return false;
     end;
     local function keeperHelper104(_)
+        State.lastDecision='checking';
         keeperHelper16();
         restoreMovement14();
         local v=(context.Player).Character;
@@ -2633,6 +2891,7 @@ return function()
             State.lastChar=v;
             State.ballPhase=nil;end;
         if not(Modules.Match.IsGoalkeeperCharacter(v))then 
+            noteSave('not goalkeeper');
             if keeperHelper82()then 
                 releaseQueuedJump81(true);end;
             return;end;
@@ -2668,26 +2927,17 @@ return function()
             if State.jump then 
                 State.allowPositioning=false;
                 return;end;end;
-        if State.controller then 
-            State.allowPositioning=false;
-            keeperHelper9(false);
-            return;end;
+        if State.controller then
+            noteSave('dive already active');State.allowPositioning=false;
+            keeperHelper9(false);return;end;
         if keeperHelper20(v,O)then 
-            keeperHelper10(false);
+            noteSave('native movement or action block');keeperHelper10(false);
             return;end;
         if Input:GetFocusedTextBox()then 
             keeperHelper10(true);
             return;end;
         if S.phase~="MOVEMENT"then 
             State.lastFrame=nil;
-            a=(context.Settings).KeeperStyle=="Legit"and(S.phase=="OWNED"or S.phase=="VOLLEY");
-            if a then 
-                if S.owner~=(context.Player).UserId then 
-                    local t=S.owner or S.state.VolleyUserId;
-                    if type(t)=="number"then 
-                        keeperHelper102(t);end;
-                    keeperHelper101(v,O,V,N,_);
-                    return;end;end;
             if S.phase=="OWNED"then 
                 local t,M=pcall(keeperHelper96,v,O,V,S);
                 if t then 
@@ -2696,6 +2946,14 @@ return function()
                         return;end;
                 else 
                     State.rushFailed=true;State.rushRetryAt=os.clock()+1;end;end;
+            a=(context.Settings).KeeperStyle=="Legit"and(S.phase=="OWNED"or S.phase=="VOLLEY");
+            if a then 
+                if S.owner~=(context.Player).UserId then 
+                    local t=S.owner or S.state and S.state.VolleyUserId;
+                    if type(t)=="number"then 
+                        keeperHelper102(t);end;
+                    keeperHelper101(v,O,V,N,_);
+                    return;end;end;
             if S.phase=="OWNED"or S.phase=="VOLLEY"then 
                 local j,t=pcall(updateCoverage100,v,O,V,S,N,_);
                 if j then 
@@ -2733,6 +2991,7 @@ return function()
         State.nextPlanAt=keeperHelper34(S);
         v=S.eta;
         if if v then S.eta<=0 else not v then 
+            noteSave('no current goal crossing',S);
             State.allowPositioning=S.legit or (context.Settings).KeeperPositionMode~="Incoming Shots";
             keeperHelper86(S,_);
             return;end;
@@ -2750,8 +3009,9 @@ return function()
         State.allowPositioning=false;
         O=if S.loose then(selectDiveDirection71(S))else(keeperHelper75(S));
         keeperHelper35(S,O);
+        noteSave(O and 'contact plan selected' or 'no reachable safe contact',S,O);
         a=os.clock();
-        State.nextPlanAt=math.max(keeperHelper34(S),a+(a-S.readClock)*Constants.PlannerCostRatio);
+        State.nextPlanAt=planDeadline(S,keeperHelper34(S),a,Constants.PlannerCostRatio,Constants.SampleStep);
         if O and O.kind=="HOLD"then 
             keeperHelper78(S);elseif if O then os.clock()<State.nextActionAt else not O then 
             State.allowPositioning=true;
@@ -2970,7 +3230,7 @@ local settings={
     KeeperFriendCheck=false,KeeperReactToMisses=false,KeeperDiveFilter='All',
     KeeperBackRecovery=true,KeeperTryEveryShot=false,KeeperHighBallJumps=true,
     KeeperJumpThenDive=true,KeeperAutoPosition=true,KeeperTrackBall=true,KeeperManualFirst=true,
-    KeeperPreShotCoverage=true,KeeperCloseRush=false,KeeperRushOut=false,KeeperCloseRange=12,KeeperCarrierSilentAim=true,
+    KeeperPreShotCoverage=true,KeeperCloseRush=true,KeeperRushOut=false,KeeperCloseRange=12,KeeperCarrierSilentAim=true,
     KeeperSaveReserveMs=45,KeeperLeadUnitsV9=false,
 }
 if savedKeeperSettings then for k,v in savedKeeperSettings do if type(settings[k])==type(v)then settings[k]=v end end end
@@ -3125,15 +3385,22 @@ local inputBridge=createKeeperInputBridge({
  end,
 })
 
-local api={Settings=settings,Controller=controller,Errors=errors,Version='2026-11-30-ordinary-keeper-recovery-fix1'}
+local api={Settings=settings,Controller=controller,Errors=errors,Version='2026-12-02-r55-urgent-commit'}
 function api.Status()
- return{enabled=lifecycle.Running and settings.AutoGoalkeeper,destroyed=destroyed,steps=steps,
+ return{decision=nativeState.lastDecision,trajectoryRelocks=nativeState.trajectoryRelocks or 0,latchedCatches=nativeState.latchedCatches or 0,
+  runtimeError=nativeState.lastRuntimeError,recoveryError=nativeState.lastRecoveryError,
+  cooldown=math.max(0,nativeState.nextActionAt-os.clock()),
+ enabled=lifecycle.Running and settings.AutoGoalkeeper,destroyed=destroyed,steps=steps,
   movementInput=inputBridge.Status(),isKeeper=player.Character~=nil and match.IsGoalkeeperCharacter(player.Character),
   connected=nativeState.connected==true,failed=nativeState.failed==true,failures=nativeState.failures or 0,
   errors=#errors+(nativeState.failures or 0),phase=nativeState.ballPhase,walking=automation.keeperWalking~=nil,
   closeRush=settings.KeeperCloseRush,closeRangeStuds=settings.KeeperCloseRange,
   saveReserveMs=settings.KeeperSaveReserveMs,style=settings.KeeperStyle,
   source='ordinary-2026-11-29',fullOrdinaryController=true,originalHubBootstrapRecovered=false}
+end
+function api.Diagnostics()
+ local rows={};for _,row in pairs(nativeState.decisions or {})do rows[#rows+1]=table.clone(row)end
+ table.sort(rows,function(a,b)return a.sequence<b.sequence end);return rows
 end
 function api.ProbeCloseCarrier()
  return{enabled=settings.KeeperCloseRush,range=settings.KeeperCloseRange,
@@ -7070,11 +7337,5338 @@ return api
 end)()
 end
 
+if not getgenv().KaliRecoveredAutoDribble or getgenv().KaliRecoveredAutoDribble.Version~='2026-12-02-r51-dribble-input-cleanup' then
+(function()
+-- Partial recovery: Auto Dribble only. No remote loader.
+local builders={}
+builders.Trajectory=function(context)
+local upv1=context[1]
+local function payload_fn_200(r32, r33, r34, r35, r36, arg6, r38, r39, arg9, r41, r42)
+	local r1 = r36 + r38 - arg6
+	local r4_1 = math.max(arg9 * r1 - 0.5 * upv1.Gravity * r1 * r1, r41)
+	local r2 = r33.AssemblyLinearVelocity
+	if r42 then
+		r2 = r34 * r2:Dot(r34)
+	end
+	local r1_1 = r33.Position + r2 * (r38 - r39)
+	local r2_1 = Vector3.yAxis * r4_1
+	return r1_1 - r34 * (r32.GetTravel(r36 + r38) - r35) - r2_1
+end
+
+return payload_fn_200
+end
+builders.Sweep=function(context)
+local upv1=context[1]
+local upv2=context[2]
+local upv3=context[3]
+local function payload_fn_201(slide,hitboxes,shape,frame,direction,root,age,elapsed,first,last,delay,vertical,floor,project)
+    local travel=slide.GetTravel(age)
+    upv1.CFrame=frame
+    local previous=upv2(slide,root,direction,travel,elapsed,age,first,delay,vertical,floor,project)
+    if hitboxes.ContainsPoint(upv1,shape,previous) then return true end
+    for index=upv3[19],4 do
+        local point=upv2(slide,root,direction,travel,elapsed,age,first+(last-first)*index/4,delay,vertical,floor,project)
+        if hitboxes.GetSegmentEnterAlpha(upv1,shape,previous,point)~=nil then return true end
+        previous=point
+    end
+    return false
+end
+
+return payload_fn_201
+end
+builders.SlideThreat=function(context)
+local upv1=context[1]
+local upv2=context[2]
+local upv3=context[3]
+local upv4=context[4]
+local function payload_fn_202(r13, r14, r15, r16, r17, r18, r19, r20, r21)
+	if type(r17) ~= "number" then
+		return false
+	end
+	local r50 = r13.Constants
+	local r2 = math.max(upv1[31], r18 - r17 + r50.TotalMotionSeconds)
+	local r8 = math.max
+	local r7 = math.clamp
+	local r3 = r8(0, r2 - r7(r20 or upv1[31], 0, 0.5))
+	local r4 = math.max(0, r50.HitboxDelaySeconds - r2)
+	local r5_1 = math.min
+	local r6 = r50.HitboxDelaySeconds + r50.HitboxSeconds
+	local r7_2 = r50.CounterHitGraceSeconds
+	local r18_1, r17_1, r24, r26, r33, r5_4, r20_1, r25, r6_6, r45, r6_10, r17_4, r6_11, r23_2, r6_16, r6_15, r9_4, r6_14, r48, r34_1, r35_1, r36, r37, r38, r39, r40, r41, r42, r43, r44, r45_1, r46, r47, r6_5, r6_7, r23_1, r9_3, r6_8
+	if r7_2 then
+		r18_1 = r5_1(r19, r6 + r7_2 - r2)
+		if r18_1 < r4 then
+			return false
+		end
+		r17_1 = r13.GetFlatForward(r15)
+		if r17_1 then
+			r24 = upv2(r14.SlideTackle)
+			local r19_1 = upv3(r15.Parent)
+			local r5_2 = r19_1 * Vector3.new(1, 0, 1)
+			local r35, r32, r21_1, r22, r23, r27, r28
+			if r5_2.Magnitude > 2 then
+				r26 = r5_2.Unit or r17_1
+				r33 = r19_1.Y
+				r5_4 = math.min(upv1[31], r16.Position.Y - r15.Position.Y)
+				local r6_3 = math.clamp
+				r21 = r21 or 0
+				r20_1 = r6_3(r21, 0, 0.6)
+				r25 = r15.CFrame
+				r35 = upv1[17]
+				r32 = 0
+				r21_1 = upv4
+				r22 = r13
+				r23 = r14
+				r27 = r16
+				r28 = r3
+			else
+				r26 = r17_1
+				r33 = r19_1.Y
+				r5_4 = math.min(upv1[31], r16.Position.Y - r15.Position.Y)
+				local r6_1 = math.clamp
+				if r21 then
+					r20_1 = r6_1(r21, 0, 0.6)
+					r25 = r15.CFrame
+					r35 = upv1[17]
+				else
+					r20_1 = r6_1(0, 0, 0.6)
+					r25 = r15.CFrame
+					r35 = upv1[17]
+				end
+				r32 = 0
+				r21_1 = upv4
+				r22 = r13
+				r23 = r14
+				r27 = r16
+				r28 = r3
+			end
+			local r29 = r2
+			local r30 = r4
+			local r31 = r18_1
+			local r34 = r5_4
+			if not r21_1(r22, r23, r24, r25, r26, r27, r28, r29, r30, r31, r32, r33, r34, r35) then
+				if r20_1 > 0 then
+					if upv4(r13, r14, r24, r25, r26, r16, r3, r2, r4, r18_1, r20_1, r33, r5_4, false) then
+						return true
+					end
+					local r6_9 = r26.Dot
+					if r6_9(r26, r17_1) < 0.99 then
+						r6_6 = upv4
+						r45 = 0
+						if r6_6(r13, r14, r24, r25, r17_1, r16, r3, r2, r4, r18_1, r45, r33, r5_4, false) then
+							return true
+						end
+						r6_10 = r50.StartupDashHandoffSeconds or r50.HitboxDelaySeconds
+						if r6_10 + 0.05 < r3 then
+							return false
+						end
+						r17_4 = Vector3.new
+						r6_11 = (r16.Position - r15.Position) * r17_4(1, 0, upv1[19])
+						if r6_11.Magnitude < upv1[46] then
+							return false
+						end
+						r23_2 = r6_11.Unit
+						r6_16 = r26.Dot
+						if r6_16(r26, r23_2) < -0.5 then
+							r6_15 = upv1[17]
+							return r6_15
+						end
+						r9_4 = CFrame.lookAt
+						r6_14 = r9_4(r15.Position, r15.Position + r23_2)
+						r48 = true
+						r34_1 = upv4
+						r35_1 = r13
+						r36 = r14
+						r37 = r24
+						r38 = r6_14
+						r39 = r23_2
+						r40 = r16
+						r41 = r3
+						r42 = r2
+						r43 = r4
+						r44 = r18_1
+						r45_1 = r20_1
+						r46 = r33
+						r47 = r5_4
+						return r34_1(r35_1, r36, r37, r38, r39, r40, r41, r42, r43, r44, r45_1, r46, r47, r48)
+					end
+					r6_10 = r50.StartupDashHandoffSeconds or r50.HitboxDelaySeconds
+					if r6_10 + 0.05 < r3 then
+						return false
+					end
+					r17_4 = Vector3.new
+					r6_11 = (r16.Position - r15.Position) * r17_4(1, 0, upv1[19])
+					if r6_11.Magnitude < upv1[46] then
+						return false
+					end
+					r23_2 = r6_11.Unit
+					r6_16 = r26.Dot
+					if r6_16(r26, r23_2) < -0.5 then
+						r6_15 = upv1[17]
+						return r6_15
+					end
+					r9_4 = CFrame.lookAt
+					r6_14 = r9_4(r15.Position, r15.Position + r23_2)
+					r48 = true
+					r34_1 = upv4
+					r35_1 = r13
+				else
+					local r6_4 = r26.Dot
+					if r6_4(r26, r17_1) < 0.99 then
+						r6_6 = upv4
+						r45 = 0
+						if r6_6(r13, r14, r24, r25, r17_1, r16, r3, r2, r4, r18_1, r45, r33, r5_4, false) then
+							return true
+						end
+						r6_10 = r50.StartupDashHandoffSeconds or r50.HitboxDelaySeconds
+						if r6_10 + 0.05 < r3 then
+							return false
+						end
+						r17_4 = Vector3.new
+						r6_11 = (r16.Position - r15.Position) * r17_4(1, 0, upv1[19])
+						if r6_11.Magnitude < upv1[46] then
+							return false
+						end
+						r23_2 = r6_11.Unit
+						r6_16 = r26.Dot
+						if r6_16(r26, r23_2) < -0.5 then
+							r6_15 = upv1[17]
+							return r6_15
+						end
+						r9_4 = CFrame.lookAt
+						r6_14 = r9_4(r15.Position, r15.Position + r23_2)
+						r48 = true
+						r34_1 = upv4
+						r35_1 = r13
+					else
+						r6_5 = r50.StartupDashHandoffSeconds
+						if r6_5 then
+							if r6_5 + 0.05 < r3 then
+								return false
+							end
+							local r17_2 = Vector3.new
+							r6_7 = (r16.Position - r15.Position) * r17_2(1, 0, upv1[19])
+							if r6_7.Magnitude < upv1[46] then
+								return false
+							end
+							r23_1 = r6_7.Unit
+							local r6_12 = r26.Dot
+							if r6_12(r26, r23_1) < -0.5 then
+								r6_15 = upv1[17]
+								return r6_15
+							end
+							r9_3 = CFrame.lookAt
+							r48 = true
+							r34_1 = upv4
+							r35_1 = r13
+							r36 = r14
+							r37 = r24
+							r38 = r9_3(r15.Position, r15.Position + r23_1)
+							r39 = r23_1
+							r40 = r16
+							r41 = r3
+							r42 = r2
+							r43 = r4
+							r44 = r18_1
+							r45_1 = r20_1
+							r46 = r33
+							r47 = r5_4
+						else
+							if r50.HitboxDelaySeconds + 0.05 < r3 then
+								return false
+							end
+							local r17_3 = Vector3.new
+							r6_8 = (r16.Position - r15.Position) * r17_3(1, 0, upv1[19])
+							if r6_8.Magnitude < upv1[46] then
+								return false
+							end
+							r23_2 = r6_8.Unit
+							local r6_13 = r26.Dot
+							if r6_13(r26, r23_2) < -0.5 then
+								r6_15 = upv1[17]
+								return r6_15
+							end
+							local r9_2 = CFrame.lookAt
+							r6_14 = r9_2(r15.Position, r15.Position + r23_2)
+							r48 = true
+							r34_1 = upv4
+							r35_1 = r13
+							r36 = r14
+							r37 = r24
+							r38 = r6_14
+							r39 = r23_2
+							r40 = r16
+							r41 = r3
+							r42 = r2
+							r43 = r4
+							r44 = r18_1
+							r45_1 = r20_1
+							r46 = r33
+							r47 = r5_4
+						end
+						return r34_1(r35_1, r36, r37, r38, r39, r40, r41, r42, r43, r44, r45_1, r46, r47, r48)
+					end
+				end
+				r36 = r14
+				r37 = r24
+				r38 = r6_14
+				r39 = r23_2
+				r40 = r16
+				r41 = r3
+				r42 = r2
+				r43 = r4
+				r44 = r18_1
+				r45_1 = r20_1
+				r46 = r33
+				r47 = r5_4
+				return r34_1(r35_1, r36, r37, r38, r39, r40, r41, r42, r43, r44, r45_1, r46, r47, r48)
+			end
+			return true
+		end
+	else
+		r18_1 = r5_1(r19, r6 + 0 - r2)
+		if r18_1 < r4 then
+			return false
+		end
+		r17_1 = r13.GetFlatForward(r15)
+		if r17_1 then
+			r24 = upv2(r14.SlideTackle)
+			local r19_2 = upv3(r15.Parent)
+			local r5_3 = r19_2 * Vector3.new(1, 0, 1)
+			if r5_3.Magnitude > 2 then
+				r26 = r5_3.Unit or r17_1
+			else
+				r26 = r17_1
+			end
+			r33 = r19_2.Y
+			r5_4 = math.min(upv1[31], r16.Position.Y - r15.Position.Y)
+			r20_1 = math.clamp(r21 or 0, 0, 0.6)
+			r25 = r15.CFrame
+			if not upv4(r13, r14, r24, r25, r26, r16, r3, r2, r4, r18_1, 0, r33, r5_4, upv1[17]) then
+				if not (r20_1 > 0) then
+					if r26:Dot(r17_1) < 0.99 then
+						r6_6 = upv4
+						r45 = 0
+						if r6_6(r13, r14, r24, r25, r17_1, r16, r3, r2, r4, r18_1, r45, r33, r5_4, false) then
+							return true
+						end
+						r6_10 = r50.StartupDashHandoffSeconds or r50.HitboxDelaySeconds
+						if r6_10 + 0.05 < r3 then
+							return false
+						end
+						r17_4 = Vector3.new
+						r6_11 = (r16.Position - r15.Position) * r17_4(1, 0, upv1[19])
+						if r6_11.Magnitude < upv1[46] then
+							return false
+						end
+						r23_2 = r6_11.Unit
+						r6_16 = r26.Dot
+						if r6_16(r26, r23_2) < -0.5 then
+							r6_15 = upv1[17]
+							return r6_15
+						end
+						r9_4 = CFrame.lookAt
+						r6_14 = r9_4(r15.Position, r15.Position + r23_2)
+						r48 = true
+						r34_1 = upv4
+						r35_1 = r13
+						r36 = r14
+						r37 = r24
+						r38 = r6_14
+						r39 = r23_2
+						r40 = r16
+						r41 = r3
+						r42 = r2
+						r43 = r4
+						r44 = r18_1
+						r45_1 = r20_1
+						r46 = r33
+						r47 = r5_4
+						return r34_1(r35_1, r36, r37, r38, r39, r40, r41, r42, r43, r44, r45_1, r46, r47, r48)
+					end
+					r6_5 = r50.StartupDashHandoffSeconds
+					if r6_5 then
+						if r6_5 + 0.05 < r3 then
+							return false
+						end
+						r6_7 = (r16.Position - r15.Position) * Vector3.new(1, 0, upv1[19])
+						if r6_7.Magnitude < upv1[46] then
+							return false
+						end
+						r23_1 = r6_7.Unit
+						if r26:Dot(r23_1) < -0.5 then
+							r6_15 = upv1[17]
+							return r6_15
+						end
+						r9_3 = CFrame.lookAt
+						r48 = true
+						r34_1 = upv4
+						r35_1 = r13
+						r36 = r14
+						r37 = r24
+						r38 = r9_3(r15.Position, r15.Position + r23_1)
+						r39 = r23_1
+						r40 = r16
+						r41 = r3
+						r42 = r2
+						r43 = r4
+						r44 = r18_1
+						r45_1 = r20_1
+						r46 = r33
+						r47 = r5_4
+						return r34_1(r35_1, r36, r37, r38, r39, r40, r41, r42, r43, r44, r45_1, r46, r47, r48)
+					end
+					if r50.HitboxDelaySeconds + 0.05 < r3 then
+						return false
+					end
+					r6_8 = (r16.Position - r15.Position) * Vector3.new(1, 0, upv1[19])
+					if r6_8.Magnitude < upv1[46] then
+						return false
+					end
+					r23_2 = r6_8.Unit
+					if r26:Dot(r23_2) < -0.5 then
+						r6_15 = upv1[17]
+						return r6_15
+					end
+					r6_14 = CFrame.lookAt(r15.Position, r15.Position + r23_2)
+					r48 = true
+					r34_1 = upv4
+					r35_1 = r13
+					r36 = r14
+					r37 = r24
+					r38 = r6_14
+					r39 = r23_2
+					r40 = r16
+					r41 = r3
+					r42 = r2
+					r43 = r4
+					r44 = r18_1
+					r45_1 = r20_1
+					r46 = r33
+					r47 = r5_4
+					return r34_1(r35_1, r36, r37, r38, r39, r40, r41, r42, r43, r44, r45_1, r46, r47, r48)
+				end
+				if not upv4(r13, r14, r24, r25, r26, r16, r3, r2, r4, r18_1, r20_1, r33, r5_4, false) then
+					if r26:Dot(r17_1) < 0.99 then
+						if upv4(r13, r14, r24, r25, r17_1, r16, r3, r2, r4, r18_1, 0, r33, r5_4, false) then
+							return true
+						end
+						r6_10 = r50.StartupDashHandoffSeconds or r50.HitboxDelaySeconds
+						if r6_10 + 0.05 < r3 then
+							return false
+						end
+						r17_4 = Vector3.new
+						r6_11 = (r16.Position - r15.Position) * r17_4(1, 0, upv1[19])
+						if r6_11.Magnitude < upv1[46] then
+							return false
+						end
+						r23_2 = r6_11.Unit
+						r6_16 = r26.Dot
+						if r6_16(r26, r23_2) < -0.5 then
+							r6_15 = upv1[17]
+							return r6_15
+						end
+						r9_4 = CFrame.lookAt
+						r6_14 = r9_4(r15.Position, r15.Position + r23_2)
+						r48 = true
+						r34_1 = upv4
+						r35_1 = r13
+						r36 = r14
+						r37 = r24
+						r38 = r6_14
+						r39 = r23_2
+						r40 = r16
+						r41 = r3
+						r42 = r2
+						r43 = r4
+						r44 = r18_1
+						r45_1 = r20_1
+						r46 = r33
+						r47 = r5_4
+						return r34_1(r35_1, r36, r37, r38, r39, r40, r41, r42, r43, r44, r45_1, r46, r47, r48)
+					end
+					if (r50.StartupDashHandoffSeconds or r50.HitboxDelaySeconds) + 0.05 < r3 then
+						return false
+					end
+					r6_11 = (r16.Position - r15.Position) * Vector3.new(1, 0, upv1[19])
+					if r6_11.Magnitude < upv1[46] then
+						return false
+					end
+					r23_2 = r6_11.Unit
+					if r26:Dot(r23_2) < -0.5 then
+						return upv1[17]
+					end
+					r6_14 = CFrame.lookAt(r15.Position, r15.Position + r23_2)
+					return upv4(r13, r14, r24, r6_14, r23_2, r16, r3, r2, r4, r18_1, r20_1, r33, r5_4, true)
+				end
+			end
+			return true
+		end
+	end
+	return false
+end
+
+return payload_fn_202
+end
+builders.ChargeMinimum=function(context)
+local upv1=context[1]
+local upv2=context[2]
+local function payload_fn_203(r17, r18, arg3)
+	if arg3 ~= "Throw" then
+		local r2 = upv1("Modules.Gameplay.MatchSettings")
+		if r2 then
+			if select(2, pcall(r2.IsGoalkeeperCharacter, r18)) == true then
+				return r17.Constants.MinimumChargeSeconds
+			end
+		end
+		local r2_1 = upv1("Modules.Actions.KickPowerups")
+		if r2_1 then
+			if upv2[19] < r2_1.GetMultiplier(r18) then
+				return r17.Constants.MinimumChargeSeconds
+			end
+		end
+		return r17.GetFullChargeSeconds(r17.Constants)
+	end
+	return r17.Constants.MinimumChargeSeconds
+end
+
+return payload_fn_203
+end
+builders.KickGeometry=function(context)
+local upv1=context[1]
+local upv2=context[2]
+local upv3=context[3]
+local upv4=context[4]
+local function payload_fn_204(r31, r32, r33, r34, r35, arg6, r37, r38)
+	local r7 = math.abs(arg6.CFrame.LookVector:Dot(r35))
+	local r1_1 = math.sqrt(math.max(0, 1 - r7 * r7))
+	upv1.Size = r32.Size + Vector3.new((r1_1 * r33.deep + r7 * r33.wide + upv2) * 2, r33.high - r33.low, (r7 * r33.deep + r1_1 * r33.wide + upv2) * 2)
+	upv1.CFrameOffset = r32.CFrameOffset * CFrame.new(upv3[31], -(r33.high + r33.low) * 0.5, 0)
+	upv4.CFrame = CFrame.lookAt(r34, r34 + r35)
+	local r1_3 = r31.ContainsPoint(upv4, upv1, r37)
+	if r1_3 then
+		return r1_3
+	end
+	return r31.GetSegmentEnterAlpha(upv4, upv1, r37, r38) ~= nil
+end
+
+return payload_fn_204
+end
+builders.ChargeThreat=function(context)
+local upv1=context[1]
+local upv2=context[2]
+local upv3=context[3]
+local upv4=context[4]
+local upv5=context[5]
+local upv6=context[6]
+local upv7=context[7]
+local upv8=context[8]
+local upv9=context[9]
+local upv10=context[10]
+local upv11=context[11]
+local upv12=context[12]
+local upv13=context[13]
+local function payload_fn_205(r15, r16, r17, r18, r19)
+	local r3 = upv1("Modules.Actions.KickCore")
+	local r11 = upv2(r16)
+	if r3 then
+		if r11 then
+			local r2 = upv3.dribbleCharges[r16]
+			local r12, r10_2, r13, r18_1, r5_2, r6, r2_4, r2_6, r22, r6_3, r11_2, r13_3, r5_4, r21, r20, r25, r26, r23, r6_4, r2_9, r4_1, r10_4, r2_8
+			if r2 then
+				local r10, r2_3, r3_1, r6_1, r11_1, r13_1, r16_1, r18_2, r3_2, r2_7, r4, r10_3
+				if r2.ended then
+					if not r2.sawChargeOff then
+						return false
+					end
+					if r2.ended then
+						r12 = {
+							startedAt = r18,
+							finishedPresId = r2.finishedPresId or nil,
+							finishedActionId = r2.finishedActionId or nil,
+						}
+						r12.ended = false
+						r12.sawChargeOff = upv4[17]
+						r12.fallback = true
+						upv3.dribbleCharges[r16] = r12
+						if r12.passType then
+							if r12.passType ~= "Shot" then
+								if r12.passType ~= "Throw" then
+									return false
+								end
+							end
+						end
+						if r18 - r12.startedAt < upv4[152] then
+							return upv4[17]
+						end
+						r10_2 = r19 * upv4[175] + 0.033333333333333333 + upv5 + upv6
+						r13 = r18 + r10_2
+						r18_1 = r12.startedAt
+						r5_2 = r12.passType
+						r6 = upv7
+						if r13 < r18_1 + r6(r3, r16, r5_2) then
+							r2_4 = upv4[17]
+							return r2_4
+						end
+						r2_6 = upv8(r16) * upv9
+						if r2_6.Magnitude > 24 then
+							r2_6 = r2_6.Unit * 24
+						end
+						r22 = r11 + r2_6 * (upv10(r16) + r10_2)
+						r6_3 = r17.AssemblyLinearVelocity * upv9
+						r11_2 = (r17.Position - r22) * upv9
+						r13_3 = r11_2.Magnitude
+						r5_4 = math.max
+						if upv4[95] + r6_3.Magnitude * r5_4(0.12, r10_2) < r13_3 then
+							return false
+						end
+						r21 = upv12()
+						r20 = r15.Kick
+						r25 = r17.Position - r6_3 * upv11
+						r26 = r17.Position + r6_3 * r10_2
+						r23 = r12.aim
+						if r11_2.Magnitude > 0.001 then
+							r6_4 = r11_2.Unit
+							if r6_4 then
+								if r23 then
+									if upv13(r15, r20, r21, r22, r23, r17, r25, r26) then
+										return true
+									end
+									r2_9 = math.atan2(r23.Z * r6_4.X - r23.X * r6_4.Z, r23:Dot(r6_4))
+									r4_1 = upv4[46]
+									if math.abs(r2_9) < r4_1 then
+										return false
+									end
+									r6_4 = CFrame.fromAxisAngle(Vector3.yAxis, math.clamp(r2_9, -upv4[27], 1.0471975511965976)) * r23
+								end
+							else
+								r10_4 = Vector3.new
+								r2_8 = r10_4(0, 0, -1)
+								r6_4 = r2_8
+								if r23 then
+									if upv13(r15, r20, r21, r22, r23, r17, r25, r26) then
+										return true
+									end
+									r2_9 = math.atan2(r23.Z * r6_4.X - r23.X * r6_4.Z, r23:Dot(r6_4))
+									r4_1 = upv4[46]
+									if math.abs(r2_9) < r4_1 then
+										return false
+									end
+									r6_4 = CFrame.fromAxisAngle(Vector3.yAxis, math.clamp(r2_9, -upv4[27], 1.0471975511965976)) * r23
+								end
+							end
+						else
+							r10_4 = Vector3.new
+							r2_8 = r10_4(0, 0, -1)
+							r6_4 = r2_8
+							if r23 then
+								if upv13(r15, r20, r21, r22, r23, r17, r25, r26) then
+									return true
+								end
+								r2_9 = math.atan2(r23.Z * r6_4.X - r23.X * r6_4.Z, r23:Dot(r6_4))
+								r4_1 = upv4[46]
+								if math.abs(r2_9) < r4_1 then
+									return false
+								end
+								r6_4 = CFrame.fromAxisAngle(Vector3.yAxis, math.clamp(r2_9, -upv4[27], 1.0471975511965976)) * r23
+							end
+						end
+					else
+						r12 = r2
+						if r12.passType then
+							if r12.passType ~= "Shot" then
+								if r12.passType ~= "Throw" then
+									return false
+								end
+							end
+						end
+						if r12.fallback then
+							if r18 - r12.startedAt < upv4[152] then
+								return upv4[17]
+							end
+						end
+						r10 = r19 * upv4[175] + 0.033333333333333333 + upv5 + upv6
+						if r18 + r10 < r12.startedAt + upv7(r3, r16, r12.passType) then
+							r2_4 = upv4[17]
+							return r2_4
+						end
+						r2_3 = upv8(r16) * upv9
+						r3_1 = r2_3.Magnitude
+						if r3_1 > 24 then
+							r22 = r11 + r2_3.Unit * 24 * (upv10(r16) + r10)
+							r6_1 = r17.AssemblyLinearVelocity * upv9
+							r11_1 = (r17.Position - r22) * upv9
+							r13_1 = r11_1.Magnitude
+							r16_1 = upv4[95]
+							r18_2 = r6_1.Magnitude
+							r3_2 = 0.12
+							r2_7 = math.max
+							r4 = r10
+						else
+							r22 = r11 + r2_3 * (upv10(r16) + r10)
+							r6_1 = r17.AssemblyLinearVelocity * upv9
+							r11_1 = (r17.Position - r22) * upv9
+							r13_1 = r11_1.Magnitude
+							r16_1 = upv4[95]
+							r18_2 = r6_1.Magnitude
+							r3_2 = 0.12
+							r2_7 = math.max
+							r4 = r10
+						end
+						if r16_1 + r18_2 * r2_7(r3_2, r4) < r13_1 then
+							return false
+						end
+						r21 = upv12()
+						r20 = r15.Kick
+						r25 = r17.Position - r6_1 * upv11
+						r26 = r17.Position + r6_1 * r10
+						r23 = r12.aim
+						if r11_1.Magnitude > 0.001 then
+							r6_4 = r11_1.Unit
+							if r6_4 then
+								if r23 then
+									if upv13(r15, r20, r21, r22, r23, r17, r25, r26) then
+										return true
+									end
+									r2_9 = math.atan2(r23.Z * r6_4.X - r23.X * r6_4.Z, r23:Dot(r6_4))
+									r4_1 = upv4[46]
+									if math.abs(r2_9) < r4_1 then
+										return false
+									end
+									r6_4 = CFrame.fromAxisAngle(Vector3.yAxis, math.clamp(r2_9, -upv4[27], 1.0471975511965976)) * r23
+								end
+							else
+								r10_3 = Vector3.new
+								r2_8 = r10_3(0, 0, -1)
+								r6_4 = r2_8
+								if r23 then
+									if upv13(r15, r20, r21, r22, r23, r17, r25, r26) then
+										return true
+									end
+									r2_9 = math.atan2(r23.Z * r6_4.X - r23.X * r6_4.Z, r23:Dot(r6_4))
+									r4_1 = upv4[46]
+									if math.abs(r2_9) < r4_1 then
+										return false
+									end
+									r6_4 = CFrame.fromAxisAngle(Vector3.yAxis, math.clamp(r2_9, -upv4[27], 1.0471975511965976)) * r23
+								end
+							end
+						else
+							r10_3 = Vector3.new
+							r2_8 = r10_3(0, 0, -1)
+							r6_4 = r2_8
+							if r23 then
+								if upv13(r15, r20, r21, r22, r23, r17, r25, r26) then
+									return true
+								end
+								r2_9 = math.atan2(r23.Z * r6_4.X - r23.X * r6_4.Z, r23:Dot(r6_4))
+								r4_1 = upv4[46]
+								if math.abs(r2_9) < r4_1 then
+									return false
+								end
+								r6_4 = CFrame.fromAxisAngle(Vector3.yAxis, math.clamp(r2_9, -upv4[27], 1.0471975511965976)) * r23
+							end
+						end
+					end
+				elseif r2.ended then
+					r12 = { startedAt = r18, finishedPresId = r2.finishedPresId or nil }
+					local r2_1 = r2.finishedActionId
+					r12.finishedActionId = r2_1 or nil
+					r12.ended = false
+					r12.sawChargeOff = upv4[17]
+					r12.fallback = true
+					upv3.dribbleCharges[r16] = r12
+					if r12.passType then
+						if r12.passType ~= "Shot" then
+							if r12.passType ~= "Throw" then
+								return false
+							end
+						end
+					end
+					if r18 - r12.startedAt < upv4[152] then
+						return upv4[17]
+					end
+					r10_2 = r19 * upv4[175] + 0.033333333333333333 + upv5 + upv6
+					r13 = r18 + r10_2
+					r18_1 = r12.startedAt
+					r5_2 = r12.passType
+					r6 = upv7
+					if r13 < r18_1 + r6(r3, r16, r5_2) then
+						r2_4 = upv4[17]
+						return r2_4
+					end
+					r2_6 = upv8(r16) * upv9
+					if r2_6.Magnitude > 24 then
+						r2_6 = r2_6.Unit * 24
+					end
+					r22 = r11 + r2_6 * (upv10(r16) + r10_2)
+					r6_3 = r17.AssemblyLinearVelocity * upv9
+					r11_2 = (r17.Position - r22) * upv9
+					r13_3 = r11_2.Magnitude
+					r5_4 = math.max
+					if upv4[95] + r6_3.Magnitude * r5_4(0.12, r10_2) < r13_3 then
+						return false
+					end
+					r21 = upv12()
+					r20 = r15.Kick
+					r25 = r17.Position - r6_3 * upv11
+					r26 = r17.Position + r6_3 * r10_2
+					r23 = r12.aim
+					if r11_2.Magnitude > 0.001 then
+						r6_4 = r11_2.Unit
+						if r6_4 then
+							if r23 then
+								if upv13(r15, r20, r21, r22, r23, r17, r25, r26) then
+									return true
+								end
+								r2_9 = math.atan2(r23.Z * r6_4.X - r23.X * r6_4.Z, r23:Dot(r6_4))
+								r4_1 = upv4[46]
+								if math.abs(r2_9) < r4_1 then
+									return false
+								end
+								r6_4 = CFrame.fromAxisAngle(Vector3.yAxis, math.clamp(r2_9, -upv4[27], 1.0471975511965976)) * r23
+							end
+						else
+							r10_4 = Vector3.new
+							r2_8 = r10_4(0, 0, -1)
+							r6_4 = r2_8
+							if r23 then
+								if upv13(r15, r20, r21, r22, r23, r17, r25, r26) then
+									return true
+								end
+								r2_9 = math.atan2(r23.Z * r6_4.X - r23.X * r6_4.Z, r23:Dot(r6_4))
+								r4_1 = upv4[46]
+								if math.abs(r2_9) < r4_1 then
+									return false
+								end
+								r6_4 = CFrame.fromAxisAngle(Vector3.yAxis, math.clamp(r2_9, -upv4[27], 1.0471975511965976)) * r23
+							end
+						end
+					else
+						r10_4 = Vector3.new
+						r2_8 = r10_4(0, 0, -1)
+						r6_4 = r2_8
+						if r23 then
+							if upv13(r15, r20, r21, r22, r23, r17, r25, r26) then
+								return true
+							end
+							r2_9 = math.atan2(r23.Z * r6_4.X - r23.X * r6_4.Z, r23:Dot(r6_4))
+							r4_1 = upv4[46]
+							if math.abs(r2_9) < r4_1 then
+								return false
+							end
+							r6_4 = CFrame.fromAxisAngle(Vector3.yAxis, math.clamp(r2_9, -upv4[27], 1.0471975511965976)) * r23
+						end
+					end
+				else
+					r12 = r2
+					local r10_1, r2_5, r6_2, r13_2
+					if r12.passType then
+						if r12.passType ~= "Shot" then
+							if r12.passType ~= "Throw" then
+								return false
+							end
+							if r12.fallback then
+								if r18 - r12.startedAt < upv4[152] then
+									return upv4[17]
+								end
+								r10_1 = r19 * upv4[175] + 0.033333333333333333 + upv5 + upv6
+								if r18 + r10_1 < r12.startedAt + upv7(r3, r16, r12.passType) then
+									r2_4 = upv4[17]
+									return r2_4
+								end
+								r2_5 = upv8(r16) * upv9
+								if r2_5.Magnitude > 24 then
+									r2_5 = r2_5.Unit * 24
+								end
+								r22 = r11 + r2_5 * (upv10(r16) + r10_1)
+								r6_2 = r17.AssemblyLinearVelocity * upv9
+								r11_2 = (r17.Position - r22) * upv9
+								r13_2 = r11_2.Magnitude
+								local r5_3 = math.max
+								if upv4[95] + r6_2.Magnitude * r5_3(0.12, r10_1) < r13_2 then
+									return false
+								end
+								r21 = upv12()
+								r20 = r15.Kick
+								r25 = r17.Position - r6_2 * upv11
+								r26 = r17.Position + r6_2 * r10_1
+								r23 = r12.aim
+								if r11_2.Magnitude > 0.001 then
+									r6_4 = r11_2.Unit
+									if r6_4 then
+										if r23 then
+											if upv13(r15, r20, r21, r22, r23, r17, r25, r26) then
+												return true
+											end
+											r2_9 = math.atan2(r23.Z * r6_4.X - r23.X * r6_4.Z, r23:Dot(r6_4))
+											r4_1 = upv4[46]
+											if math.abs(r2_9) < r4_1 then
+												return false
+											end
+											r6_4 = CFrame.fromAxisAngle(Vector3.yAxis, math.clamp(r2_9, -upv4[27], 1.0471975511965976)) * r23
+										end
+									else
+										r10_4 = Vector3.new
+										r2_8 = r10_4(0, 0, -1)
+										r6_4 = r2_8
+										if r23 then
+											if upv13(r15, r20, r21, r22, r23, r17, r25, r26) then
+												return true
+											end
+											r2_9 = math.atan2(r23.Z * r6_4.X - r23.X * r6_4.Z, r23:Dot(r6_4))
+											r4_1 = upv4[46]
+											if math.abs(r2_9) < r4_1 then
+												return false
+											end
+											r6_4 = CFrame.fromAxisAngle(Vector3.yAxis, math.clamp(r2_9, -upv4[27], 1.0471975511965976)) * r23
+										end
+									end
+								else
+									r10_4 = Vector3.new
+									r2_8 = r10_4(0, 0, -1)
+									r6_4 = r2_8
+									if r23 then
+										if upv13(r15, r20, r21, r22, r23, r17, r25, r26) then
+											return true
+										end
+										r2_9 = math.atan2(r23.Z * r6_4.X - r23.X * r6_4.Z, r23:Dot(r6_4))
+										r4_1 = upv4[46]
+										if math.abs(r2_9) < r4_1 then
+											return false
+										end
+										r6_4 = CFrame.fromAxisAngle(Vector3.yAxis, math.clamp(r2_9, -upv4[27], 1.0471975511965976)) * r23
+									end
+								end
+							else
+								r10 = r19 * upv4[175] + 0.033333333333333333 + upv5 + upv6
+								if r18 + r10 < r12.startedAt + upv7(r3, r16, r12.passType) then
+									r2_4 = upv4[17]
+									return r2_4
+								end
+								r2_3 = upv8(r16) * upv9
+								r3_1 = r2_3.Magnitude
+								if r3_1 > 24 then
+									r22 = r11 + r2_3.Unit * 24 * (upv10(r16) + r10)
+									r6_1 = r17.AssemblyLinearVelocity * upv9
+									r11_1 = (r17.Position - r22) * upv9
+									r13_1 = r11_1.Magnitude
+									r16_1 = upv4[95]
+									r18_2 = r6_1.Magnitude
+									r3_2 = 0.12
+									r2_7 = math.max
+									r4 = r10
+								else
+									r22 = r11 + r2_3 * (upv10(r16) + r10)
+									r6_1 = r17.AssemblyLinearVelocity * upv9
+									r11_1 = (r17.Position - r22) * upv9
+									r13_1 = r11_1.Magnitude
+									r16_1 = upv4[95]
+									r18_2 = r6_1.Magnitude
+									r3_2 = 0.12
+									r2_7 = math.max
+									r4 = r10
+								end
+								if r16_1 + r18_2 * r2_7(r3_2, r4) < r13_1 then
+									return false
+								end
+								r21 = upv12()
+								r20 = r15.Kick
+								r25 = r17.Position - r6_1 * upv11
+								r26 = r17.Position + r6_1 * r10
+								r23 = r12.aim
+								if r11_1.Magnitude > 0.001 then
+									r6_4 = r11_1.Unit
+									if r6_4 then
+										if r23 then
+											if upv13(r15, r20, r21, r22, r23, r17, r25, r26) then
+												return true
+											end
+											r2_9 = math.atan2(r23.Z * r6_4.X - r23.X * r6_4.Z, r23:Dot(r6_4))
+											r4_1 = upv4[46]
+											if math.abs(r2_9) < r4_1 then
+												return false
+											end
+											r6_4 = CFrame.fromAxisAngle(Vector3.yAxis, math.clamp(r2_9, -upv4[27], 1.0471975511965976)) * r23
+										end
+									else
+										r10_3 = Vector3.new
+										r2_8 = r10_3(0, 0, -1)
+										r6_4 = r2_8
+										if r23 then
+											if upv13(r15, r20, r21, r22, r23, r17, r25, r26) then
+												return true
+											end
+											r2_9 = math.atan2(r23.Z * r6_4.X - r23.X * r6_4.Z, r23:Dot(r6_4))
+											r4_1 = upv4[46]
+											if math.abs(r2_9) < r4_1 then
+												return false
+											end
+											r6_4 = CFrame.fromAxisAngle(Vector3.yAxis, math.clamp(r2_9, -upv4[27], 1.0471975511965976)) * r23
+										end
+									end
+								else
+									r10_3 = Vector3.new
+									r2_8 = r10_3(0, 0, -1)
+									r6_4 = r2_8
+									if r23 then
+										if upv13(r15, r20, r21, r22, r23, r17, r25, r26) then
+											return true
+										end
+										r2_9 = math.atan2(r23.Z * r6_4.X - r23.X * r6_4.Z, r23:Dot(r6_4))
+										r4_1 = upv4[46]
+										if math.abs(r2_9) < r4_1 then
+											return false
+										end
+										r6_4 = CFrame.fromAxisAngle(Vector3.yAxis, math.clamp(r2_9, -upv4[27], 1.0471975511965976)) * r23
+									end
+								end
+							end
+						else
+							if r12.fallback then
+								if r18 - r12.startedAt < upv4[152] then
+									return upv4[17]
+								end
+							end
+							r10_2 = r19 * upv4[175] + 0.033333333333333333 + upv5 + upv6
+							r13 = r18 + r10_2
+							r18_1 = r12.startedAt
+							r5_2 = r12.passType
+							r6 = upv7
+							if r13 < r18_1 + r6(r3, r16, r5_2) then
+								r2_4 = upv4[17]
+								return r2_4
+							end
+							r2_6 = upv8(r16) * upv9
+							if r2_6.Magnitude > 24 then
+								r2_6 = r2_6.Unit * 24
+							end
+							r22 = r11 + r2_6 * (upv10(r16) + r10_2)
+							r6_3 = r17.AssemblyLinearVelocity * upv9
+							r11_2 = (r17.Position - r22) * upv9
+							r13_3 = r11_2.Magnitude
+							r5_4 = math.max
+							if upv4[95] + r6_3.Magnitude * r5_4(0.12, r10_2) < r13_3 then
+								return false
+							end
+							r21 = upv12()
+							r20 = r15.Kick
+							r25 = r17.Position - r6_3 * upv11
+							r26 = r17.Position + r6_3 * r10_2
+							r23 = r12.aim
+							if r11_2.Magnitude > 0.001 then
+								r6_4 = r11_2.Unit
+								if r6_4 then
+									if r23 then
+										if upv13(r15, r20, r21, r22, r23, r17, r25, r26) then
+											return true
+										end
+										r2_9 = math.atan2(r23.Z * r6_4.X - r23.X * r6_4.Z, r23:Dot(r6_4))
+										r4_1 = upv4[46]
+										if math.abs(r2_9) < r4_1 then
+											return false
+										end
+										r6_4 = CFrame.fromAxisAngle(Vector3.yAxis, math.clamp(r2_9, -upv4[27], 1.0471975511965976)) * r23
+									end
+								else
+									r10_4 = Vector3.new
+									r2_8 = r10_4(0, 0, -1)
+									r6_4 = r2_8
+									if r23 then
+										if upv13(r15, r20, r21, r22, r23, r17, r25, r26) then
+											return true
+										end
+										r2_9 = math.atan2(r23.Z * r6_4.X - r23.X * r6_4.Z, r23:Dot(r6_4))
+										r4_1 = upv4[46]
+										if math.abs(r2_9) < r4_1 then
+											return false
+										end
+										r6_4 = CFrame.fromAxisAngle(Vector3.yAxis, math.clamp(r2_9, -upv4[27], 1.0471975511965976)) * r23
+									end
+								end
+							else
+								r10_4 = Vector3.new
+								r2_8 = r10_4(0, 0, -1)
+								r6_4 = r2_8
+								if r23 then
+									if upv13(r15, r20, r21, r22, r23, r17, r25, r26) then
+										return true
+									end
+									r2_9 = math.atan2(r23.Z * r6_4.X - r23.X * r6_4.Z, r23:Dot(r6_4))
+									r4_1 = upv4[46]
+									if math.abs(r2_9) < r4_1 then
+										return false
+									end
+									r6_4 = CFrame.fromAxisAngle(Vector3.yAxis, math.clamp(r2_9, -upv4[27], 1.0471975511965976)) * r23
+								end
+							end
+						end
+					elseif r12.fallback then
+						if r18 - r12.startedAt < upv4[152] then
+							return upv4[17]
+						end
+						r10_1 = r19 * upv4[175] + 0.033333333333333333 + upv5 + upv6
+						if r18 + r10_1 < r12.startedAt + upv7(r3, r16, r12.passType) then
+							r2_4 = upv4[17]
+							return r2_4
+						end
+						r2_5 = upv8(r16) * upv9
+						if r2_5.Magnitude > 24 then
+							r2_5 = r2_5.Unit * 24
+						end
+						r22 = r11 + r2_5 * (upv10(r16) + r10_1)
+						r6_2 = r17.AssemblyLinearVelocity * upv9
+						r11_2 = (r17.Position - r22) * upv9
+						r13_2 = r11_2.Magnitude
+						if upv4[95] + r6_2.Magnitude * math.max(0.12, r10_1) < r13_2 then
+							return false
+						end
+						r21 = upv12()
+						r20 = r15.Kick
+						r25 = r17.Position - r6_2 * upv11
+						r26 = r17.Position + r6_2 * r10_1
+						r23 = r12.aim
+						if r11_2.Magnitude > 0.001 then
+							r6_4 = r11_2.Unit
+							if r6_4 then
+								if r23 then
+									if upv13(r15, r20, r21, r22, r23, r17, r25, r26) then
+										return true
+									end
+									r2_9 = math.atan2(r23.Z * r6_4.X - r23.X * r6_4.Z, r23:Dot(r6_4))
+									r4_1 = upv4[46]
+									if math.abs(r2_9) < r4_1 then
+										return false
+									end
+									r6_4 = CFrame.fromAxisAngle(Vector3.yAxis, math.clamp(r2_9, -upv4[27], 1.0471975511965976)) * r23
+								end
+							else
+								r10_4 = Vector3.new
+								r2_8 = r10_4(0, 0, -1)
+								r6_4 = r2_8
+								if r23 then
+									if upv13(r15, r20, r21, r22, r23, r17, r25, r26) then
+										return true
+									end
+									r2_9 = math.atan2(r23.Z * r6_4.X - r23.X * r6_4.Z, r23:Dot(r6_4))
+									r4_1 = upv4[46]
+									if math.abs(r2_9) < r4_1 then
+										return false
+									end
+									r6_4 = CFrame.fromAxisAngle(Vector3.yAxis, math.clamp(r2_9, -upv4[27], 1.0471975511965976)) * r23
+								end
+							end
+						else
+							r10_4 = Vector3.new
+							r2_8 = r10_4(0, 0, -1)
+							r6_4 = r2_8
+							if r23 then
+								if upv13(r15, r20, r21, r22, r23, r17, r25, r26) then
+									return true
+								end
+								r2_9 = math.atan2(r23.Z * r6_4.X - r23.X * r6_4.Z, r23:Dot(r6_4))
+								r4_1 = upv4[46]
+								if math.abs(r2_9) < r4_1 then
+									return false
+								end
+								r6_4 = CFrame.fromAxisAngle(Vector3.yAxis, math.clamp(r2_9, -upv4[27], 1.0471975511965976)) * r23
+							end
+						end
+					else
+						r10 = r19 * upv4[175] + 0.033333333333333333 + upv5 + upv6
+						if r18 + r10 < r12.startedAt + upv7(r3, r16, r12.passType) then
+							r2_4 = upv4[17]
+							return r2_4
+						end
+						r2_3 = upv8(r16) * upv9
+						if r2_3.Magnitude > 24 then
+							r22 = r11 + r2_3.Unit * 24 * (upv10(r16) + r10)
+							r6_1 = r17.AssemblyLinearVelocity * upv9
+							r11_1 = (r17.Position - r22) * upv9
+							r13_1 = r11_1.Magnitude
+							r16_1 = upv4[95]
+							r18_2 = r6_1.Magnitude
+							r3_2 = 0.12
+							r2_7 = math.max
+							r4 = r10
+						else
+							r22 = r11 + r2_3 * (upv10(r16) + r10)
+							r6_1 = r17.AssemblyLinearVelocity * upv9
+							r11_1 = (r17.Position - r22) * upv9
+							r13_1 = r11_1.Magnitude
+							r16_1 = upv4[95]
+							r18_2 = r6_1.Magnitude
+							r3_2 = 0.12
+							r2_7 = math.max
+							r4 = r10
+						end
+						if r16_1 + r18_2 * r2_7(r3_2, r4) < r13_1 then
+							return false
+						end
+						r21 = upv12()
+						r20 = r15.Kick
+						r25 = r17.Position - r6_1 * upv11
+						r26 = r17.Position + r6_1 * r10
+						r23 = r12.aim
+						if r11_1.Magnitude > 0.001 then
+							r6_4 = r11_1.Unit
+							if r6_4 then
+								if r23 then
+									if upv13(r15, r20, r21, r22, r23, r17, r25, r26) then
+										return true
+									end
+									r2_9 = math.atan2(r23.Z * r6_4.X - r23.X * r6_4.Z, r23:Dot(r6_4))
+									r4_1 = upv4[46]
+									if math.abs(r2_9) < r4_1 then
+										return false
+									end
+									r6_4 = CFrame.fromAxisAngle(Vector3.yAxis, math.clamp(r2_9, -upv4[27], 1.0471975511965976)) * r23
+								end
+							else
+								r10_3 = Vector3.new
+								r2_8 = r10_3(0, 0, -1)
+								r6_4 = r2_8
+								if r23 then
+									if upv13(r15, r20, r21, r22, r23, r17, r25, r26) then
+										return true
+									end
+									r2_9 = math.atan2(r23.Z * r6_4.X - r23.X * r6_4.Z, r23:Dot(r6_4))
+									r4_1 = upv4[46]
+									if math.abs(r2_9) < r4_1 then
+										return false
+									end
+									r6_4 = CFrame.fromAxisAngle(Vector3.yAxis, math.clamp(r2_9, -upv4[27], 1.0471975511965976)) * r23
+								end
+							end
+						else
+							r2_8 = Vector3.new(0, 0, -1)
+							r6_4 = r2_8
+							if r23 then
+								if upv13(r15, r20, r21, r22, r23, r17, r25, r26) then
+									return true
+								end
+								r2_9 = math.atan2(r23.Z * r6_4.X - r23.X * r6_4.Z, r23:Dot(r6_4))
+								r4_1 = upv4[46]
+								if math.abs(r2_9) < r4_1 then
+									return false
+								end
+								r6_4 = CFrame.fromAxisAngle(Vector3.yAxis, math.clamp(r2_9, -upv4[27], 1.0471975511965976)) * r23
+							end
+						end
+					end
+				end
+			else
+				r12 = {
+					startedAt = r18,
+					finishedPresId = nil,
+					finishedActionId = nil,
+					ended = false,
+					sawChargeOff = upv4[17],
+					fallback = true,
+				}
+				upv3.dribbleCharges[r16] = r12
+				if r12.passType then
+					if r12.passType ~= "Shot" then
+						if r12.passType ~= "Throw" then
+							return false
+						end
+						if r12.fallback then
+							if r18 - r12.startedAt < upv4[152] then
+								return upv4[17]
+							end
+						end
+						r10_2 = r19 * upv4[175] + 0.033333333333333333 + upv5 + upv6
+						r13 = r18 + r10_2
+						r18_1 = r12.startedAt
+						r5_2 = r12.passType
+						r6 = upv7
+						if r13 < r18_1 + r6(r3, r16, r5_2) then
+							r2_4 = upv4[17]
+							return r2_4
+						end
+						r2_6 = upv8(r16) * upv9
+						if r2_6.Magnitude > 24 then
+							r2_6 = r2_6.Unit * 24
+						end
+						r22 = r11 + r2_6 * (upv10(r16) + r10_2)
+						r6_3 = r17.AssemblyLinearVelocity * upv9
+						r11_2 = (r17.Position - r22) * upv9
+						r13_3 = r11_2.Magnitude
+						r5_4 = math.max
+						if upv4[95] + r6_3.Magnitude * r5_4(0.12, r10_2) < r13_3 then
+							return false
+						end
+						r21 = upv12()
+						r20 = r15.Kick
+						r25 = r17.Position - r6_3 * upv11
+						r26 = r17.Position + r6_3 * r10_2
+						r23 = r12.aim
+						if r11_2.Magnitude > 0.001 then
+							r6_4 = r11_2.Unit
+							if r6_4 then
+								if r23 then
+									if upv13(r15, r20, r21, r22, r23, r17, r25, r26) then
+										return true
+									end
+									r2_9 = math.atan2(r23.Z * r6_4.X - r23.X * r6_4.Z, r23:Dot(r6_4))
+									r4_1 = upv4[46]
+									if math.abs(r2_9) < r4_1 then
+										return false
+									end
+									r6_4 = CFrame.fromAxisAngle(Vector3.yAxis, math.clamp(r2_9, -upv4[27], 1.0471975511965976)) * r23
+								end
+							else
+								r10_4 = Vector3.new
+								r2_8 = r10_4(0, 0, -1)
+								r6_4 = r2_8
+								if r23 then
+									if upv13(r15, r20, r21, r22, r23, r17, r25, r26) then
+										return true
+									end
+									r2_9 = math.atan2(r23.Z * r6_4.X - r23.X * r6_4.Z, r23:Dot(r6_4))
+									r4_1 = upv4[46]
+									if math.abs(r2_9) < r4_1 then
+										return false
+									end
+									r6_4 = CFrame.fromAxisAngle(Vector3.yAxis, math.clamp(r2_9, -upv4[27], 1.0471975511965976)) * r23
+								end
+							end
+						else
+							r10_4 = Vector3.new
+							r2_8 = r10_4(0, 0, -1)
+							r6_4 = r2_8
+							if r23 then
+								if upv13(r15, r20, r21, r22, r23, r17, r25, r26) then
+									return true
+								end
+								r2_9 = math.atan2(r23.Z * r6_4.X - r23.X * r6_4.Z, r23:Dot(r6_4))
+								r4_1 = upv4[46]
+								if math.abs(r2_9) < r4_1 then
+									return false
+								end
+								r6_4 = CFrame.fromAxisAngle(Vector3.yAxis, math.clamp(r2_9, -upv4[27], 1.0471975511965976)) * r23
+							end
+						end
+					else
+						if r12.fallback then
+							if r18 - r12.startedAt < upv4[152] then
+								return upv4[17]
+							end
+						end
+						r10_2 = r19 * upv4[175] + 0.033333333333333333 + upv5 + upv6
+						r13 = r18 + r10_2
+						r18_1 = r12.startedAt
+						r5_2 = r12.passType
+						r6 = upv7
+						if r13 < r18_1 + r6(r3, r16, r5_2) then
+							r2_4 = upv4[17]
+							return r2_4
+						end
+						r2_6 = upv8(r16) * upv9
+						if r2_6.Magnitude > 24 then
+							r2_6 = r2_6.Unit * 24
+						end
+						r22 = r11 + r2_6 * (upv10(r16) + r10_2)
+						r6_3 = r17.AssemblyLinearVelocity * upv9
+						r11_2 = (r17.Position - r22) * upv9
+						r13_3 = r11_2.Magnitude
+						r5_4 = math.max
+						if upv4[95] + r6_3.Magnitude * r5_4(0.12, r10_2) < r13_3 then
+							return false
+						end
+						r21 = upv12()
+						r20 = r15.Kick
+						r25 = r17.Position - r6_3 * upv11
+						r26 = r17.Position + r6_3 * r10_2
+						r23 = r12.aim
+						if r11_2.Magnitude > 0.001 then
+							r6_4 = r11_2.Unit
+							if r6_4 then
+								if r23 then
+									if upv13(r15, r20, r21, r22, r23, r17, r25, r26) then
+										return true
+									end
+									r2_9 = math.atan2(r23.Z * r6_4.X - r23.X * r6_4.Z, r23:Dot(r6_4))
+									r4_1 = upv4[46]
+									if math.abs(r2_9) < r4_1 then
+										return false
+									end
+									r6_4 = CFrame.fromAxisAngle(Vector3.yAxis, math.clamp(r2_9, -upv4[27], 1.0471975511965976)) * r23
+								end
+							else
+								r10_4 = Vector3.new
+								r2_8 = r10_4(0, 0, -1)
+								r6_4 = r2_8
+								if r23 then
+									if upv13(r15, r20, r21, r22, r23, r17, r25, r26) then
+										return true
+									end
+									r2_9 = math.atan2(r23.Z * r6_4.X - r23.X * r6_4.Z, r23:Dot(r6_4))
+									r4_1 = upv4[46]
+									if math.abs(r2_9) < r4_1 then
+										return false
+									end
+									r6_4 = CFrame.fromAxisAngle(Vector3.yAxis, math.clamp(r2_9, -upv4[27], 1.0471975511965976)) * r23
+								end
+							end
+						else
+							r10_4 = Vector3.new
+							r2_8 = r10_4(0, 0, -1)
+							r6_4 = r2_8
+							if r23 then
+								if upv13(r15, r20, r21, r22, r23, r17, r25, r26) then
+									return true
+								end
+								r2_9 = math.atan2(r23.Z * r6_4.X - r23.X * r6_4.Z, r23:Dot(r6_4))
+								r4_1 = upv4[46]
+								if math.abs(r2_9) < r4_1 then
+									return false
+								end
+								r6_4 = CFrame.fromAxisAngle(Vector3.yAxis, math.clamp(r2_9, -upv4[27], 1.0471975511965976)) * r23
+							end
+						end
+					end
+				else
+					if r12.fallback then
+						if r18 - r12.startedAt < upv4[152] then
+							return upv4[17]
+						end
+					end
+					r10_2 = r19 * upv4[175] + 0.033333333333333333 + upv5 + upv6
+					r13 = r18 + r10_2
+					r18_1 = r12.startedAt
+					if r13 < r18_1 + upv7(r3, r16, r12.passType) then
+						return upv4[17]
+					end
+					r2_6 = upv8(r16) * upv9
+					if r2_6.Magnitude > 24 then
+						r2_6 = r2_6.Unit * 24
+					end
+					r22 = r11 + r2_6 * (upv10(r16) + r10_2)
+					r6_3 = r17.AssemblyLinearVelocity * upv9
+					r11_2 = (r17.Position - r22) * upv9
+					r13_3 = r11_2.Magnitude
+					if upv4[95] + r6_3.Magnitude * math.max(0.12, r10_2) < r13_3 then
+						return false
+					end
+					r21 = upv12()
+					r20 = r15.Kick
+					r25 = r17.Position - r6_3 * upv11
+					r26 = r17.Position + r6_3 * r10_2
+					r23 = r12.aim
+					if r11_2.Magnitude > 0.001 then
+						r6_4 = r11_2.Unit
+						if r6_4 then
+							if r23 then
+								if upv13(r15, r20, r21, r22, r23, r17, r25, r26) then
+									return true
+								end
+								r2_9 = math.atan2(r23.Z * r6_4.X - r23.X * r6_4.Z, r23:Dot(r6_4))
+								r4_1 = upv4[46]
+								if math.abs(r2_9) < r4_1 then
+									return false
+								end
+								r6_4 = CFrame.fromAxisAngle(Vector3.yAxis, math.clamp(r2_9, -upv4[27], 1.0471975511965976)) * r23
+							end
+						else
+							r10_4 = Vector3.new
+							r2_8 = r10_4(0, 0, -1)
+							r6_4 = r2_8
+							if r23 then
+								if upv13(r15, r20, r21, r22, r23, r17, r25, r26) then
+									return true
+								end
+								r2_9 = math.atan2(r23.Z * r6_4.X - r23.X * r6_4.Z, r23:Dot(r6_4))
+								r4_1 = upv4[46]
+								if math.abs(r2_9) < r4_1 then
+									return false
+								end
+								r6_4 = CFrame.fromAxisAngle(Vector3.yAxis, math.clamp(r2_9, -upv4[27], 1.0471975511965976)) * r23
+							end
+						end
+					else
+						r6_4 = Vector3.new(0, 0, -1)
+						if r23 then
+							if upv13(r15, r20, r21, r22, r23, r17, r25, r26) then
+								return true
+							end
+							r2_9 = math.atan2(r23.Z * r6_4.X - r23.X * r6_4.Z, r23:Dot(r6_4))
+							r4_1 = upv4[46]
+							if math.abs(r2_9) < r4_1 then
+								return false
+							end
+							r6_4 = CFrame.fromAxisAngle(Vector3.yAxis, math.clamp(r2_9, -upv4[27], 1.0471975511965976)) * r23
+						end
+					end
+				end
+			end
+			return upv13(r15, r20, r21, r22, r6_4, r17, r25, r26)
+		end
+		return false
+	end
+	return false
+end
+
+return payload_fn_205
+end
+builders.ThreatEvent=function(context)
+local upv1=context[1]
+local upv2=context[2]
+local upv3=context[3]
+local upv4=context[4]
+local upv5=context[5]
+local upv6=context[6]
+local upv7=context[7]
+local upv8=context[8]
+local function payload_fn_222(r26, r27)
+	if upv1.Running then
+		if upv2.AutoDribble then
+			if typeof(r26) ~= "Instance" then
+				return
+			end
+			if r26:IsA(upv3[97]) then
+				if r26 ~= upv4() then
+					if r27 ~= false then
+						upv6[r26] = upv3[186]
+						if upv7() then
+							pcall(upv8, os.clock(), r26)
+							return
+						end
+						return
+					end
+					local r1_1 = upv5.dribbleCharges[r26]
+					if r1_1 then
+						if r1_1.ended then
+							r1_1.sawChargeOff = true
+							return
+						end
+						if r1_1.fallback then
+							local r8 = upv3[186]
+							r1_1.ended = true
+							r1_1.sawChargeOff = r8
+							r1_1.fallback = nil
+							return
+						end
+					end
+					return
+				end
+				return
+			end
+			return
+		end
+		return
+	end
+end
+
+return payload_fn_222
+end
+builders.Constants=(function()
+-- Recovered indexed constants from prototype 94 of the preserved capture.
+return function()
+	local r6 = {
+		7.75,
+		0.3,
+		"Warmup",
+		"ActionSession",
+		"GK Positioning Mode",
+		4.5,
+		"Snapline",
+		"Finish",
+		"function",
+		0.18,
+		"Press Range",
+		"Client.Gameplay.Actions.Shoot",
+		500,
+		"Modules.Actions.CallForPass",
+		"Auto",
+		20,
+		false,
+		"Charge",
+		1,
+		"Pass",
+		0.06,
+		"RunService",
+		"Legit",
+		"Finesse Shot",
+		0.1,
+		"PlacedItemId",
+		1.0471975511965976,
+		0.4,
+		"Modules.Actions.AssistedPass",
+		"Silent Aim",
+		0,
+		"Client.Gameplay.ActorTeams",
+		"Client.Gameplay.Actions.Dodge",
+		"Slide",
+		220,
+		"table",
+		"J",
+		1.25,
+		"Modules.Ball.VolleyLockOn",
+		0.65,
+		"HumanoidRootPart",
+		"Client.Gameplay.Player.Sprint",
+		1000,
+		"Client.Gameplay.Actions.VolleyOpportunity",
+		"AlignOrientation",
+		0.001,
+		"Modules.Items.ItemIds",
+		"Practice",
+		"Shot Aimbot",
+		"Modules.Actions.Dodge",
+		0.45,
+		"Modules.Actions.ActionCommands",
+		860,
+		"Auto Press",
+		"Modules.Actions.GoalkeeperDive",
+		"Modules.Ball.Physics",
+		"Modules.Actions.ActionRemoteProtocol",
+		"Shot Placement",
+		"Dribble",
+		0.25,
+		2,
+		23,
+		"Blatant",
+		"Perfect Charge",
+		255,
+		"GK Dive Directions",
+		"convert",
+		"Modules.Gameplay.Controls",
+		100,
+		"Keeper Clear Aimbot",
+		0.28,
+		"Kick",
+		"Client.Player.CharacterMotionSmoothing",
+		"U",
+		130,
+		"Top Corner",
+		140,
+		"number",
+		0.03,
+		"Away From Keeper",
+		90,
+		"Modules.Items.HitScan",
+		"Ball Magnet Range",
+		55,
+		70,
+		179,
+		0.05,
+		"bicycle",
+		"Ball Magnet",
+		"Throw",
+		"Toggle",
+		"s",
+		24,
+		0.85,
+		16,
+		0.04,
+		"Model",
+		"Modules.Gameplay.HitboxSettings",
+		50,
+		1.2,
+	}
+	r6[101] = "Modules.Actions.ShotAimAssist"
+	r6[102] = "Client.Gameplay.ItemUseState"
+	r6[103] = "Modules.Actions.BicycleKick"
+	r6[104] = "Modules.Characters.CharacterMotion"
+	r6[105] = 0.0041666666666666666
+	r6[106] = 80
+	r6[107] = "Right"
+	r6[108] = "Client.Player.MovementActivity"
+	r6[109] = 0.35
+	r6[110] = 10
+	r6[111] = "Curve Shot"
+	r6[112] = "Center"
+	r6[113] = "Modules.Actions.Sprint"
+	r6[114] = "Modules.Actions.KickCore"
+	r6[115] = 0.003
+	r6[116] = "B"
+	r6[117] = "Flick Turns"
+	r6[118] = "Fake"
+	r6[119] = "Start"
+	r6[120] = "Done"
+	r6[121] = "Modules.Characters.CharacterControllers"
+	r6[122] = "Modules.Ball.Ownership"
+	r6[123] = 1.5
+	r6[124] = "Auto Tackle As Goalkeeper"
+	r6[125] = "Humanoid"
+	r6[126] = "Auto Goalkeeper"
+	r6[127] = "Volley"
+	r6[128] = "Always"
+	r6[129] = "Modules.Characters.Actors"
+	r6[130] = "Client.Gameplay.PracticeSession"
+	r6[131] = "Auto Volley FOV"
+	r6[132] = "LB"
+	r6[133] = "Modules.Actions.ActionChargeState"
+	r6[134] = "Left"
+	r6[135] = 110
+	r6[136] = 0.005
+	r6[137] = 0.95
+	r6[138] = "Modules.Ball.Carry"
+	r6[139] = 120
+	r6[140] = 0.9
+	r6[141] = 13
+	r6[142] = "Modules.Actions.KickPowerups"
+	r6[143] = "Vector3"
+	r6[144] = "Goalkeeper"
+	r6[145] = 15
+	r6[146] = 0.66666666666666663
+	r6[147] = "RemoteEvent"
+	r6[148] = "AssistedPass"
+	r6[149] = 2.5
+	r6[150] = "Half Height"
+	r6[151] = "Shot"
+	r6[152] = 0.025
+	r6[153] = 18
+	r6[154] = 3
+	r6[155] = "Auto Use Item"
+	r6[156] = "Legit Mode"
+	r6[157] = "Z"
+	r6[158] = "GK Rush Out"
+	r6[159] = "Planning"
+	r6[160] = "Client.Gameplay.Actions.ChargePathPreview"
+	r6[161] = "Modules.CurvedKicks"
+	r6[162] = 400
+	r6[163] = "Auto Wall Volley"
+	r6[164] = 0.8
+	r6[165] = "Modules.Actions.ActionMovement"
+	r6[166] = "Client.Gameplay.Actions.Pass"
+	r6[167] = 40
+	r6[168] = 0.6
+	r6[169] = "Camera"
+	r6[170] = "core"
+	r6[171] = "Tackle"
+	r6[172] = "Lob Volley Finish"
+	r6[173] = "string"
+	r6[174] = 0.15
+	r6[175] = 0.5
+	r6[176] = 180
+	r6[177] = "Modules.Items.HeldItems"
+	r6[178] = "Config"
+	r6[179] = 5
+	r6[180] = "Team2"
+	r6[181] = 0.12
+	r6[182] = "Modules.Gameplay.CommandTime"
+	r6[183] = 8
+	r6[184] = "Circle"
+	r6[185] = "Modules.Actions.SlideTackle"
+	r6[186] = true
+	r6[187] = "Lob Volley Trigger"
+	r6[188] = "First Touch Lob"
+	r6[189] = 0.7
+	r6[190] = "RainbowFlick"
+	r6[191] = "Client.Gameplay.Ball.Renderer"
+	r6[192] = "Instance"
+	r6[193] = "Modules.Characters.CombatHitboxes"
+	r6[194] = "GK Miss Margin"
+	r6[195] = "Release"
+	r6[196] = 0.2
+	r6[197] = "left"
+	r6[198] = "N"
+	r6[199] = 4
+	r6[200] = 25
+	return r6
+end
+
+end)()
+builders.Action=(function()
+return function(context)
+local upv1=context[1]
+local upv2=context[2]
+local upv3=context[3]
+local upv4=context[4]
+local upv5=context[5]
+local upv6=context[6]
+local upv7=context[7]
+local upv8=context[8]
+local upv9=context[9]
+local upv10=context[10]
+local upv11=context[11]
+local upv12=context[12]
+local upv13=context[13]
+local upv14=context[14]
+local upv15=context[15]
+local upv16=context[16]
+local upv17=context[17]
+local upv18=context[18]
+local upv19=context[19]
+local upv20=context[20]
+local upv21=context[21]
+local function payload_fn_220(r31, r32)
+	local r2 = 163720926
+	if upv1.dribbleShot then
+		return false
+	end
+	local r4 = upv2
+	local r21 = upv2("Modules.Gameplay.HitboxSettings")
+	local r20 = upv2("Modules.Actions.SlideTackle")
+	local r27 = upv2("Client.Gameplay.Actions.Dodge")
+	local r9 = upv2("Modules.Actions.ActionChargeState")
+	local r10 = upv2("Modules.Gameplay.Controls")
+	local r14 = upv3()
+	local r11 = upv4()
+	if r21 then
+		if r20 then
+			if r27 then
+				if r9 then
+					if r10 then
+						if r14 then
+							if r11 then
+								local r6 = r32:FindFirstChild(upv5[41])
+								local r15 = r20.GetSlidingUntil(r32)
+								upv6.Character = r32
+								local r22 = r9.IsCharging(upv6)
+								local r4_2 = upv2("Client.Gameplay.ActorTeams")
+								local r5 = upv7()
+								local r2_1 = bit32.bxor(r2, 3672681249)
+								local r4_5, r4_8, r2_2, r7_15, r9_1, r2_3, r18, r16, r4_21, r4_4
+								if r4_2 then
+									local r4_3 = r4_2.GetCharacterTeamName(r32)
+									local r7 = 3408778476 - r2_1
+									if not r22 then
+										local r7_7 = upv1.dribbleCharges[r32]
+										if r7_7 then
+											local r8_5 = r7_7.ended
+											bit32.band(3672681249, r2_1)
+											if r8_5 then
+												r7_7.sawChargeOff = upv5[186]
+											elseif r7_7.fallback then
+												r7_7.ended = true
+												r7_7.sawChargeOff = true
+												r7_7.fallback = nil
+											end
+										end
+									end
+									local r7_6 = r32.Parent
+									local r8_4 = not r7_6
+									local r11_2, r10_2, r8_7, r4_9, r5_2, r7_12, r4_10, r11_6
+									if r7_6 then
+										r8_4 = not r6
+										local r4_18
+										if r6 then
+											local r7_8 = upv8(r32)
+											r8_4 = not r7_8
+											if r7_8 then
+												r8_4 = r32 == r11
+												if r8_4 then
+													if r8_4 then
+														upv9[r32] = nil
+														if not r32.Parent then
+															upv1.dribbleCharges[r32] = nil
+														end
+														return upv5[17]
+													end
+													if not (r31 < upv10.dribble) then
+														if not r27.IsDribbling() then
+															if upv11() then
+																if r10.GetCooldownRemaining("Dribble") > 0 then
+																	r4_5 = upv5[17]
+																	return r4_5
+																end
+																if not upv12.AutoDribbleAsGoalkeeper then
+																	if upv13() then
+																		r4_8 = upv5[17]
+																		return r4_8
+																	end
+																end
+																r11_2 = upv1
+																r10_2 = math.max
+																r8_7 = upv14:GetNetworkPing()
+																r4_9 = upv1.dribblePing
+																r5_2 = r31 - upv1.dribblePingAt
+																r7_12 = upv5
+																r2_2 = bit32.bxor(r2_1, 3672681249)
+																r11_2.dribblePing = r10_2(r8_7, r4_9 - r5_2 * r7_12[25])
+																upv1.dribblePingAt = r31
+																r4_10 = upv2(upv5[50])
+																if r4_10 then
+																	if r4_10.Constants then
+																		r11_6 = r4_10.Constants.ActiveSeconds or 1
+																	else
+																		r11_6 = 1
+																	end
+																else
+																	r11_6 = 1
+																end
+																r4_18 = math.clamp
+																r7_15 = r4_18(upv1.dribblePing, 0, 0.6)
+																r9_1 = math.clamp(r7_15 + upv15 + 0.06, 0.03, math.max(r11_6 - 0.25, 0.35))
+																r2_3 = bit32.bxor(r2_2, 3672681249)
+																r18 = upv16(r32)
+																r16 = upv17:GetServerTimeNow()
+																if not upv18(r20, r21, r6, r14, r15, r16, r9_1, r18, r18 + r7_15) then
+																	if not r22 then
+																		return false
+																	end
+																	if not upv19(r21, r32, r14, r16, r7_15) then
+																		return false
+																	end
+																end
+																r4_21 = upv2(upv5[102])
+																if r4_21 then
+																	if r4_21.AreBallControlsBlocked() then
+																		if upv10.unequip <= r31 then
+																			upv10.unequip = r31 + 0.5
+																			upv20(r4_21.RequestUnequip)
+																		end
+																		if r4_21.AreBallControlsBlocked() then
+																			return false
+																		end
+																	end
+																end
+																upv10.dribble = r31 + 0.08
+																upv21("Dribble", "Client.Gameplay.Actions.Dodge")
+																return r27.IsDribbling()
+															end
+															r4_4 = upv5[17]
+															return r4_4
+														end
+													end
+													return upv5[17]
+												else
+													if r15 then
+														if not r5 then
+															if r31 < upv10.dribble then
+																return upv5[17]
+															end
+															if r27.IsDribbling() then
+																return upv5[17]
+															end
+															if upv11() then
+																if r10.GetCooldownRemaining("Dribble") > 0 then
+																	r4_5 = upv5[17]
+																	return r4_5
+																end
+																if not upv12.AutoDribbleAsGoalkeeper then
+																	if upv13() then
+																		r4_8 = upv5[17]
+																		return r4_8
+																	end
+																end
+																r11_2 = upv1
+																r10_2 = math.max
+																r8_7 = upv14:GetNetworkPing()
+																r4_9 = upv1.dribblePing
+																r5_2 = r31 - upv1.dribblePingAt
+																r7_12 = upv5
+																r2_2 = bit32.bxor(r2_1, 3672681249)
+																r11_2.dribblePing = r10_2(r8_7, r4_9 - r5_2 * r7_12[25])
+																upv1.dribblePingAt = r31
+																r4_10 = upv2(upv5[50])
+																if r4_10 then
+																	if r4_10.Constants then
+																		r11_6 = r4_10.Constants.ActiveSeconds or 1
+																	else
+																		r11_6 = 1
+																	end
+																else
+																	r11_6 = 1
+																end
+																r4_18 = math.clamp
+																r7_15 = r4_18(upv1.dribblePing, 0, 0.6)
+																r9_1 = math.clamp(r7_15 + upv15 + 0.06, 0.03, math.max(r11_6 - 0.25, 0.35))
+																r2_3 = bit32.bxor(r2_2, 3672681249)
+																r18 = upv16(r32)
+																r16 = upv17:GetServerTimeNow()
+																if not upv18(r20, r21, r6, r14, r15, r16, r9_1, r18, r18 + r7_15) then
+																	if not r22 then
+																		return false
+																	end
+																	if not upv19(r21, r32, r14, r16, r7_15) then
+																		return false
+																	end
+																end
+																r4_21 = upv2(upv5[102])
+																if r4_21 then
+																	if r4_21.AreBallControlsBlocked() then
+																		if upv10.unequip <= r31 then
+																			upv10.unequip = r31 + 0.5
+																			upv20(r4_21.RequestUnequip)
+																		end
+																		if r4_21.AreBallControlsBlocked() then
+																			return false
+																		end
+																	end
+																end
+																upv10.dribble = r31 + 0.08
+																upv21("Dribble", "Client.Gameplay.Actions.Dodge")
+																return r27.IsDribbling()
+															end
+															r4_4 = upv5[17]
+															return r4_4
+														end
+														r8_4 = r5 ~= upv5[48]
+														if r8_4 then
+															r2_1 = bit32.bxor(bit32.bxor(r2_1, 3408778476), 3408778476)
+															if r4_3 == r5 then
+																upv9[r32] = nil
+																if not r32.Parent then
+																	upv1.dribbleCharges[r32] = nil
+																end
+																return upv5[17]
+															end
+															if r31 < upv10.dribble then
+																return upv5[17]
+															end
+															if r27.IsDribbling() then
+																return upv5[17]
+															end
+															if upv11() then
+																if r10.GetCooldownRemaining("Dribble") > 0 then
+																	r4_5 = upv5[17]
+																	return r4_5
+																end
+																if not upv12.AutoDribbleAsGoalkeeper then
+																	if upv13() then
+																		r4_8 = upv5[17]
+																		return r4_8
+																	end
+																end
+																r11_2 = upv1
+																r10_2 = math.max
+																r8_7 = upv14:GetNetworkPing()
+																r4_9 = upv1.dribblePing
+																r5_2 = r31 - upv1.dribblePingAt
+																r7_12 = upv5
+																r2_2 = bit32.bxor(r2_1, 3672681249)
+																r11_2.dribblePing = r10_2(r8_7, r4_9 - r5_2 * r7_12[25])
+																upv1.dribblePingAt = r31
+																r4_10 = upv2(upv5[50])
+																if r4_10 then
+																	if r4_10.Constants then
+																		r11_6 = r4_10.Constants.ActiveSeconds or 1
+																	else
+																		r11_6 = 1
+																	end
+																else
+																	r11_6 = 1
+																end
+																r4_18 = math.clamp
+																r7_15 = r4_18(upv1.dribblePing, 0, 0.6)
+																r9_1 = math.clamp(r7_15 + upv15 + 0.06, 0.03, math.max(r11_6 - 0.25, 0.35))
+																r2_3 = bit32.bxor(r2_2, 3672681249)
+																r18 = upv16(r32)
+																r16 = upv17:GetServerTimeNow()
+																if not upv18(r20, r21, r6, r14, r15, r16, r9_1, r18, r18 + r7_15) then
+																	if not r22 then
+																		return false
+																	end
+																	if not upv19(r21, r32, r14, r16, r7_15) then
+																		return false
+																	end
+																end
+																r4_21 = upv2(upv5[102])
+																if r4_21 then
+																	if r4_21.AreBallControlsBlocked() then
+																		if upv10.unequip <= r31 then
+																			upv10.unequip = r31 + 0.5
+																			upv20(r4_21.RequestUnequip)
+																		end
+																		if r4_21.AreBallControlsBlocked() then
+																			return false
+																		end
+																	end
+																end
+																upv10.dribble = r31 + 0.08
+																upv21("Dribble", "Client.Gameplay.Actions.Dodge")
+																return r27.IsDribbling()
+															end
+															r4_4 = upv5[17]
+															return r4_4
+														end
+														if r8_4 then
+															upv9[r32] = nil
+															if not r32.Parent then
+																upv1.dribbleCharges[r32] = nil
+															end
+															return upv5[17]
+														end
+													else
+														r8_4 = not r22
+														if not r22 then
+															if r8_4 then
+																upv9[r32] = nil
+																if not r32.Parent then
+																	upv1.dribbleCharges[r32] = nil
+																end
+																return upv5[17]
+															end
+															if r31 < upv10.dribble then
+																return upv5[17]
+															end
+															if r27.IsDribbling() then
+																return upv5[17]
+															end
+															if upv11() then
+																if r10.GetCooldownRemaining("Dribble") > 0 then
+																	r4_5 = upv5[17]
+																	return r4_5
+																end
+																if not upv12.AutoDribbleAsGoalkeeper then
+																	if upv13() then
+																		r4_8 = upv5[17]
+																		return r4_8
+																	end
+																end
+																r11_2 = upv1
+																r10_2 = math.max
+																r8_7 = upv14:GetNetworkPing()
+																r4_9 = upv1.dribblePing
+																r5_2 = r31 - upv1.dribblePingAt
+																r7_12 = upv5
+																r2_2 = bit32.bxor(r2_1, 3672681249)
+																r11_2.dribblePing = r10_2(r8_7, r4_9 - r5_2 * r7_12[25])
+																upv1.dribblePingAt = r31
+																r4_10 = upv2(upv5[50])
+																if r4_10 then
+																	if r4_10.Constants then
+																		r11_6 = r4_10.Constants.ActiveSeconds or 1
+																	else
+																		r11_6 = 1
+																	end
+																else
+																	r11_6 = 1
+																end
+																r4_18 = math.clamp
+																r7_15 = r4_18(upv1.dribblePing, 0, 0.6)
+																r9_1 = math.clamp(r7_15 + upv15 + 0.06, 0.03, math.max(r11_6 - 0.25, 0.35))
+																r2_3 = bit32.bxor(r2_2, 3672681249)
+																r18 = upv16(r32)
+																r16 = upv17:GetServerTimeNow()
+																if not upv18(r20, r21, r6, r14, r15, r16, r9_1, r18, r18 + r7_15) then
+																	if not r22 then
+																		return false
+																	end
+																	if not upv19(r21, r32, r14, r16, r7_15) then
+																		return false
+																	end
+																end
+																r4_21 = upv2(upv5[102])
+																if r4_21 then
+																	if r4_21.AreBallControlsBlocked() then
+																		if upv10.unequip <= r31 then
+																			upv10.unequip = r31 + 0.5
+																			upv20(r4_21.RequestUnequip)
+																		end
+																		if r4_21.AreBallControlsBlocked() then
+																			return false
+																		end
+																	end
+																end
+																upv10.dribble = r31 + 0.08
+																upv21("Dribble", "Client.Gameplay.Actions.Dodge")
+																return r27.IsDribbling()
+															end
+															r4_4 = upv5[17]
+															return r4_4
+														end
+														if not r5 then
+															if r31 < upv10.dribble then
+																return upv5[17]
+															end
+															if r27.IsDribbling() then
+																return upv5[17]
+															end
+															if upv11() then
+																if r10.GetCooldownRemaining("Dribble") > 0 then
+																	r4_5 = upv5[17]
+																	return r4_5
+																end
+																if not upv12.AutoDribbleAsGoalkeeper then
+																	if upv13() then
+																		r4_8 = upv5[17]
+																		return r4_8
+																	end
+																end
+																r11_2 = upv1
+																r10_2 = math.max
+																r8_7 = upv14:GetNetworkPing()
+																r4_9 = upv1.dribblePing
+																r5_2 = r31 - upv1.dribblePingAt
+																r7_12 = upv5
+																r2_2 = bit32.bxor(r2_1, 3672681249)
+																r11_2.dribblePing = r10_2(r8_7, r4_9 - r5_2 * r7_12[25])
+																upv1.dribblePingAt = r31
+																r4_10 = upv2(upv5[50])
+																if r4_10 then
+																	if r4_10.Constants then
+																		r11_6 = r4_10.Constants.ActiveSeconds or 1
+																	else
+																		r11_6 = 1
+																	end
+																else
+																	r11_6 = 1
+																end
+																r4_18 = math.clamp
+																r7_15 = r4_18(upv1.dribblePing, 0, 0.6)
+																r9_1 = math.clamp(r7_15 + upv15 + 0.06, 0.03, math.max(r11_6 - 0.25, 0.35))
+																r2_3 = bit32.bxor(r2_2, 3672681249)
+																r18 = upv16(r32)
+																r16 = upv17:GetServerTimeNow()
+																if not upv18(r20, r21, r6, r14, r15, r16, r9_1, r18, r18 + r7_15) then
+																	if not r22 then
+																		return false
+																	end
+																	if not upv19(r21, r32, r14, r16, r7_15) then
+																		return false
+																	end
+																end
+																r4_21 = upv2(upv5[102])
+																if r4_21 then
+																	if r4_21.AreBallControlsBlocked() then
+																		if upv10.unequip <= r31 then
+																			upv10.unequip = r31 + 0.5
+																			upv20(r4_21.RequestUnequip)
+																		end
+																		if r4_21.AreBallControlsBlocked() then
+																			return false
+																		end
+																	end
+																end
+																upv10.dribble = r31 + 0.08
+																upv21("Dribble", "Client.Gameplay.Actions.Dodge")
+																return r27.IsDribbling()
+															end
+															r4_4 = upv5[17]
+															return r4_4
+														end
+														r8_4 = r5 ~= upv5[48]
+														if r8_4 then
+															r2_1 = bit32.bxor(bit32.bxor(r2_1, 3408778476), 3408778476)
+															if r4_3 == r5 then
+																upv9[r32] = nil
+																if not r32.Parent then
+																	upv1.dribbleCharges[r32] = nil
+																end
+																return upv5[17]
+															end
+															if r31 < upv10.dribble then
+																return upv5[17]
+															end
+															if r27.IsDribbling() then
+																return upv5[17]
+															end
+															if upv11() then
+																if r10.GetCooldownRemaining("Dribble") > 0 then
+																	r4_5 = upv5[17]
+																	return r4_5
+																end
+																if not upv12.AutoDribbleAsGoalkeeper then
+																	if upv13() then
+																		r4_8 = upv5[17]
+																		return r4_8
+																	end
+																end
+																r11_2 = upv1
+																r10_2 = math.max
+																r8_7 = upv14:GetNetworkPing()
+																r4_9 = upv1.dribblePing
+																r5_2 = r31 - upv1.dribblePingAt
+																r7_12 = upv5
+																r2_2 = bit32.bxor(r2_1, 3672681249)
+																r11_2.dribblePing = r10_2(r8_7, r4_9 - r5_2 * r7_12[25])
+																upv1.dribblePingAt = r31
+																r4_10 = upv2(upv5[50])
+																if r4_10 then
+																	if r4_10.Constants then
+																		r11_6 = r4_10.Constants.ActiveSeconds or 1
+																	else
+																		r11_6 = 1
+																	end
+																else
+																	r11_6 = 1
+																end
+																r4_18 = math.clamp
+																r7_15 = r4_18(upv1.dribblePing, 0, 0.6)
+																r9_1 = math.clamp(r7_15 + upv15 + 0.06, 0.03, math.max(r11_6 - 0.25, 0.35))
+																r2_3 = bit32.bxor(r2_2, 3672681249)
+																r18 = upv16(r32)
+																r16 = upv17:GetServerTimeNow()
+																if not upv18(r20, r21, r6, r14, r15, r16, r9_1, r18, r18 + r7_15) then
+																	if not r22 then
+																		return false
+																	end
+																	if not upv19(r21, r32, r14, r16, r7_15) then
+																		return false
+																	end
+																end
+																r4_21 = upv2(upv5[102])
+																if r4_21 then
+																	if r4_21.AreBallControlsBlocked() then
+																		if upv10.unequip <= r31 then
+																			upv10.unequip = r31 + 0.5
+																			upv20(r4_21.RequestUnequip)
+																		end
+																		if r4_21.AreBallControlsBlocked() then
+																			return false
+																		end
+																	end
+																end
+																upv10.dribble = r31 + 0.08
+																upv21("Dribble", "Client.Gameplay.Actions.Dodge")
+																return r27.IsDribbling()
+															end
+															r4_4 = upv5[17]
+															return r4_4
+														end
+														if r8_4 then
+															upv9[r32] = nil
+															if not r32.Parent then
+																upv1.dribbleCharges[r32] = nil
+															end
+															return upv5[17]
+														end
+													end
+													if r31 < upv10.dribble then
+														return upv5[17]
+													end
+													if r27.IsDribbling() then
+														return upv5[17]
+													end
+													if upv11() then
+														if r10.GetCooldownRemaining("Dribble") > 0 then
+															r4_5 = upv5[17]
+															return r4_5
+														end
+														if not upv12.AutoDribbleAsGoalkeeper then
+															if upv13() then
+																r4_8 = upv5[17]
+																return r4_8
+															end
+														end
+														r11_2 = upv1
+														r10_2 = math.max
+														r8_7 = upv14:GetNetworkPing()
+														r4_9 = upv1.dribblePing
+														r5_2 = r31 - upv1.dribblePingAt
+														r7_12 = upv5
+														r2_2 = bit32.bxor(r2_1, 3672681249)
+														r11_2.dribblePing = r10_2(r8_7, r4_9 - r5_2 * r7_12[25])
+														upv1.dribblePingAt = r31
+														r4_10 = upv2(upv5[50])
+														if r4_10 then
+															if r4_10.Constants then
+																r11_6 = r4_10.Constants.ActiveSeconds or 1
+															else
+																r11_6 = 1
+															end
+														else
+															r11_6 = 1
+														end
+														r4_18 = math.clamp
+														r7_15 = r4_18(upv1.dribblePing, 0, 0.6)
+														r9_1 = math.clamp(r7_15 + upv15 + 0.06, 0.03, math.max(r11_6 - 0.25, 0.35))
+														r2_3 = bit32.bxor(r2_2, 3672681249)
+														r18 = upv16(r32)
+														r16 = upv17:GetServerTimeNow()
+														if not upv18(r20, r21, r6, r14, r15, r16, r9_1, r18, r18 + r7_15) then
+															if not r22 then
+																return false
+															end
+															if not upv19(r21, r32, r14, r16, r7_15) then
+																return false
+															end
+														end
+														r4_21 = upv2(upv5[102])
+														if r4_21 then
+															if r4_21.AreBallControlsBlocked() then
+																if upv10.unequip <= r31 then
+																	upv10.unequip = r31 + 0.5
+																	upv20(r4_21.RequestUnequip)
+																end
+																if r4_21.AreBallControlsBlocked() then
+																	return false
+																end
+															end
+														end
+														upv10.dribble = r31 + 0.08
+														upv21("Dribble", "Client.Gameplay.Actions.Dodge")
+														return r27.IsDribbling()
+													end
+													r4_4 = upv5[17]
+												end
+											else
+												if r8_4 then
+													upv9[r32] = nil
+													if not r32.Parent then
+														upv1.dribbleCharges[r32] = nil
+													end
+													return upv5[17]
+												end
+												if r31 < upv10.dribble then
+													return upv5[17]
+												end
+												if r27.IsDribbling() then
+													return upv5[17]
+												end
+												if upv11() then
+													if r10.GetCooldownRemaining("Dribble") > 0 then
+														r4_5 = upv5[17]
+														return r4_5
+													end
+													if not upv12.AutoDribbleAsGoalkeeper then
+														if upv13() then
+															r4_8 = upv5[17]
+															return r4_8
+														end
+													end
+													r11_2 = upv1
+													r10_2 = math.max
+													r8_7 = upv14:GetNetworkPing()
+													r4_9 = upv1.dribblePing
+													r5_2 = r31 - upv1.dribblePingAt
+													r7_12 = upv5
+													r2_2 = bit32.bxor(r2_1, 3672681249)
+													r11_2.dribblePing = r10_2(r8_7, r4_9 - r5_2 * r7_12[25])
+													upv1.dribblePingAt = r31
+													r4_10 = upv2(upv5[50])
+													if r4_10 then
+														if r4_10.Constants then
+															r11_6 = r4_10.Constants.ActiveSeconds or 1
+														else
+															r11_6 = 1
+														end
+													else
+														r11_6 = 1
+													end
+													r4_18 = math.clamp
+													r7_15 = r4_18(upv1.dribblePing, 0, 0.6)
+													r9_1 = math.clamp(r7_15 + upv15 + 0.06, 0.03, math.max(r11_6 - 0.25, 0.35))
+													r2_3 = bit32.bxor(r2_2, 3672681249)
+													r18 = upv16(r32)
+													r16 = upv17:GetServerTimeNow()
+													if not upv18(r20, r21, r6, r14, r15, r16, r9_1, r18, r18 + r7_15) then
+														if not r22 then
+															return false
+														end
+														if not upv19(r21, r32, r14, r16, r7_15) then
+															return false
+														end
+													end
+													r4_21 = upv2(upv5[102])
+													if r4_21 then
+														if r4_21.AreBallControlsBlocked() then
+															if upv10.unequip <= r31 then
+																upv10.unequip = r31 + 0.5
+																upv20(r4_21.RequestUnequip)
+															end
+															if r4_21.AreBallControlsBlocked() then
+																return false
+															end
+														end
+													end
+													upv10.dribble = r31 + 0.08
+													upv21("Dribble", "Client.Gameplay.Actions.Dodge")
+													return r27.IsDribbling()
+												end
+												r4_4 = upv5[17]
+											end
+										else
+											if r8_4 then
+												upv9[r32] = nil
+												if not r32.Parent then
+													upv1.dribbleCharges[r32] = nil
+												end
+												return upv5[17]
+											end
+											if r31 < upv10.dribble then
+												return upv5[17]
+											end
+											if r27.IsDribbling() then
+												return upv5[17]
+											end
+											if upv11() then
+												if r10.GetCooldownRemaining("Dribble") > 0 then
+													r4_5 = upv5[17]
+													return r4_5
+												end
+												if not upv12.AutoDribbleAsGoalkeeper then
+													if upv13() then
+														r4_8 = upv5[17]
+														return r4_8
+													end
+												end
+												r11_2 = upv1
+												r10_2 = math.max
+												r8_7 = upv14:GetNetworkPing()
+												r4_9 = upv1.dribblePing
+												r5_2 = r31 - upv1.dribblePingAt
+												r7_12 = upv5
+												r2_2 = bit32.bxor(r2_1, 3672681249)
+												r11_2.dribblePing = r10_2(r8_7, r4_9 - r5_2 * r7_12[25])
+												upv1.dribblePingAt = r31
+												r4_10 = upv2(upv5[50])
+												if r4_10 then
+													if r4_10.Constants then
+														r11_6 = r4_10.Constants.ActiveSeconds or 1
+													else
+														r11_6 = 1
+													end
+												else
+													r11_6 = 1
+												end
+												r4_18 = math.clamp
+												r7_15 = r4_18(upv1.dribblePing, 0, 0.6)
+												r9_1 = math.clamp(r7_15 + upv15 + 0.06, 0.03, math.max(r11_6 - 0.25, 0.35))
+												r2_3 = bit32.bxor(r2_2, 3672681249)
+												r18 = upv16(r32)
+												r16 = upv17:GetServerTimeNow()
+												if not upv18(r20, r21, r6, r14, r15, r16, r9_1, r18, r18 + r7_15) then
+													if not r22 then
+														return false
+													end
+													if not upv19(r21, r32, r14, r16, r7_15) then
+														return false
+													end
+												end
+												r4_21 = upv2(upv5[102])
+												if r4_21 then
+													if r4_21.AreBallControlsBlocked() then
+														if upv10.unequip <= r31 then
+															upv10.unequip = r31 + 0.5
+															upv20(r4_21.RequestUnequip)
+														end
+														if r4_21.AreBallControlsBlocked() then
+															return false
+														end
+													end
+												end
+												upv10.dribble = r31 + 0.08
+												upv21("Dribble", "Client.Gameplay.Actions.Dodge")
+												return r27.IsDribbling()
+											end
+											r4_4 = upv5[17]
+										end
+									else
+										if r8_4 then
+											upv9[r32] = nil
+											if not r32.Parent then
+												upv1.dribbleCharges[r32] = nil
+											end
+											return upv5[17]
+										end
+										if r31 < upv10.dribble then
+											return upv5[17]
+										end
+										if r27.IsDribbling() then
+											return upv5[17]
+										end
+										if upv11() then
+											if r10.GetCooldownRemaining("Dribble") > 0 then
+												r4_5 = upv5[17]
+												return r4_5
+											end
+											if not upv12.AutoDribbleAsGoalkeeper then
+												if upv13() then
+													r4_8 = upv5[17]
+													return r4_8
+												end
+											end
+											r11_2 = upv1
+											r10_2 = math.max
+											r8_7 = upv14:GetNetworkPing()
+											r4_9 = upv1.dribblePing
+											r5_2 = r31 - upv1.dribblePingAt
+											r7_12 = upv5
+											r2_2 = bit32.bxor(r2_1, 3672681249)
+											r11_2.dribblePing = r10_2(r8_7, r4_9 - r5_2 * r7_12[25])
+											upv1.dribblePingAt = r31
+											r4_10 = upv2(upv5[50])
+											if r4_10 then
+												if r4_10.Constants then
+													r11_6 = r4_10.Constants.ActiveSeconds or 1
+												else
+													r11_6 = 1
+												end
+											else
+												r11_6 = 1
+											end
+											r7_15 = math.clamp(upv1.dribblePing, 0, 0.6)
+											r9_1 = math.clamp(r7_15 + upv15 + 0.06, 0.03, math.max(r11_6 - 0.25, 0.35))
+											r2_3 = bit32.bxor(r2_2, 3672681249)
+											r18 = upv16(r32)
+											r16 = upv17:GetServerTimeNow()
+											if not upv18(r20, r21, r6, r14, r15, r16, r9_1, r18, r18 + r7_15) then
+												if not r22 then
+													return false
+												end
+												if not upv19(r21, r32, r14, r16, r7_15) then
+													return false
+												end
+											end
+											r4_21 = upv2(upv5[102])
+											if r4_21 then
+												if r4_21.AreBallControlsBlocked() then
+													if upv10.unequip <= r31 then
+														upv10.unequip = r31 + 0.5
+														upv20(r4_21.RequestUnequip)
+													end
+													if r4_21.AreBallControlsBlocked() then
+														return false
+													end
+												end
+											end
+											upv10.dribble = r31 + 0.08
+											upv21("Dribble", "Client.Gameplay.Actions.Dodge")
+											return r27.IsDribbling()
+										end
+										r4_4 = upv5[17]
+									end
+								else
+									if not r22 then
+										local r7_1 = upv1.dribbleCharges[r32]
+										if r7_1 then
+											local r8_1 = r7_1.ended
+											bit32.band(3672681249, r2_1)
+											if r8_1 then
+												r7_1.sawChargeOff = upv5[186]
+												local r7_4 = r32.Parent
+												local r8_2 = not r7_4
+												if r7_4 then
+													r8_2 = not r6
+													if r6 then
+														local r7_9 = upv8(r32)
+														r8_2 = not r7_9
+														if r7_9 then
+															r8_2 = r32 == r11
+															if r8_2 then
+																if r8_2 then
+																	upv9[r32] = nil
+																	if not r32.Parent then
+																		upv1.dribbleCharges[r32] = nil
+																	end
+																	return upv5[17]
+																end
+															elseif r15 then
+																if r5 then
+																	r8_2 = r5 ~= upv5[48]
+																	if r8_2 then
+																		r2_1 = bit32.bxor(bit32.bxor(r2_1, 3408778476), 3408778476)
+																		if r4_2 == r5 then
+																			upv9[r32] = nil
+																			if not r32.Parent then
+																				upv1.dribbleCharges[r32] = nil
+																			end
+																			return upv5[17]
+																		end
+																	elseif r8_2 then
+																		upv9[r32] = nil
+																		if not r32.Parent then
+																			upv1.dribbleCharges[r32] = nil
+																		end
+																		return upv5[17]
+																	end
+																end
+															else
+																r8_2 = not r22
+																if r8_2 then
+																	upv9[r32] = nil
+																	if not r32.Parent then
+																		upv1.dribbleCharges[r32] = nil
+																	end
+																	return upv5[17]
+																end
+															end
+														elseif r8_2 then
+															upv9[r32] = nil
+															if not r32.Parent then
+																upv1.dribbleCharges[r32] = nil
+															end
+															return upv5[17]
+														end
+													elseif r8_2 then
+														upv9[r32] = nil
+														if not r32.Parent then
+															upv1.dribbleCharges[r32] = nil
+														end
+														return upv5[17]
+													end
+												elseif r8_2 then
+													upv9[r32] = nil
+													if not r32.Parent then
+														upv1.dribbleCharges[r32] = nil
+													end
+													return upv5[17]
+												end
+												if r31 < upv10.dribble then
+													return upv5[17]
+												end
+												if r27.IsDribbling() then
+													return upv5[17]
+												end
+												if upv11() then
+													if r10.GetCooldownRemaining("Dribble") > 0 then
+														r4_5 = upv5[17]
+														return r4_5
+													end
+													if not upv12.AutoDribbleAsGoalkeeper then
+														if upv13() then
+															r4_8 = upv5[17]
+															return r4_8
+														end
+													end
+													local r11_3 = upv1
+													local r10_3 = math.max
+													local r8_8 = upv14:GetNetworkPing()
+													local r4_11 = upv1.dribblePing
+													local r5_3 = r31 - upv1.dribblePingAt
+													local r7_13 = upv5
+													r2_2 = bit32.bxor(r2_1, 3672681249)
+													r11_3.dribblePing = r10_3(r8_8, r4_11 - r5_3 * r7_13[25])
+													upv1.dribblePingAt = r31
+													local r4_12 = upv2(upv5[50])
+													local r11_7
+													if r4_12 then
+														if r4_12.Constants then
+															r11_7 = r4_12.Constants.ActiveSeconds or 1
+														else
+															r11_7 = 1
+														end
+													else
+														r11_7 = 1
+													end
+													r7_15 = math.clamp(upv1.dribblePing, 0, 0.6)
+													r9_1 = math.clamp(r7_15 + upv15 + 0.06, 0.03, math.max(r11_7 - 0.25, 0.35))
+													r2_3 = bit32.bxor(r2_2, 3672681249)
+													r18 = upv16(r32)
+													r16 = upv17:GetServerTimeNow()
+													if not upv18(r20, r21, r6, r14, r15, r16, r9_1, r18, r18 + r7_15) then
+														if not r22 then
+															return false
+														end
+														if not upv19(r21, r32, r14, r16, r7_15) then
+															return false
+														end
+													end
+													r4_21 = upv2(upv5[102])
+													if r4_21 then
+														if r4_21.AreBallControlsBlocked() then
+															if upv10.unequip <= r31 then
+																upv10.unequip = r31 + 0.5
+																upv20(r4_21.RequestUnequip)
+															end
+															if r4_21.AreBallControlsBlocked() then
+																return false
+															end
+														end
+													end
+													upv10.dribble = r31 + 0.08
+													upv21("Dribble", "Client.Gameplay.Actions.Dodge")
+													return r27.IsDribbling()
+												end
+												r4_4 = upv5[17]
+												return r4_4
+											end
+											if r7_1.fallback then
+												r7_1.ended = true
+												r7_1.sawChargeOff = true
+												r7_1.fallback = nil
+											end
+											local r7_5 = r32.Parent
+											local r8_3 = not r7_5
+											if r7_5 then
+												r8_3 = not r6
+												if r6 then
+													local r7_10 = upv8(r32)
+													r8_3 = not r7_10
+													if r7_10 then
+														r8_3 = r32 == r11
+														if r8_3 then
+															if r8_3 then
+																upv9[r32] = nil
+																if not r32.Parent then
+																	upv1.dribbleCharges[r32] = nil
+																end
+																return upv5[17]
+															end
+														elseif r15 then
+															if r5 then
+																r8_3 = r5 ~= upv5[48]
+																if r8_3 then
+																	r2_1 = bit32.bxor(bit32.bxor(r2_1, 3408778476), 3408778476)
+																	if r4_2 == r5 then
+																		upv9[r32] = nil
+																		if not r32.Parent then
+																			upv1.dribbleCharges[r32] = nil
+																		end
+																		return upv5[17]
+																	end
+																elseif r8_3 then
+																	upv9[r32] = nil
+																	if not r32.Parent then
+																		upv1.dribbleCharges[r32] = nil
+																	end
+																	return upv5[17]
+																end
+															end
+														else
+															r8_3 = not r22
+															if r8_3 then
+																upv9[r32] = nil
+																if not r32.Parent then
+																	upv1.dribbleCharges[r32] = nil
+																end
+																return upv5[17]
+															end
+														end
+													elseif r8_3 then
+														upv9[r32] = nil
+														if not r32.Parent then
+															upv1.dribbleCharges[r32] = nil
+														end
+														return upv5[17]
+													end
+												elseif r8_3 then
+													upv9[r32] = nil
+													if not r32.Parent then
+														upv1.dribbleCharges[r32] = nil
+													end
+													return upv5[17]
+												end
+											elseif r8_3 then
+												upv9[r32] = nil
+												if not r32.Parent then
+													upv1.dribbleCharges[r32] = nil
+												end
+												return upv5[17]
+											end
+											if r31 < upv10.dribble then
+												return upv5[17]
+											end
+											if r27.IsDribbling() then
+												return upv5[17]
+											end
+											if upv11() then
+												if r10.GetCooldownRemaining("Dribble") > 0 then
+													r4_5 = upv5[17]
+													return r4_5
+												end
+												if not upv12.AutoDribbleAsGoalkeeper then
+													if upv13() then
+														r4_8 = upv5[17]
+														return r4_8
+													end
+												end
+												local r11_4 = upv1
+												local r10_4 = math.max
+												local r8_9 = upv14:GetNetworkPing()
+												local r4_13 = upv1.dribblePing
+												local r5_4 = r31 - upv1.dribblePingAt
+												local r7_14 = upv5
+												r2_2 = bit32.bxor(r2_1, 3672681249)
+												r11_4.dribblePing = r10_4(r8_9, r4_13 - r5_4 * r7_14[25])
+												upv1.dribblePingAt = r31
+												local r4_14 = upv2(upv5[50])
+												local r11_8
+												if r4_14 then
+													if r4_14.Constants then
+														r11_8 = r4_14.Constants.ActiveSeconds or 1
+													else
+														r11_8 = 1
+													end
+												else
+													r11_8 = 1
+												end
+												r7_15 = math.clamp(upv1.dribblePing, 0, 0.6)
+												r9_1 = math.clamp(r7_15 + upv15 + 0.06, 0.03, math.max(r11_8 - 0.25, 0.35))
+												r2_3 = bit32.bxor(r2_2, 3672681249)
+												r18 = upv16(r32)
+												r16 = upv17:GetServerTimeNow()
+												if not upv18(r20, r21, r6, r14, r15, r16, r9_1, r18, r18 + r7_15) then
+													if not r22 then
+														return false
+													end
+													if not upv19(r21, r32, r14, r16, r7_15) then
+														return false
+													end
+												end
+												r4_21 = upv2(upv5[102])
+												if r4_21 then
+													if r4_21.AreBallControlsBlocked() then
+														if upv10.unequip <= r31 then
+															upv10.unequip = r31 + 0.5
+															upv20(r4_21.RequestUnequip)
+														end
+														if r4_21.AreBallControlsBlocked() then
+															return false
+														end
+													end
+												end
+												upv10.dribble = r31 + 0.08
+												upv21("Dribble", "Client.Gameplay.Actions.Dodge")
+												return r27.IsDribbling()
+											end
+											r4_4 = upv5[17]
+											return r4_4
+										end
+									end
+									local r7_2 = r32.Parent
+									local r8 = not r7_2
+									local r11_1, r10_1, r8_6, r4_6, r5_1, r7_11, r4_7, r11_5
+									if r7_2 then
+										r8 = not r6
+										local r4_17, r4_16, r4_15
+										if r6 then
+											local r7_3 = upv8(r32)
+											r8 = not r7_3
+											if r7_3 then
+												r8 = r32 == r11
+												if r8 then
+													if r8 then
+														upv9[r32] = nil
+														if not r32.Parent then
+															upv1.dribbleCharges[r32] = nil
+														end
+														return upv5[17]
+													end
+													if r31 < upv10.dribble then
+														return upv5[17]
+													end
+													if r27.IsDribbling() then
+														return upv5[17]
+													end
+													if upv11() then
+														if r10.GetCooldownRemaining("Dribble") > 0 then
+															r4_5 = upv5[17]
+															return r4_5
+														end
+														if not upv12.AutoDribbleAsGoalkeeper then
+															if upv13() then
+																r4_8 = upv5[17]
+																return r4_8
+															end
+														end
+														r11_1 = upv1
+														r10_1 = math.max
+														r8_6 = upv14:GetNetworkPing()
+														r4_6 = upv1.dribblePing
+														r5_1 = r31 - upv1.dribblePingAt
+														r7_11 = upv5
+														r2_2 = bit32.bxor(r2_1, 3672681249)
+														r11_1.dribblePing = r10_1(r8_6, r4_6 - r5_1 * r7_11[25])
+														upv1.dribblePingAt = r31
+														r4_7 = upv2(upv5[50])
+														if r4_7 then
+															if r4_7.Constants then
+																r11_5 = r4_7.Constants.ActiveSeconds
+																r11_5 = r11_5 or 1
+																r4_17 = math.clamp
+																r7_15 = r4_17(upv1.dribblePing, 0, 0.6)
+																r9_1 = math.clamp(r7_15 + upv15 + 0.06, 0.03, math.max(r11_5 - 0.25, 0.35))
+																r2_3 = bit32.bxor(r2_2, 3672681249)
+																r18 = upv16(r32)
+																r16 = upv17:GetServerTimeNow()
+																if not upv18(r20, r21, r6, r14, r15, r16, r9_1, r18, r18 + r7_15) then
+																	if not r22 then
+																		return false
+																	end
+																	if not upv19(r21, r32, r14, r16, r7_15) then
+																		return false
+																	end
+																end
+																r4_21 = upv2(upv5[102])
+																if r4_21 then
+																	if r4_21.AreBallControlsBlocked() then
+																		if upv10.unequip <= r31 then
+																			upv10.unequip = r31 + 0.5
+																			upv20(r4_21.RequestUnequip)
+																		end
+																		if r4_21.AreBallControlsBlocked() then
+																			return false
+																		end
+																	end
+																end
+																upv10.dribble = r31 + 0.08
+																upv21("Dribble", "Client.Gameplay.Actions.Dodge")
+																return r27.IsDribbling()
+															end
+															r4_16 = math.clamp
+															r7_15 = r4_16(upv1.dribblePing, 0, 0.6)
+															r9_1 = math.clamp(r7_15 + upv15 + 0.06, 0.03, math.max(0.75, 0.35))
+															r2_3 = bit32.bxor(r2_2, 3672681249)
+															r18 = upv16(r32)
+															r16 = upv17:GetServerTimeNow()
+															if not upv18(r20, r21, r6, r14, r15, r16, r9_1, r18, r18 + r7_15) then
+																if not r22 then
+																	return false
+																end
+																if not upv19(r21, r32, r14, r16, r7_15) then
+																	return false
+																end
+															end
+															r4_21 = upv2(upv5[102])
+															if r4_21 then
+																if r4_21.AreBallControlsBlocked() then
+																	if upv10.unequip <= r31 then
+																		upv10.unequip = r31 + 0.5
+																		upv20(r4_21.RequestUnequip)
+																	end
+																	if r4_21.AreBallControlsBlocked() then
+																		return false
+																	end
+																end
+															end
+															upv10.dribble = r31 + 0.08
+															upv21("Dribble", "Client.Gameplay.Actions.Dodge")
+															return r27.IsDribbling()
+														end
+														r4_15 = math.clamp
+														r7_15 = r4_15(upv1.dribblePing, 0, 0.6)
+														r9_1 = math.clamp(r7_15 + upv15 + 0.06, 0.03, math.max(0.75, 0.35))
+														r2_3 = bit32.bxor(r2_2, 3672681249)
+														r18 = upv16(r32)
+														r16 = upv17:GetServerTimeNow()
+														if not upv18(r20, r21, r6, r14, r15, r16, r9_1, r18, r18 + r7_15) then
+															if not r22 then
+																return false
+															end
+															if not upv19(r21, r32, r14, r16, r7_15) then
+																return false
+															end
+														end
+														r4_21 = upv2(upv5[102])
+														if r4_21 then
+															if r4_21.AreBallControlsBlocked() then
+																if upv10.unequip <= r31 then
+																	upv10.unequip = r31 + 0.5
+																	upv20(r4_21.RequestUnequip)
+																end
+																if r4_21.AreBallControlsBlocked() then
+																	return false
+																end
+															end
+														end
+														upv10.dribble = r31 + 0.08
+														upv21("Dribble", "Client.Gameplay.Actions.Dodge")
+														return r27.IsDribbling()
+													end
+													r4_4 = upv5[17]
+												else
+													if r15 then
+														if not r5 then
+															if r31 < upv10.dribble then
+																return upv5[17]
+															end
+															if r27.IsDribbling() then
+																return upv5[17]
+															end
+															if upv11() then
+																if r10.GetCooldownRemaining("Dribble") > 0 then
+																	r4_5 = upv5[17]
+																	return r4_5
+																end
+																if not upv12.AutoDribbleAsGoalkeeper then
+																	if upv13() then
+																		r4_8 = upv5[17]
+																		return r4_8
+																	end
+																end
+																r11_1 = upv1
+																r10_1 = math.max
+																r8_6 = upv14:GetNetworkPing()
+																r4_6 = upv1.dribblePing
+																r5_1 = r31 - upv1.dribblePingAt
+																r7_11 = upv5
+																r2_2 = bit32.bxor(r2_1, 3672681249)
+																r11_1.dribblePing = r10_1(r8_6, r4_6 - r5_1 * r7_11[25])
+																upv1.dribblePingAt = r31
+																r4_7 = upv2(upv5[50])
+																if r4_7 then
+																	if r4_7.Constants then
+																		r11_5 = r4_7.Constants.ActiveSeconds
+																		r11_5 = r11_5 or 1
+																		r4_17 = math.clamp
+																		r7_15 = r4_17(upv1.dribblePing, 0, 0.6)
+																		r9_1 = math.clamp(r7_15 + upv15 + 0.06, 0.03, math.max(r11_5 - 0.25, 0.35))
+																		r2_3 = bit32.bxor(r2_2, 3672681249)
+																		r18 = upv16(r32)
+																		r16 = upv17:GetServerTimeNow()
+																		if not upv18(r20, r21, r6, r14, r15, r16, r9_1, r18, r18 + r7_15) then
+																			if not r22 then
+																				return false
+																			end
+																			if not upv19(r21, r32, r14, r16, r7_15) then
+																				return false
+																			end
+																		end
+																		r4_21 = upv2(upv5[102])
+																		if r4_21 then
+																			if r4_21.AreBallControlsBlocked() then
+																				if upv10.unequip <= r31 then
+																					upv10.unequip = r31 + 0.5
+																					upv20(r4_21.RequestUnequip)
+																				end
+																				if r4_21.AreBallControlsBlocked() then
+																					return false
+																				end
+																			end
+																		end
+																		upv10.dribble = r31 + 0.08
+																		upv21("Dribble", "Client.Gameplay.Actions.Dodge")
+																		return r27.IsDribbling()
+																	end
+																	r4_16 = math.clamp
+																	r7_15 = r4_16(upv1.dribblePing, 0, 0.6)
+																	r9_1 = math.clamp(r7_15 + upv15 + 0.06, 0.03, math.max(0.75, 0.35))
+																	r2_3 = bit32.bxor(r2_2, 3672681249)
+																	r18 = upv16(r32)
+																	r16 = upv17:GetServerTimeNow()
+																	if not upv18(r20, r21, r6, r14, r15, r16, r9_1, r18, r18 + r7_15) then
+																		if not r22 then
+																			return false
+																		end
+																		if not upv19(r21, r32, r14, r16, r7_15) then
+																			return false
+																		end
+																	end
+																	r4_21 = upv2(upv5[102])
+																	if r4_21 then
+																		if r4_21.AreBallControlsBlocked() then
+																			if upv10.unequip <= r31 then
+																				upv10.unequip = r31 + 0.5
+																				upv20(r4_21.RequestUnequip)
+																			end
+																			if r4_21.AreBallControlsBlocked() then
+																				return false
+																			end
+																		end
+																	end
+																	upv10.dribble = r31 + 0.08
+																	upv21("Dribble", "Client.Gameplay.Actions.Dodge")
+																	return r27.IsDribbling()
+																end
+																r4_15 = math.clamp
+																r7_15 = r4_15(upv1.dribblePing, 0, 0.6)
+																r9_1 = math.clamp(r7_15 + upv15 + 0.06, 0.03, math.max(0.75, 0.35))
+																r2_3 = bit32.bxor(r2_2, 3672681249)
+																r18 = upv16(r32)
+																r16 = upv17:GetServerTimeNow()
+																if not upv18(r20, r21, r6, r14, r15, r16, r9_1, r18, r18 + r7_15) then
+																	if not r22 then
+																		return false
+																	end
+																	if not upv19(r21, r32, r14, r16, r7_15) then
+																		return false
+																	end
+																end
+																r4_21 = upv2(upv5[102])
+																if r4_21 then
+																	if r4_21.AreBallControlsBlocked() then
+																		if upv10.unequip <= r31 then
+																			upv10.unequip = r31 + 0.5
+																			upv20(r4_21.RequestUnequip)
+																		end
+																		if r4_21.AreBallControlsBlocked() then
+																			return false
+																		end
+																	end
+																end
+																upv10.dribble = r31 + 0.08
+																upv21("Dribble", "Client.Gameplay.Actions.Dodge")
+																return r27.IsDribbling()
+															end
+															r4_4 = upv5[17]
+															return r4_4
+														end
+														r8 = r5 ~= upv5[48]
+														if r8 then
+															r2_1 = bit32.bxor(bit32.bxor(r2_1, 3408778476), 3408778476)
+															if r4_2 == r5 then
+																upv9[r32] = nil
+																if not r32.Parent then
+																	upv1.dribbleCharges[r32] = nil
+																end
+																return upv5[17]
+															end
+															if r31 < upv10.dribble then
+																return upv5[17]
+															end
+															if r27.IsDribbling() then
+																return upv5[17]
+															end
+															if upv11() then
+																if r10.GetCooldownRemaining("Dribble") > 0 then
+																	r4_5 = upv5[17]
+																	return r4_5
+																end
+																if not upv12.AutoDribbleAsGoalkeeper then
+																	if upv13() then
+																		r4_8 = upv5[17]
+																		return r4_8
+																	end
+																end
+																r11_1 = upv1
+																r10_1 = math.max
+																r8_6 = upv14:GetNetworkPing()
+																r4_6 = upv1.dribblePing
+																r5_1 = r31 - upv1.dribblePingAt
+																r7_11 = upv5
+																r2_2 = bit32.bxor(r2_1, 3672681249)
+																r11_1.dribblePing = r10_1(r8_6, r4_6 - r5_1 * r7_11[25])
+																upv1.dribblePingAt = r31
+																r4_7 = upv2(upv5[50])
+																if r4_7 then
+																	if r4_7.Constants then
+																		r11_5 = r4_7.Constants.ActiveSeconds
+																		r11_5 = r11_5 or 1
+																		r4_17 = math.clamp
+																		r7_15 = r4_17(upv1.dribblePing, 0, 0.6)
+																		r9_1 = math.clamp(r7_15 + upv15 + 0.06, 0.03, math.max(r11_5 - 0.25, 0.35))
+																		r2_3 = bit32.bxor(r2_2, 3672681249)
+																		r18 = upv16(r32)
+																		r16 = upv17:GetServerTimeNow()
+																		if not upv18(r20, r21, r6, r14, r15, r16, r9_1, r18, r18 + r7_15) then
+																			if not r22 then
+																				return false
+																			end
+																			if not upv19(r21, r32, r14, r16, r7_15) then
+																				return false
+																			end
+																		end
+																		r4_21 = upv2(upv5[102])
+																		if r4_21 then
+																			if r4_21.AreBallControlsBlocked() then
+																				if upv10.unequip <= r31 then
+																					upv10.unequip = r31 + 0.5
+																					upv20(r4_21.RequestUnequip)
+																				end
+																				if r4_21.AreBallControlsBlocked() then
+																					return false
+																				end
+																			end
+																		end
+																		upv10.dribble = r31 + 0.08
+																		upv21("Dribble", "Client.Gameplay.Actions.Dodge")
+																		return r27.IsDribbling()
+																	end
+																	r4_16 = math.clamp
+																	r7_15 = r4_16(upv1.dribblePing, 0, 0.6)
+																	r9_1 = math.clamp(r7_15 + upv15 + 0.06, 0.03, math.max(0.75, 0.35))
+																	r2_3 = bit32.bxor(r2_2, 3672681249)
+																	r18 = upv16(r32)
+																	r16 = upv17:GetServerTimeNow()
+																	if not upv18(r20, r21, r6, r14, r15, r16, r9_1, r18, r18 + r7_15) then
+																		if not r22 then
+																			return false
+																		end
+																		if not upv19(r21, r32, r14, r16, r7_15) then
+																			return false
+																		end
+																	end
+																	r4_21 = upv2(upv5[102])
+																	if r4_21 then
+																		if r4_21.AreBallControlsBlocked() then
+																			if upv10.unequip <= r31 then
+																				upv10.unequip = r31 + 0.5
+																				upv20(r4_21.RequestUnequip)
+																			end
+																			if r4_21.AreBallControlsBlocked() then
+																				return false
+																			end
+																		end
+																	end
+																	upv10.dribble = r31 + 0.08
+																	upv21("Dribble", "Client.Gameplay.Actions.Dodge")
+																	return r27.IsDribbling()
+																end
+																r4_15 = math.clamp
+																r7_15 = r4_15(upv1.dribblePing, 0, 0.6)
+																r9_1 = math.clamp(r7_15 + upv15 + 0.06, 0.03, math.max(0.75, 0.35))
+																r2_3 = bit32.bxor(r2_2, 3672681249)
+																r18 = upv16(r32)
+																r16 = upv17:GetServerTimeNow()
+																if not upv18(r20, r21, r6, r14, r15, r16, r9_1, r18, r18 + r7_15) then
+																	if not r22 then
+																		return false
+																	end
+																	if not upv19(r21, r32, r14, r16, r7_15) then
+																		return false
+																	end
+																end
+																r4_21 = upv2(upv5[102])
+																if r4_21 then
+																	if r4_21.AreBallControlsBlocked() then
+																		if upv10.unequip <= r31 then
+																			upv10.unequip = r31 + 0.5
+																			upv20(r4_21.RequestUnequip)
+																		end
+																		if r4_21.AreBallControlsBlocked() then
+																			return false
+																		end
+																	end
+																end
+																upv10.dribble = r31 + 0.08
+																upv21("Dribble", "Client.Gameplay.Actions.Dodge")
+																return r27.IsDribbling()
+															end
+															r4_4 = upv5[17]
+															return r4_4
+														end
+														if r8 then
+															upv9[r32] = nil
+															if not r32.Parent then
+																upv1.dribbleCharges[r32] = nil
+															end
+															return upv5[17]
+														end
+													else
+														r8 = not r22
+														if not r22 then
+															if r8 then
+																upv9[r32] = nil
+																if not r32.Parent then
+																	upv1.dribbleCharges[r32] = nil
+																end
+																return upv5[17]
+															end
+															if r31 < upv10.dribble then
+																return upv5[17]
+															end
+															if r27.IsDribbling() then
+																return upv5[17]
+															end
+															if upv11() then
+																if r10.GetCooldownRemaining("Dribble") > 0 then
+																	r4_5 = upv5[17]
+																	return r4_5
+																end
+																if not upv12.AutoDribbleAsGoalkeeper then
+																	if upv13() then
+																		r4_8 = upv5[17]
+																		return r4_8
+																	end
+																end
+																r11_1 = upv1
+																r10_1 = math.max
+																r8_6 = upv14:GetNetworkPing()
+																r4_6 = upv1.dribblePing
+																r5_1 = r31 - upv1.dribblePingAt
+																r7_11 = upv5
+																r2_2 = bit32.bxor(r2_1, 3672681249)
+																r11_1.dribblePing = r10_1(r8_6, r4_6 - r5_1 * r7_11[25])
+																upv1.dribblePingAt = r31
+																r4_7 = upv2(upv5[50])
+																if r4_7 then
+																	if r4_7.Constants then
+																		r11_5 = r4_7.Constants.ActiveSeconds
+																		r11_5 = r11_5 or 1
+																		r4_17 = math.clamp
+																		r7_15 = r4_17(upv1.dribblePing, 0, 0.6)
+																		r9_1 = math.clamp(r7_15 + upv15 + 0.06, 0.03, math.max(r11_5 - 0.25, 0.35))
+																		r2_3 = bit32.bxor(r2_2, 3672681249)
+																		r18 = upv16(r32)
+																		r16 = upv17:GetServerTimeNow()
+																		if not upv18(r20, r21, r6, r14, r15, r16, r9_1, r18, r18 + r7_15) then
+																			if not r22 then
+																				return false
+																			end
+																			if not upv19(r21, r32, r14, r16, r7_15) then
+																				return false
+																			end
+																		end
+																		r4_21 = upv2(upv5[102])
+																		if r4_21 then
+																			if r4_21.AreBallControlsBlocked() then
+																				if upv10.unequip <= r31 then
+																					upv10.unequip = r31 + 0.5
+																					upv20(r4_21.RequestUnequip)
+																				end
+																				if r4_21.AreBallControlsBlocked() then
+																					return false
+																				end
+																			end
+																		end
+																		upv10.dribble = r31 + 0.08
+																		upv21("Dribble", "Client.Gameplay.Actions.Dodge")
+																		return r27.IsDribbling()
+																	end
+																	r4_16 = math.clamp
+																	r7_15 = r4_16(upv1.dribblePing, 0, 0.6)
+																	r9_1 = math.clamp(r7_15 + upv15 + 0.06, 0.03, math.max(0.75, 0.35))
+																	r2_3 = bit32.bxor(r2_2, 3672681249)
+																	r18 = upv16(r32)
+																	r16 = upv17:GetServerTimeNow()
+																	if not upv18(r20, r21, r6, r14, r15, r16, r9_1, r18, r18 + r7_15) then
+																		if not r22 then
+																			return false
+																		end
+																		if not upv19(r21, r32, r14, r16, r7_15) then
+																			return false
+																		end
+																	end
+																	r4_21 = upv2(upv5[102])
+																	if r4_21 then
+																		if r4_21.AreBallControlsBlocked() then
+																			if upv10.unequip <= r31 then
+																				upv10.unequip = r31 + 0.5
+																				upv20(r4_21.RequestUnequip)
+																			end
+																			if r4_21.AreBallControlsBlocked() then
+																				return false
+																			end
+																		end
+																	end
+																	upv10.dribble = r31 + 0.08
+																	upv21("Dribble", "Client.Gameplay.Actions.Dodge")
+																	return r27.IsDribbling()
+																end
+																r4_15 = math.clamp
+																r7_15 = r4_15(upv1.dribblePing, 0, 0.6)
+																r9_1 = math.clamp(r7_15 + upv15 + 0.06, 0.03, math.max(0.75, 0.35))
+																r2_3 = bit32.bxor(r2_2, 3672681249)
+																r18 = upv16(r32)
+																r16 = upv17:GetServerTimeNow()
+																if not upv18(r20, r21, r6, r14, r15, r16, r9_1, r18, r18 + r7_15) then
+																	if not r22 then
+																		return false
+																	end
+																	if not upv19(r21, r32, r14, r16, r7_15) then
+																		return false
+																	end
+																end
+																r4_21 = upv2(upv5[102])
+																if r4_21 then
+																	if r4_21.AreBallControlsBlocked() then
+																		if upv10.unequip <= r31 then
+																			upv10.unequip = r31 + 0.5
+																			upv20(r4_21.RequestUnequip)
+																		end
+																		if r4_21.AreBallControlsBlocked() then
+																			return false
+																		end
+																	end
+																end
+																upv10.dribble = r31 + 0.08
+																upv21("Dribble", "Client.Gameplay.Actions.Dodge")
+																return r27.IsDribbling()
+															end
+															r4_4 = upv5[17]
+															return r4_4
+														end
+														if not r5 then
+															if r31 < upv10.dribble then
+																return upv5[17]
+															end
+															if r27.IsDribbling() then
+																return upv5[17]
+															end
+															if upv11() then
+																if r10.GetCooldownRemaining("Dribble") > 0 then
+																	r4_5 = upv5[17]
+																	return r4_5
+																end
+																if not upv12.AutoDribbleAsGoalkeeper then
+																	if upv13() then
+																		r4_8 = upv5[17]
+																		return r4_8
+																	end
+																end
+																r11_1 = upv1
+																r10_1 = math.max
+																r8_6 = upv14:GetNetworkPing()
+																r4_6 = upv1.dribblePing
+																r5_1 = r31 - upv1.dribblePingAt
+																r7_11 = upv5
+																r2_2 = bit32.bxor(r2_1, 3672681249)
+																r11_1.dribblePing = r10_1(r8_6, r4_6 - r5_1 * r7_11[25])
+																upv1.dribblePingAt = r31
+																r4_7 = upv2(upv5[50])
+																if r4_7 then
+																	if r4_7.Constants then
+																		r11_5 = r4_7.Constants.ActiveSeconds
+																		r11_5 = r11_5 or 1
+																		r4_17 = math.clamp
+																		r7_15 = r4_17(upv1.dribblePing, 0, 0.6)
+																		r9_1 = math.clamp(r7_15 + upv15 + 0.06, 0.03, math.max(r11_5 - 0.25, 0.35))
+																		r2_3 = bit32.bxor(r2_2, 3672681249)
+																		r18 = upv16(r32)
+																		r16 = upv17:GetServerTimeNow()
+																		if not upv18(r20, r21, r6, r14, r15, r16, r9_1, r18, r18 + r7_15) then
+																			if not r22 then
+																				return false
+																			end
+																			if not upv19(r21, r32, r14, r16, r7_15) then
+																				return false
+																			end
+																		end
+																		r4_21 = upv2(upv5[102])
+																		if r4_21 then
+																			if r4_21.AreBallControlsBlocked() then
+																				if upv10.unequip <= r31 then
+																					upv10.unequip = r31 + 0.5
+																					upv20(r4_21.RequestUnequip)
+																				end
+																				if r4_21.AreBallControlsBlocked() then
+																					return false
+																				end
+																			end
+																		end
+																		upv10.dribble = r31 + 0.08
+																		upv21("Dribble", "Client.Gameplay.Actions.Dodge")
+																		return r27.IsDribbling()
+																	end
+																	r4_16 = math.clamp
+																	r7_15 = r4_16(upv1.dribblePing, 0, 0.6)
+																	r9_1 = math.clamp(r7_15 + upv15 + 0.06, 0.03, math.max(0.75, 0.35))
+																	r2_3 = bit32.bxor(r2_2, 3672681249)
+																	r18 = upv16(r32)
+																	r16 = upv17:GetServerTimeNow()
+																	if not upv18(r20, r21, r6, r14, r15, r16, r9_1, r18, r18 + r7_15) then
+																		if not r22 then
+																			return false
+																		end
+																		if not upv19(r21, r32, r14, r16, r7_15) then
+																			return false
+																		end
+																	end
+																	r4_21 = upv2(upv5[102])
+																	if r4_21 then
+																		if r4_21.AreBallControlsBlocked() then
+																			if upv10.unequip <= r31 then
+																				upv10.unequip = r31 + 0.5
+																				upv20(r4_21.RequestUnequip)
+																			end
+																			if r4_21.AreBallControlsBlocked() then
+																				return false
+																			end
+																		end
+																	end
+																	upv10.dribble = r31 + 0.08
+																	upv21("Dribble", "Client.Gameplay.Actions.Dodge")
+																	return r27.IsDribbling()
+																end
+																r4_15 = math.clamp
+																r7_15 = r4_15(upv1.dribblePing, 0, 0.6)
+																r9_1 = math.clamp(r7_15 + upv15 + 0.06, 0.03, math.max(0.75, 0.35))
+																r2_3 = bit32.bxor(r2_2, 3672681249)
+																r18 = upv16(r32)
+																r16 = upv17:GetServerTimeNow()
+																if not upv18(r20, r21, r6, r14, r15, r16, r9_1, r18, r18 + r7_15) then
+																	if not r22 then
+																		return false
+																	end
+																	if not upv19(r21, r32, r14, r16, r7_15) then
+																		return false
+																	end
+																end
+																r4_21 = upv2(upv5[102])
+																if r4_21 then
+																	if r4_21.AreBallControlsBlocked() then
+																		if upv10.unequip <= r31 then
+																			upv10.unequip = r31 + 0.5
+																			upv20(r4_21.RequestUnequip)
+																		end
+																		if r4_21.AreBallControlsBlocked() then
+																			return false
+																		end
+																	end
+																end
+																upv10.dribble = r31 + 0.08
+																upv21("Dribble", "Client.Gameplay.Actions.Dodge")
+																return r27.IsDribbling()
+															end
+															r4_4 = upv5[17]
+															return r4_4
+														end
+														r8 = r5 ~= upv5[48]
+														if r8 then
+															r2_1 = bit32.bxor(bit32.bxor(r2_1, 3408778476), 3408778476)
+															if r4_2 == r5 then
+																upv9[r32] = nil
+																if not r32.Parent then
+																	upv1.dribbleCharges[r32] = nil
+																end
+																return upv5[17]
+															end
+															if r31 < upv10.dribble then
+																return upv5[17]
+															end
+															if r27.IsDribbling() then
+																return upv5[17]
+															end
+															if upv11() then
+																if r10.GetCooldownRemaining("Dribble") > 0 then
+																	r4_5 = upv5[17]
+																	return r4_5
+																end
+																if not upv12.AutoDribbleAsGoalkeeper then
+																	if upv13() then
+																		r4_8 = upv5[17]
+																		return r4_8
+																	end
+																end
+																r11_1 = upv1
+																r10_1 = math.max
+																r8_6 = upv14:GetNetworkPing()
+																r4_6 = upv1.dribblePing
+																r5_1 = r31 - upv1.dribblePingAt
+																r7_11 = upv5
+																r2_2 = bit32.bxor(r2_1, 3672681249)
+																r11_1.dribblePing = r10_1(r8_6, r4_6 - r5_1 * r7_11[25])
+																upv1.dribblePingAt = r31
+																r4_7 = upv2(upv5[50])
+																if r4_7 then
+																	if r4_7.Constants then
+																		r11_5 = r4_7.Constants.ActiveSeconds
+																		r11_5 = r11_5 or 1
+																		r4_17 = math.clamp
+																		r7_15 = r4_17(upv1.dribblePing, 0, 0.6)
+																		r9_1 = math.clamp(r7_15 + upv15 + 0.06, 0.03, math.max(r11_5 - 0.25, 0.35))
+																		r2_3 = bit32.bxor(r2_2, 3672681249)
+																		r18 = upv16(r32)
+																		r16 = upv17:GetServerTimeNow()
+																		if not upv18(r20, r21, r6, r14, r15, r16, r9_1, r18, r18 + r7_15) then
+																			if not r22 then
+																				return false
+																			end
+																			if not upv19(r21, r32, r14, r16, r7_15) then
+																				return false
+																			end
+																		end
+																		r4_21 = upv2(upv5[102])
+																		if r4_21 then
+																			if r4_21.AreBallControlsBlocked() then
+																				if upv10.unequip <= r31 then
+																					upv10.unequip = r31 + 0.5
+																					upv20(r4_21.RequestUnequip)
+																				end
+																				if r4_21.AreBallControlsBlocked() then
+																					return false
+																				end
+																			end
+																		end
+																		upv10.dribble = r31 + 0.08
+																		upv21("Dribble", "Client.Gameplay.Actions.Dodge")
+																		return r27.IsDribbling()
+																	end
+																	r4_16 = math.clamp
+																	r7_15 = r4_16(upv1.dribblePing, 0, 0.6)
+																	r9_1 = math.clamp(r7_15 + upv15 + 0.06, 0.03, math.max(0.75, 0.35))
+																	r2_3 = bit32.bxor(r2_2, 3672681249)
+																	r18 = upv16(r32)
+																	r16 = upv17:GetServerTimeNow()
+																	if not upv18(r20, r21, r6, r14, r15, r16, r9_1, r18, r18 + r7_15) then
+																		if not r22 then
+																			return false
+																		end
+																		if not upv19(r21, r32, r14, r16, r7_15) then
+																			return false
+																		end
+																	end
+																	r4_21 = upv2(upv5[102])
+																	if r4_21 then
+																		if r4_21.AreBallControlsBlocked() then
+																			if upv10.unequip <= r31 then
+																				upv10.unequip = r31 + 0.5
+																				upv20(r4_21.RequestUnequip)
+																			end
+																			if r4_21.AreBallControlsBlocked() then
+																				return false
+																			end
+																		end
+																	end
+																	upv10.dribble = r31 + 0.08
+																	upv21("Dribble", "Client.Gameplay.Actions.Dodge")
+																	return r27.IsDribbling()
+																end
+																r4_15 = math.clamp
+																r7_15 = r4_15(upv1.dribblePing, 0, 0.6)
+																r9_1 = math.clamp(r7_15 + upv15 + 0.06, 0.03, math.max(0.75, 0.35))
+																r2_3 = bit32.bxor(r2_2, 3672681249)
+																r18 = upv16(r32)
+																r16 = upv17:GetServerTimeNow()
+																if not upv18(r20, r21, r6, r14, r15, r16, r9_1, r18, r18 + r7_15) then
+																	if not r22 then
+																		return false
+																	end
+																	if not upv19(r21, r32, r14, r16, r7_15) then
+																		return false
+																	end
+																end
+																r4_21 = upv2(upv5[102])
+																if r4_21 then
+																	if r4_21.AreBallControlsBlocked() then
+																		if upv10.unequip <= r31 then
+																			upv10.unequip = r31 + 0.5
+																			upv20(r4_21.RequestUnequip)
+																		end
+																		if r4_21.AreBallControlsBlocked() then
+																			return false
+																		end
+																	end
+																end
+																upv10.dribble = r31 + 0.08
+																upv21("Dribble", "Client.Gameplay.Actions.Dodge")
+																return r27.IsDribbling()
+															end
+															r4_4 = upv5[17]
+															return r4_4
+														end
+														if r8 then
+															upv9[r32] = nil
+															if not r32.Parent then
+																upv1.dribbleCharges[r32] = nil
+															end
+															return upv5[17]
+														end
+													end
+													if r31 < upv10.dribble then
+														return upv5[17]
+													end
+													if r27.IsDribbling() then
+														return upv5[17]
+													end
+													if upv11() then
+														if r10.GetCooldownRemaining("Dribble") > 0 then
+															r4_5 = upv5[17]
+															return r4_5
+														end
+														if not upv12.AutoDribbleAsGoalkeeper then
+															if upv13() then
+																r4_8 = upv5[17]
+																return r4_8
+															end
+														end
+														r11_1 = upv1
+														r10_1 = math.max
+														r8_6 = upv14:GetNetworkPing()
+														r4_6 = upv1.dribblePing
+														r5_1 = r31 - upv1.dribblePingAt
+														r7_11 = upv5
+														r2_2 = bit32.bxor(r2_1, 3672681249)
+														r11_1.dribblePing = r10_1(r8_6, r4_6 - r5_1 * r7_11[25])
+														upv1.dribblePingAt = r31
+														r4_7 = upv2(upv5[50])
+														if r4_7 then
+															if r4_7.Constants then
+																r11_5 = r4_7.Constants.ActiveSeconds
+																r11_5 = r11_5 or 1
+																r4_17 = math.clamp
+																r7_15 = r4_17(upv1.dribblePing, 0, 0.6)
+																r9_1 = math.clamp(r7_15 + upv15 + 0.06, 0.03, math.max(r11_5 - 0.25, 0.35))
+																r2_3 = bit32.bxor(r2_2, 3672681249)
+																r18 = upv16(r32)
+																r16 = upv17:GetServerTimeNow()
+																if not upv18(r20, r21, r6, r14, r15, r16, r9_1, r18, r18 + r7_15) then
+																	if not r22 then
+																		return false
+																	end
+																	if not upv19(r21, r32, r14, r16, r7_15) then
+																		return false
+																	end
+																end
+																r4_21 = upv2(upv5[102])
+																if r4_21 then
+																	if r4_21.AreBallControlsBlocked() then
+																		if upv10.unequip <= r31 then
+																			upv10.unequip = r31 + 0.5
+																			upv20(r4_21.RequestUnequip)
+																		end
+																		if r4_21.AreBallControlsBlocked() then
+																			return false
+																		end
+																	end
+																end
+																upv10.dribble = r31 + 0.08
+																upv21("Dribble", "Client.Gameplay.Actions.Dodge")
+																return r27.IsDribbling()
+															end
+															r4_16 = math.clamp
+															r7_15 = r4_16(upv1.dribblePing, 0, 0.6)
+															r9_1 = math.clamp(r7_15 + upv15 + 0.06, 0.03, math.max(0.75, 0.35))
+															r2_3 = bit32.bxor(r2_2, 3672681249)
+															r18 = upv16(r32)
+															r16 = upv17:GetServerTimeNow()
+															if not upv18(r20, r21, r6, r14, r15, r16, r9_1, r18, r18 + r7_15) then
+																if not r22 then
+																	return false
+																end
+																if not upv19(r21, r32, r14, r16, r7_15) then
+																	return false
+																end
+															end
+															r4_21 = upv2(upv5[102])
+															if r4_21 then
+																if r4_21.AreBallControlsBlocked() then
+																	if upv10.unequip <= r31 then
+																		upv10.unequip = r31 + 0.5
+																		upv20(r4_21.RequestUnequip)
+																	end
+																	if r4_21.AreBallControlsBlocked() then
+																		return false
+																	end
+																end
+															end
+															upv10.dribble = r31 + 0.08
+															upv21("Dribble", "Client.Gameplay.Actions.Dodge")
+															return r27.IsDribbling()
+														end
+														r4_15 = math.clamp
+														r7_15 = r4_15(upv1.dribblePing, 0, 0.6)
+														r9_1 = math.clamp(r7_15 + upv15 + 0.06, 0.03, math.max(0.75, 0.35))
+														r2_3 = bit32.bxor(r2_2, 3672681249)
+														r18 = upv16(r32)
+														r16 = upv17:GetServerTimeNow()
+														if not upv18(r20, r21, r6, r14, r15, r16, r9_1, r18, r18 + r7_15) then
+															if not r22 then
+																return false
+															end
+															if not upv19(r21, r32, r14, r16, r7_15) then
+																return false
+															end
+														end
+														r4_21 = upv2(upv5[102])
+														if r4_21 then
+															if r4_21.AreBallControlsBlocked() then
+																if upv10.unequip <= r31 then
+																	upv10.unequip = r31 + 0.5
+																	upv20(r4_21.RequestUnequip)
+																end
+																if r4_21.AreBallControlsBlocked() then
+																	return false
+																end
+															end
+														end
+														upv10.dribble = r31 + 0.08
+														upv21("Dribble", "Client.Gameplay.Actions.Dodge")
+														return r27.IsDribbling()
+													end
+													r4_4 = upv5[17]
+												end
+											else
+												if r8 then
+													upv9[r32] = nil
+													if not r32.Parent then
+														upv1.dribbleCharges[r32] = nil
+													end
+													return upv5[17]
+												end
+												if r31 < upv10.dribble then
+													return upv5[17]
+												end
+												if r27.IsDribbling() then
+													return upv5[17]
+												end
+												if upv11() then
+													if r10.GetCooldownRemaining("Dribble") > 0 then
+														r4_5 = upv5[17]
+														return r4_5
+													end
+													if not upv12.AutoDribbleAsGoalkeeper then
+														if upv13() then
+															r4_8 = upv5[17]
+															return r4_8
+														end
+													end
+													r11_1 = upv1
+													r10_1 = math.max
+													r8_6 = upv14:GetNetworkPing()
+													r4_6 = upv1.dribblePing
+													r5_1 = r31 - upv1.dribblePingAt
+													r7_11 = upv5
+													r2_2 = bit32.bxor(r2_1, 3672681249)
+													r11_1.dribblePing = r10_1(r8_6, r4_6 - r5_1 * r7_11[25])
+													upv1.dribblePingAt = r31
+													r4_7 = upv2(upv5[50])
+													if r4_7 then
+														if r4_7.Constants then
+															r11_5 = r4_7.Constants.ActiveSeconds
+															r11_5 = r11_5 or 1
+															r4_17 = math.clamp
+															r7_15 = r4_17(upv1.dribblePing, 0, 0.6)
+															r9_1 = math.clamp(r7_15 + upv15 + 0.06, 0.03, math.max(r11_5 - 0.25, 0.35))
+															r2_3 = bit32.bxor(r2_2, 3672681249)
+															r18 = upv16(r32)
+															r16 = upv17:GetServerTimeNow()
+															if not upv18(r20, r21, r6, r14, r15, r16, r9_1, r18, r18 + r7_15) then
+																if not r22 then
+																	return false
+																end
+																if not upv19(r21, r32, r14, r16, r7_15) then
+																	return false
+																end
+															end
+															r4_21 = upv2(upv5[102])
+															if r4_21 then
+																if r4_21.AreBallControlsBlocked() then
+																	if upv10.unequip <= r31 then
+																		upv10.unequip = r31 + 0.5
+																		upv20(r4_21.RequestUnequip)
+																	end
+																	if r4_21.AreBallControlsBlocked() then
+																		return false
+																	end
+																end
+															end
+															upv10.dribble = r31 + 0.08
+															upv21("Dribble", "Client.Gameplay.Actions.Dodge")
+															return r27.IsDribbling()
+														end
+														r4_16 = math.clamp
+														r7_15 = r4_16(upv1.dribblePing, 0, 0.6)
+														r9_1 = math.clamp(r7_15 + upv15 + 0.06, 0.03, math.max(0.75, 0.35))
+														r2_3 = bit32.bxor(r2_2, 3672681249)
+														r18 = upv16(r32)
+														r16 = upv17:GetServerTimeNow()
+														if not upv18(r20, r21, r6, r14, r15, r16, r9_1, r18, r18 + r7_15) then
+															if not r22 then
+																return false
+															end
+															if not upv19(r21, r32, r14, r16, r7_15) then
+																return false
+															end
+														end
+														r4_21 = upv2(upv5[102])
+														if r4_21 then
+															if r4_21.AreBallControlsBlocked() then
+																if upv10.unequip <= r31 then
+																	upv10.unequip = r31 + 0.5
+																	upv20(r4_21.RequestUnequip)
+																end
+																if r4_21.AreBallControlsBlocked() then
+																	return false
+																end
+															end
+														end
+														upv10.dribble = r31 + 0.08
+														upv21("Dribble", "Client.Gameplay.Actions.Dodge")
+														return r27.IsDribbling()
+													end
+													r4_15 = math.clamp
+													r7_15 = r4_15(upv1.dribblePing, 0, 0.6)
+													r9_1 = math.clamp(r7_15 + upv15 + 0.06, 0.03, math.max(0.75, 0.35))
+													r2_3 = bit32.bxor(r2_2, 3672681249)
+													r18 = upv16(r32)
+													r16 = upv17:GetServerTimeNow()
+													if not upv18(r20, r21, r6, r14, r15, r16, r9_1, r18, r18 + r7_15) then
+														if not r22 then
+															return false
+														end
+														if not upv19(r21, r32, r14, r16, r7_15) then
+															return false
+														end
+													end
+													r4_21 = upv2(upv5[102])
+													if r4_21 then
+														if r4_21.AreBallControlsBlocked() then
+															if upv10.unequip <= r31 then
+																upv10.unequip = r31 + 0.5
+																upv20(r4_21.RequestUnequip)
+															end
+															if r4_21.AreBallControlsBlocked() then
+																return false
+															end
+														end
+													end
+													upv10.dribble = r31 + 0.08
+													upv21("Dribble", "Client.Gameplay.Actions.Dodge")
+													return r27.IsDribbling()
+												end
+												r4_4 = upv5[17]
+											end
+										else
+											if r8 then
+												upv9[r32] = nil
+												if not r32.Parent then
+													upv1.dribbleCharges[r32] = nil
+												end
+												return upv5[17]
+											end
+											if r31 < upv10.dribble then
+												return upv5[17]
+											end
+											if r27.IsDribbling() then
+												return upv5[17]
+											end
+											if upv11() then
+												if r10.GetCooldownRemaining("Dribble") > 0 then
+													r4_5 = upv5[17]
+													return r4_5
+												end
+												if not upv12.AutoDribbleAsGoalkeeper then
+													if upv13() then
+														r4_8 = upv5[17]
+														return r4_8
+													end
+												end
+												r11_1 = upv1
+												r10_1 = math.max
+												r8_6 = upv14:GetNetworkPing()
+												r4_6 = upv1.dribblePing
+												r5_1 = r31 - upv1.dribblePingAt
+												r7_11 = upv5
+												r2_2 = bit32.bxor(r2_1, 3672681249)
+												r11_1.dribblePing = r10_1(r8_6, r4_6 - r5_1 * r7_11[25])
+												upv1.dribblePingAt = r31
+												r4_7 = upv2(upv5[50])
+												if r4_7 then
+													if r4_7.Constants then
+														r11_5 = r4_7.Constants.ActiveSeconds
+														r11_5 = r11_5 or 1
+														r4_17 = math.clamp
+														r7_15 = r4_17(upv1.dribblePing, 0, 0.6)
+														r9_1 = math.clamp(r7_15 + upv15 + 0.06, 0.03, math.max(r11_5 - 0.25, 0.35))
+														r2_3 = bit32.bxor(r2_2, 3672681249)
+														r18 = upv16(r32)
+														r16 = upv17:GetServerTimeNow()
+														if not upv18(r20, r21, r6, r14, r15, r16, r9_1, r18, r18 + r7_15) then
+															if not r22 then
+																return false
+															end
+															if not upv19(r21, r32, r14, r16, r7_15) then
+																return false
+															end
+														end
+														r4_21 = upv2(upv5[102])
+														if r4_21 then
+															if r4_21.AreBallControlsBlocked() then
+																if upv10.unequip <= r31 then
+																	upv10.unequip = r31 + 0.5
+																	upv20(r4_21.RequestUnequip)
+																end
+																if r4_21.AreBallControlsBlocked() then
+																	return false
+																end
+															end
+														end
+														upv10.dribble = r31 + 0.08
+														upv21("Dribble", "Client.Gameplay.Actions.Dodge")
+														return r27.IsDribbling()
+													end
+													r4_16 = math.clamp
+													r7_15 = r4_16(upv1.dribblePing, 0, 0.6)
+													r9_1 = math.clamp(r7_15 + upv15 + 0.06, 0.03, math.max(0.75, 0.35))
+													r2_3 = bit32.bxor(r2_2, 3672681249)
+													r18 = upv16(r32)
+													r16 = upv17:GetServerTimeNow()
+													if not upv18(r20, r21, r6, r14, r15, r16, r9_1, r18, r18 + r7_15) then
+														if not r22 then
+															return false
+														end
+														if not upv19(r21, r32, r14, r16, r7_15) then
+															return false
+														end
+													end
+													r4_21 = upv2(upv5[102])
+													if r4_21 then
+														if r4_21.AreBallControlsBlocked() then
+															if upv10.unequip <= r31 then
+																upv10.unequip = r31 + 0.5
+																upv20(r4_21.RequestUnequip)
+															end
+															if r4_21.AreBallControlsBlocked() then
+																return false
+															end
+														end
+													end
+													upv10.dribble = r31 + 0.08
+													upv21("Dribble", "Client.Gameplay.Actions.Dodge")
+													return r27.IsDribbling()
+												end
+												r4_15 = math.clamp
+												r7_15 = r4_15(upv1.dribblePing, 0, 0.6)
+												r9_1 = math.clamp(r7_15 + upv15 + 0.06, 0.03, math.max(0.75, 0.35))
+												r2_3 = bit32.bxor(r2_2, 3672681249)
+												r18 = upv16(r32)
+												r16 = upv17:GetServerTimeNow()
+												if not upv18(r20, r21, r6, r14, r15, r16, r9_1, r18, r18 + r7_15) then
+													if not r22 then
+														return false
+													end
+													if not upv19(r21, r32, r14, r16, r7_15) then
+														return false
+													end
+												end
+												r4_21 = upv2(upv5[102])
+												if r4_21 then
+													if r4_21.AreBallControlsBlocked() then
+														if upv10.unequip <= r31 then
+															upv10.unequip = r31 + 0.5
+															upv20(r4_21.RequestUnequip)
+														end
+														if r4_21.AreBallControlsBlocked() then
+															return false
+														end
+													end
+												end
+												upv10.dribble = r31 + 0.08
+												upv21("Dribble", "Client.Gameplay.Actions.Dodge")
+												return r27.IsDribbling()
+											end
+											r4_4 = upv5[17]
+										end
+									else
+										if r8 then
+											upv9[r32] = nil
+											if not r32.Parent then
+												upv1.dribbleCharges[r32] = nil
+											end
+											return upv5[17]
+										end
+										if r31 < upv10.dribble then
+											return upv5[17]
+										end
+										if r27.IsDribbling() then
+											return upv5[17]
+										end
+										if upv11() then
+											if r10.GetCooldownRemaining("Dribble") > 0 then
+												return upv5[17]
+											end
+											if not upv12.AutoDribbleAsGoalkeeper then
+												if upv13() then
+													return upv5[17]
+												end
+											end
+											r11_1 = upv1
+											r10_1 = math.max
+											r8_6 = upv14:GetNetworkPing()
+											r4_6 = upv1.dribblePing
+											r5_1 = r31 - upv1.dribblePingAt
+											r7_11 = upv5
+											r2_2 = bit32.bxor(r2_1, 3672681249)
+											r11_1.dribblePing = r10_1(r8_6, r4_6 - r5_1 * r7_11[25])
+											upv1.dribblePingAt = r31
+											r4_7 = upv2(upv5[50])
+											if r4_7 then
+												if r4_7.Constants then
+													r11_5 = r4_7.Constants.ActiveSeconds
+													r11_5 = r11_5 or 1
+													r7_15 = math.clamp(upv1.dribblePing, 0, 0.6)
+													r9_1 = math.clamp(r7_15 + upv15 + 0.06, 0.03, math.max(r11_5 - 0.25, 0.35))
+													r2_3 = bit32.bxor(r2_2, 3672681249)
+													r18 = upv16(r32)
+													r16 = upv17:GetServerTimeNow()
+													if not upv18(r20, r21, r6, r14, r15, r16, r9_1, r18, r18 + r7_15) then
+														if not r22 then
+															return false
+														end
+														if not upv19(r21, r32, r14, r16, r7_15) then
+															return false
+														end
+													end
+													r4_21 = upv2(upv5[102])
+													if r4_21 then
+														if r4_21.AreBallControlsBlocked() then
+															if upv10.unequip <= r31 then
+																upv10.unequip = r31 + 0.5
+																upv20(r4_21.RequestUnequip)
+															end
+															if r4_21.AreBallControlsBlocked() then
+																return false
+															end
+														end
+													end
+													upv10.dribble = r31 + 0.08
+													upv21("Dribble", "Client.Gameplay.Actions.Dodge")
+													return r27.IsDribbling()
+												end
+												r7_15 = math.clamp(upv1.dribblePing, 0, 0.6)
+												r9_1 = math.clamp(r7_15 + upv15 + 0.06, 0.03, math.max(0.75, 0.35))
+												r2_3 = bit32.bxor(r2_2, 3672681249)
+												r18 = upv16(r32)
+												r16 = upv17:GetServerTimeNow()
+												if not upv18(r20, r21, r6, r14, r15, r16, r9_1, r18, r18 + r7_15) then
+													if not r22 then
+														return false
+													end
+													if not upv19(r21, r32, r14, r16, r7_15) then
+														return false
+													end
+												end
+												r4_21 = upv2(upv5[102])
+												if r4_21 then
+													if r4_21.AreBallControlsBlocked() then
+														if upv10.unequip <= r31 then
+															upv10.unequip = r31 + 0.5
+															upv20(r4_21.RequestUnequip)
+														end
+														if r4_21.AreBallControlsBlocked() then
+															return false
+														end
+													end
+												end
+												upv10.dribble = r31 + 0.08
+												upv21("Dribble", "Client.Gameplay.Actions.Dodge")
+												return r27.IsDribbling()
+											end
+											r7_15 = math.clamp(upv1.dribblePing, 0, 0.6)
+											r9_1 = math.clamp(r7_15 + upv15 + 0.06, 0.03, math.max(0.75, 0.35))
+											r2_3 = bit32.bxor(r2_2, 3672681249)
+											r18 = upv16(r32)
+											r16 = upv17:GetServerTimeNow()
+											if not upv18(r20, r21, r6, r14, r15, r16, r9_1, r18, r18 + r7_15) then
+												if not r22 then
+													return false
+												end
+												if not upv19(r21, r32, r14, r16, r7_15) then
+													return false
+												end
+											end
+											r4_21 = upv2(upv5[102])
+											if r4_21 then
+												if r4_21.AreBallControlsBlocked() then
+													if upv10.unequip <= r31 then
+														upv10.unequip = r31 + 0.5
+														upv20(r4_21.RequestUnequip)
+													end
+													if r4_21.AreBallControlsBlocked() then
+														return false
+													end
+												end
+											end
+											upv10.dribble = r31 + 0.08
+											upv21("Dribble", "Client.Gameplay.Actions.Dodge")
+											return r27.IsDribbling()
+										end
+										r4_4 = upv5[17]
+									end
+								end
+								return r4_4
+							end
+							return upv5[17]
+						end
+						return upv5[17]
+					end
+					return upv5[17]
+				end
+				return upv5[17]
+			end
+		end
+	end
+	return upv5[17]
+end
+
+return payload_fn_220
+end
+
+end)()
+builders.Scanner=(function()
+-- Recovered payload with caller-supplied dependencies; live gameplay unverified.
+return function(context)
+local upv1=context[1]
+local upv2=context[2]
+local upv3=context[3]
+local upv4=context[4]
+local upv5=context[5]
+local upv6=context[6]
+local upv7=context[7]
+local upv8=context[8]
+local upv9=context[9]
+local upv10=context[10]
+local upv11=context[11]
+local upv12=context[12]
+local upv13=context[13]
+local function payload_fn_221(arg1)
+	local state = 1
+	local r14, r2, r3, f_1, t163_61_1, r10_1, t163_87_1, r8, r10, r6_1, t10_308_1, r2_7, r3_5, t43_392_1, r8_3, t15_536_1, f_0, t163_499_1, t121_183_1, r6_3, t10_502_1, r2_11, r3_7, t43_563_1, r8_4, t15_652_1, t163_626_1, r3_2, r6_2, t124_330_1, t121_440_1, r3_6, t124_542_1, t130_594_1, t132_557_1, r6_6, t10_656_1, r2_13, r3_9, t43_690_1, r8_6, t15_741_1, t163_730_1, t130_441_1, t124_546_1, t121_603_1, t132_560_1, r6_4, t10_650_1, r2_5, r3_4, t43_267_1, r8_1, t15_458_1, t163_401_1, t132_396_1, r6_5, t10_600_1, r2_12, r3_8, t43_639_1, r8_5, t15_712_1, t163_692_1, r6, t10_192_1, r2_6, r3_3, t43_271_1, r8_2, t15_446_1, t163_403_1
+	while true do
+		if state == 1 then
+			r14 = arg1
+			r2 = upv1
+			if r2.AutoDribble then
+				state = 3
+			else
+				state = 2
+			end
+		elseif state == 2 then
+			return
+		elseif state == 3 then
+			if upv2.Running then
+				state = 5
+			else
+				state = 4
+			end
+		elseif state == 4 then
+			return
+		elseif state == 5 then
+			if upv3() then
+				state = 7
+			else
+				state = 6
+			end
+		elseif state == 6 then
+			return
+		elseif state == 7 then
+			r3 = upv4
+			if not r2 then
+				state = 152
+			else
+				state = 8
+			end
+		elseif state == 8 then
+			if r3.dribbleScan <= r14 then
+				state = 16
+			else
+				state = 9
+			end
+		elseif state == 9 then
+			f_1 = (function(_, iterator, state, control) local resume = coroutine.wrap(function() coroutine.yield(); for key, value in iterator, state, control do coroutine.yield(true, key, value) end end); resume(); return resume end)(nil, upv10, nil, nil)
+			t163_61_1 = table.pack(f_1())
+			if t163_61_1[1] then
+				state = 11
+			else
+				state = 10
+			end
+		elseif state == 10 then
+			state = 169
+		elseif state == 11 then
+			r10_1 = t163_61_1[2]
+			state = 12
+		elseif state == 12 then
+			if upv13(r14, r10_1) then
+				state = 171
+			else
+				state = 13
+			end
+		elseif state == 13 then
+			t163_87_1 = table.pack(f_1())
+			if t163_87_1[1] then
+				state = 15
+			else
+				state = 14
+			end
+		elseif state == 14 then
+			state = 169
+		elseif state == 15 then
+			r10_1 = t163_87_1[2]
+			state = 12
+		elseif state == 16 then
+			upv4.dribbleScan = r14 + 0.15
+			r8 = upv5("Modules.Actions.SlideTackle")
+			r10 = upv5(upv6[133])
+			if r8 then
+				state = 18
+			else
+				state = 17
+			end
+		elseif state == 17 then
+			state = 153
+		elseif state == 18 then
+			if r10 then
+				state = 37
+			else
+				state = 19
+			end
+		elseif state == 19 then
+			r6_1 = upv11:GetServerTimeNow()
+			f_1 = (function(_, iterator, state, control) local resume = coroutine.wrap(function() coroutine.yield(); for key, value in iterator, state, control do coroutine.yield(true, key, value) end end); resume(); return resume end)(nil, upv12.dribbleCharges, nil, nil)
+			state = 20
+		elseif state == 20 then
+			t10_308_1 = table.pack(f_1())
+			if t10_308_1[1] then
+				state = 22
+			else
+				state = 21
+			end
+		elseif state == 21 then
+			state = 32
+		elseif state == 22 then
+			r2_7 = t10_308_1[2]
+			r3_5 = t10_308_1[3]
+			state = 23
+		elseif state == 23 then
+			if r2_7.Parent then
+				state = 27
+			else
+				state = 24
+			end
+		elseif state == 24 then
+			upv12.dribbleCharges[r2_7] = nil
+			t43_392_1 = table.pack(f_1())
+			if t43_392_1[1] then
+				state = 26
+			else
+				state = 25
+			end
+		elseif state == 25 then
+			state = 32
+		elseif state == 26 then
+			r2_7 = t43_392_1[2]
+			r3_5 = t43_392_1[3]
+			state = 23
+		elseif state == 27 then
+			r8_3 = r6_1 - r3_5.startedAt
+			if r3_5.ended then
+				state = 29
+			else
+				state = 28
+			end
+		elseif state == 28 then
+			if upv6[179] < r8_3 then
+				state = 30
+			else
+				state = 20
+			end
+		elseif state == 29 then
+			if r8_3 > 3 then
+				state = 30
+			else
+				state = 20
+			end
+		elseif state == 30 then
+			upv12.dribbleCharges[r2_7] = nil
+			t15_536_1 = table.pack(f_1())
+			if t15_536_1[1] then
+				state = 36
+			else
+				state = 31
+			end
+		elseif state == 31 then
+			state = 32
+		elseif state == 32 then
+			f_1 = f_0
+			f_1 = (function(_, iterator, state, control) local resume = coroutine.wrap(function() coroutine.yield(); for key, value in iterator, state, control do coroutine.yield(true, key, value) end end); resume(); return resume end)(nil, upv10, nil, nil)
+			state = 33
+		elseif state == 33 then
+			t163_499_1 = table.pack(f_1())
+			if t163_499_1[1] then
+				state = 35
+			else
+				state = 34
+			end
+		elseif state == 34 then
+			state = 169
+		elseif state == 35 then
+			if upv13(r14, t163_499_1[2]) then
+				state = 171
+			else
+				state = 33
+			end
+		elseif state == 36 then
+			r2_7 = t15_536_1[2]
+			r3_5 = t15_536_1[3]
+			state = 23
+		elseif state == 37 then
+			local r2_3, r3_1, r4 = upv7()
+			f_1 = (function(_, iterator, state, control) local resume = coroutine.wrap(function() coroutine.yield(); for key, value in iterator, state, control do coroutine.yield(true, key, value) end end); resume(); return resume end)(nil, r2_3, r3_1, r4)
+			t121_183_1 = table.pack(f_1())
+			if t121_183_1[1] then
+				state = 56
+			else
+				state = 38
+			end
+		elseif state == 38 then
+			f_1 = f_0
+			r6_3 = upv11:GetServerTimeNow()
+			f_1 = (function(_, iterator, state, control) local resume = coroutine.wrap(function() coroutine.yield(); for key, value in iterator, state, control do coroutine.yield(true, key, value) end end); resume(); return resume end)(nil, upv12.dribbleCharges, nil, nil)
+			state = 39
+		elseif state == 39 then
+			t10_502_1 = table.pack(f_1())
+			if t10_502_1[1] then
+				state = 41
+			else
+				state = 40
+			end
+		elseif state == 40 then
+			state = 51
+		elseif state == 41 then
+			r2_11 = t10_502_1[2]
+			r3_7 = t10_502_1[3]
+			state = 42
+		elseif state == 42 then
+			if r2_11.Parent then
+				state = 46
+			else
+				state = 43
+			end
+		elseif state == 43 then
+			upv12.dribbleCharges[r2_11] = nil
+			t43_563_1 = table.pack(f_1())
+			if t43_563_1[1] then
+				state = 45
+			else
+				state = 44
+			end
+		elseif state == 44 then
+			state = 51
+		elseif state == 45 then
+			r2_11 = t43_563_1[2]
+			r3_7 = t43_563_1[3]
+			state = 42
+		elseif state == 46 then
+			r8_4 = r6_3 - r3_7.startedAt
+			if r3_7.ended then
+				state = 48
+			else
+				state = 47
+			end
+		elseif state == 47 then
+			if upv6[179] < r8_4 then
+				state = 49
+			else
+				state = 39
+			end
+		elseif state == 48 then
+			if r8_4 > 3 then
+				state = 49
+			else
+				state = 39
+			end
+		elseif state == 49 then
+			upv12.dribbleCharges[r2_11] = nil
+			t15_652_1 = table.pack(f_1())
+			if t15_652_1[1] then
+				state = 55
+			else
+				state = 50
+			end
+		elseif state == 50 then
+			state = 51
+		elseif state == 51 then
+			f_1 = f_0
+			f_1 = (function(_, iterator, state, control) local resume = coroutine.wrap(function() coroutine.yield(); for key, value in iterator, state, control do coroutine.yield(true, key, value) end end); resume(); return resume end)(nil, upv10, nil, nil)
+			state = 52
+		elseif state == 52 then
+			t163_626_1 = table.pack(f_1())
+			if t163_626_1[1] then
+				state = 54
+			else
+				state = 53
+			end
+		elseif state == 53 then
+			state = 169
+		elseif state == 54 then
+			if upv13(r14, t163_626_1[2]) then
+				state = 171
+			else
+				state = 52
+			end
+		elseif state == 55 then
+			r2_11 = t15_652_1[2]
+			r3_7 = t15_652_1[3]
+			state = 42
+		elseif state == 56 then
+			r3_2 = t121_183_1[3]
+			r6_2 = upv8()
+			state = 57
+		elseif state == 57 then
+			if r3_2 ~= r6_2 then
+				state = 61
+			else
+				state = 58
+			end
+		elseif state == 58 then
+			t124_330_1 = table.pack(f_1())
+			if t124_330_1[1] then
+				state = 60
+			else
+				state = 59
+			end
+		elseif state == 59 then
+			state = 132
+		elseif state == 60 then
+			r3_2 = t124_330_1[3]
+			state = 151
+		elseif state == 61 then
+			upv9.Character = r3_2
+			if r8.GetSlidingUntil(r3_2) then
+				state = 130
+			else
+				state = 62
+			end
+		elseif state == 62 then
+			if r10.IsCharging(upv9) then
+				state = 96
+			else
+				state = 63
+			end
+		elseif state == 63 then
+			t121_440_1 = table.pack(f_1())
+			if t121_440_1[1] then
+				state = 65
+			else
+				state = 64
+			end
+		elseif state == 64 then
+			state = 77
+		elseif state == 65 then
+			r3_6 = t121_440_1[3]
+			state = 66
+		elseif state == 66 then
+			if r3_6 ~= upv8() then
+				state = 70
+			else
+				state = 67
+			end
+		elseif state == 67 then
+			t124_542_1 = table.pack(f_1())
+			if t124_542_1[1] then
+				state = 69
+			else
+				state = 68
+			end
+		elseif state == 68 then
+			state = 77
+		elseif state == 69 then
+			r3_6 = t124_542_1[3]
+			state = 66
+		elseif state == 70 then
+			upv9.Character = r3_6
+			if r8.GetSlidingUntil(r3_6) then
+				state = 75
+			else
+				state = 71
+			end
+		elseif state == 71 then
+			if r10.IsCharging(upv9) then
+				state = 72
+			else
+				state = 63
+			end
+		elseif state == 72 then
+			upv10[r3_6] = true
+			t130_594_1 = table.pack(f_1())
+			if t130_594_1[1] then
+				state = 74
+			else
+				state = 73
+			end
+		elseif state == 73 then
+			state = 77
+		elseif state == 74 then
+			r3_6 = t130_594_1[3]
+			state = 66
+		elseif state == 75 then
+			upv10[r3_6] = true
+			t132_557_1 = table.pack(f_1())
+			if t132_557_1[1] then
+				state = 95
+			else
+				state = 76
+			end
+		elseif state == 76 then
+			state = 77
+		elseif state == 77 then
+			f_1 = f_0
+			r6_6 = upv11:GetServerTimeNow()
+			f_1 = (function(_, iterator, state, control) local resume = coroutine.wrap(function() coroutine.yield(); for key, value in iterator, state, control do coroutine.yield(true, key, value) end end); resume(); return resume end)(nil, upv12.dribbleCharges, nil, nil)
+			state = 78
+		elseif state == 78 then
+			t10_656_1 = table.pack(f_1())
+			if t10_656_1[1] then
+				state = 80
+			else
+				state = 79
+			end
+		elseif state == 79 then
+			state = 90
+		elseif state == 80 then
+			r2_13 = t10_656_1[2]
+			r3_9 = t10_656_1[3]
+			state = 81
+		elseif state == 81 then
+			if r2_13.Parent then
+				state = 85
+			else
+				state = 82
+			end
+		elseif state == 82 then
+			upv12.dribbleCharges[r2_13] = nil
+			t43_690_1 = table.pack(f_1())
+			if t43_690_1[1] then
+				state = 84
+			else
+				state = 83
+			end
+		elseif state == 83 then
+			state = 90
+		elseif state == 84 then
+			r2_13 = t43_690_1[2]
+			r3_9 = t43_690_1[3]
+			state = 81
+		elseif state == 85 then
+			r8_6 = r6_6 - r3_9.startedAt
+			if r3_9.ended then
+				state = 87
+			else
+				state = 86
+			end
+		elseif state == 86 then
+			if upv6[179] < r8_6 then
+				state = 88
+			else
+				state = 78
+			end
+		elseif state == 87 then
+			if r8_6 > 3 then
+				state = 88
+			else
+				state = 78
+			end
+		elseif state == 88 then
+			upv12.dribbleCharges[r2_13] = nil
+			t15_741_1 = table.pack(f_1())
+			if t15_741_1[1] then
+				state = 94
+			else
+				state = 89
+			end
+		elseif state == 89 then
+			state = 90
+		elseif state == 90 then
+			f_1 = f_0
+			f_1 = (function(_, iterator, state, control) local resume = coroutine.wrap(function() coroutine.yield(); for key, value in iterator, state, control do coroutine.yield(true, key, value) end end); resume(); return resume end)(nil, upv10, nil, nil)
+			state = 91
+		elseif state == 91 then
+			t163_730_1 = table.pack(f_1())
+			if t163_730_1[1] then
+				state = 93
+			else
+				state = 92
+			end
+		elseif state == 92 then
+			state = 169
+		elseif state == 93 then
+			if upv13(r14, t163_730_1[2]) then
+				state = 171
+			else
+				state = 91
+			end
+		elseif state == 94 then
+			r2_13 = t15_741_1[2]
+			r3_9 = t15_741_1[3]
+			state = 81
+		elseif state == 95 then
+			r3_6 = t132_557_1[3]
+			state = 66
+		elseif state == 96 then
+			state = 97
+		elseif state == 97 then
+			upv10[r3_2] = true
+			t130_441_1 = table.pack(f_1())
+			if t130_441_1[1] then
+				state = 99
+			else
+				state = 98
+			end
+		elseif state == 98 then
+			state = 111
+		elseif state == 99 then
+			r3_2 = t130_441_1[3]
+			state = 100
+		elseif state == 100 then
+			if r3_2 ~= upv8() then
+				state = 104
+			else
+				state = 101
+			end
+		elseif state == 101 then
+			t124_546_1 = table.pack(f_1())
+			if t124_546_1[1] then
+				state = 103
+			else
+				state = 102
+			end
+		elseif state == 102 then
+			state = 111
+		elseif state == 103 then
+			r3_2 = t124_546_1[3]
+			state = 100
+		elseif state == 104 then
+			upv9.Character = r3_2
+			if r8.GetSlidingUntil(r3_2) then
+				state = 109
+			else
+				state = 105
+			end
+		elseif state == 105 then
+			if r10.IsCharging(upv9) then
+				state = 97
+			else
+				state = 106
+			end
+		elseif state == 106 then
+			t121_603_1 = table.pack(f_1())
+			if t121_603_1[1] then
+				state = 108
+			else
+				state = 107
+			end
+		elseif state == 107 then
+			state = 111
+		elseif state == 108 then
+			r3_2 = t121_603_1[3]
+			state = 100
+		elseif state == 109 then
+			upv10[r3_2] = true
+			t132_560_1 = table.pack(f_1())
+			if t132_560_1[1] then
+				state = 129
+			else
+				state = 110
+			end
+		elseif state == 110 then
+			state = 111
+		elseif state == 111 then
+			f_1 = f_0
+			r6_4 = upv11:GetServerTimeNow()
+			f_1 = (function(_, iterator, state, control) local resume = coroutine.wrap(function() coroutine.yield(); for key, value in iterator, state, control do coroutine.yield(true, key, value) end end); resume(); return resume end)(nil, upv12.dribbleCharges, nil, nil)
+			state = 112
+		elseif state == 112 then
+			t10_650_1 = table.pack(f_1())
+			if t10_650_1[1] then
+				state = 114
+			else
+				state = 113
+			end
+		elseif state == 113 then
+			state = 124
+		elseif state == 114 then
+			r2_5 = t10_650_1[2]
+			r3_4 = t10_650_1[3]
+			state = 115
+		elseif state == 115 then
+			if r2_5.Parent then
+				state = 119
+			else
+				state = 116
+			end
+		elseif state == 116 then
+			upv12.dribbleCharges[r2_5] = nil
+			t43_267_1 = table.pack(f_1())
+			if t43_267_1[1] then
+				state = 118
+			else
+				state = 117
+			end
+		elseif state == 117 then
+			state = 124
+		elseif state == 118 then
+			r2_5 = t43_267_1[2]
+			r3_4 = t43_267_1[3]
+			state = 115
+		elseif state == 119 then
+			r8_1 = r6_4 - r3_4.startedAt
+			if r3_4.ended then
+				state = 121
+			else
+				state = 120
+			end
+		elseif state == 120 then
+			if upv6[179] < r8_1 then
+				state = 122
+			else
+				state = 112
+			end
+		elseif state == 121 then
+			if r8_1 > 3 then
+				state = 122
+			else
+				state = 112
+			end
+		elseif state == 122 then
+			upv12.dribbleCharges[r2_5] = nil
+			t15_458_1 = table.pack(f_1())
+			if t15_458_1[1] then
+				state = 128
+			else
+				state = 123
+			end
+		elseif state == 123 then
+			state = 124
+		elseif state == 124 then
+			f_1 = f_0
+			f_1 = (function(_, iterator, state, control) local resume = coroutine.wrap(function() coroutine.yield(); for key, value in iterator, state, control do coroutine.yield(true, key, value) end end); resume(); return resume end)(nil, upv10, nil, nil)
+			state = 125
+		elseif state == 125 then
+			t163_401_1 = table.pack(f_1())
+			if t163_401_1[1] then
+				state = 127
+			else
+				state = 126
+			end
+		elseif state == 126 then
+			state = 169
+		elseif state == 127 then
+			if upv13(r14, t163_401_1[2]) then
+				state = 171
+			else
+				state = 125
+			end
+		elseif state == 128 then
+			r2_5 = t15_458_1[2]
+			r3_4 = t15_458_1[3]
+			state = 115
+		elseif state == 129 then
+			r3_2 = t132_560_1[3]
+			state = 100
+		elseif state == 130 then
+			upv10[r3_2] = true
+			t132_396_1 = table.pack(f_1())
+			if t132_396_1[1] then
+				state = 150
+			else
+				state = 131
+			end
+		elseif state == 131 then
+			state = 132
+		elseif state == 132 then
+			f_1 = f_0
+			r6_5 = upv11:GetServerTimeNow()
+			f_1 = (function(_, iterator, state, control) local resume = coroutine.wrap(function() coroutine.yield(); for key, value in iterator, state, control do coroutine.yield(true, key, value) end end); resume(); return resume end)(nil, upv12.dribbleCharges, nil, nil)
+			state = 133
+		elseif state == 133 then
+			t10_600_1 = table.pack(f_1())
+			if t10_600_1[1] then
+				state = 135
+			else
+				state = 134
+			end
+		elseif state == 134 then
+			state = 145
+		elseif state == 135 then
+			r2_12 = t10_600_1[2]
+			r3_8 = t10_600_1[3]
+			state = 136
+		elseif state == 136 then
+			if r2_12.Parent then
+				state = 140
+			else
+				state = 137
+			end
+		elseif state == 137 then
+			upv12.dribbleCharges[r2_12] = nil
+			t43_639_1 = table.pack(f_1())
+			if t43_639_1[1] then
+				state = 139
+			else
+				state = 138
+			end
+		elseif state == 138 then
+			state = 145
+		elseif state == 139 then
+			r2_12 = t43_639_1[2]
+			r3_8 = t43_639_1[3]
+			state = 136
+		elseif state == 140 then
+			r8_5 = r6_5 - r3_8.startedAt
+			if r3_8.ended then
+				state = 142
+			else
+				state = 141
+			end
+		elseif state == 141 then
+			if upv6[179] < r8_5 then
+				state = 143
+			else
+				state = 133
+			end
+		elseif state == 142 then
+			if r8_5 > 3 then
+				state = 143
+			else
+				state = 133
+			end
+		elseif state == 143 then
+			upv12.dribbleCharges[r2_12] = nil
+			t15_712_1 = table.pack(f_1())
+			if t15_712_1[1] then
+				state = 149
+			else
+				state = 144
+			end
+		elseif state == 144 then
+			state = 145
+		elseif state == 145 then
+			f_1 = f_0
+			f_1 = (function(_, iterator, state, control) local resume = coroutine.wrap(function() coroutine.yield(); for key, value in iterator, state, control do coroutine.yield(true, key, value) end end); resume(); return resume end)(nil, upv10, nil, nil)
+			state = 146
+		elseif state == 146 then
+			t163_692_1 = table.pack(f_1())
+			if t163_692_1[1] then
+				state = 148
+			else
+				state = 147
+			end
+		elseif state == 147 then
+			state = 169
+		elseif state == 148 then
+			if upv13(r14, t163_692_1[2]) then
+				state = 171
+			else
+				state = 146
+			end
+		elseif state == 149 then
+			r2_12 = t15_712_1[2]
+			r3_8 = t15_712_1[3]
+			state = 136
+		elseif state == 150 then
+			r3_2 = t132_396_1[3]
+			state = 151
+		elseif state == 151 then
+			r6_2 = upv8()
+			state = 57
+		elseif state == 152 then
+			state = 153
+		elseif state == 153 then
+			r6 = upv11:GetServerTimeNow()
+			f_1 = (function(_, iterator, state, control) local resume = coroutine.wrap(function() coroutine.yield(); for key, value in iterator, state, control do coroutine.yield(true, key, value) end end); resume(); return resume end)(nil, upv12.dribbleCharges, nil, nil)
+			state = 154
+		elseif state == 154 then
+			t10_192_1 = table.pack(f_1())
+			if t10_192_1[1] then
+				state = 156
+			else
+				state = 155
+			end
+		elseif state == 155 then
+			state = 166
+		elseif state == 156 then
+			r2_6 = t10_192_1[2]
+			r3_3 = t10_192_1[3]
+			state = 157
+		elseif state == 157 then
+			if r2_6.Parent then
+				state = 161
+			else
+				state = 158
+			end
+		elseif state == 158 then
+			upv12.dribbleCharges[r2_6] = nil
+			t43_271_1 = table.pack(f_1())
+			if t43_271_1[1] then
+				state = 160
+			else
+				state = 159
+			end
+		elseif state == 159 then
+			state = 166
+		elseif state == 160 then
+			r2_6 = t43_271_1[2]
+			r3_3 = t43_271_1[3]
+			state = 157
+		elseif state == 161 then
+			r8_2 = r6 - r3_3.startedAt
+			if r3_3.ended then
+				state = 163
+			else
+				state = 162
+			end
+		elseif state == 162 then
+			if upv6[179] < r8_2 then
+				state = 164
+			else
+				state = 154
+			end
+		elseif state == 163 then
+			if r8_2 > 3 then
+				state = 164
+			else
+				state = 154
+			end
+		elseif state == 164 then
+			upv12.dribbleCharges[r2_6] = nil
+			t15_446_1 = table.pack(f_1())
+			if t15_446_1[1] then
+				state = 172
+			else
+				state = 165
+			end
+		elseif state == 165 then
+			state = 166
+		elseif state == 166 then
+			f_1 = f_0
+			f_1 = (function(_, iterator, state, control) local resume = coroutine.wrap(function() coroutine.yield(); for key, value in iterator, state, control do coroutine.yield(true, key, value) end end); resume(); return resume end)(nil, upv10, nil, nil)
+			state = 167
+		elseif state == 167 then
+			t163_403_1 = table.pack(f_1())
+			if t163_403_1[1] then
+				state = 170
+			else
+				state = 168
+			end
+		elseif state == 168 then
+			state = 169
+		elseif state == 169 then
+			return
+		elseif state == 170 then
+			if upv13(r14, t163_403_1[2]) then
+				state = 171
+			else
+				state = 167
+			end
+		elseif state == 171 then
+			return
+		elseif state == 172 then
+			r2_6 = t15_446_1[2]
+			r3_3 = t15_446_1[3]
+			state = 157
+		end
+	end
+end
+
+return payload_fn_221
+end
+
+end)()
+-- New live adapter for recovered payloads. Adapter settings below are new defaults,
+-- not recovered original scalar upvalues. The geometry bodies are recovered code.
+local env=getgenv()
+local replicated=game:GetService('ReplicatedStorage')
+local players=game:GetService('Players')
+local player=players.LocalPlayer
+local modules={}
+local function resolve(path)
+    if modules[path]~=nil then return modules[path] end
+    local object=replicated
+    for name in path:gmatch('[^.]+') do object=object and object:FindFirstChild(name) end
+    assert(object and object:IsA('ModuleScript'),'Missing module '..path)
+    local value=require(object)
+    modules[path]=value
+    return value
+end
+local constants=builders.Constants()
+local actors=resolve('Modules.Characters.Actors')
+local motion=resolve('Modules.Characters.CharacterMotion')
+local renderer=resolve('Client.Gameplay.Ball.Renderer')
+local teams=resolve('Client.Gameplay.ActorTeams')
+local match=resolve('Modules.Gameplay.MatchSettings')
+local controls=resolve('Modules.Gameplay.Controls')
+local dodge=resolve('Client.Gameplay.Actions.Dodge')
+local slide=resolve('Modules.Actions.SlideTackle')
+local charge=resolve('Modules.Actions.ActionChargeState')
+local hitboxes=resolve('Modules.Gameplay.HitboxSettings')
+-- Resolve all indexed module names used in recovered scanner/action paths.
+for _,index in {50,102,133,185} do resolve(constants[index]) end
+assert(type(hitboxes.GetSegmentEnterAlpha)=='function','Hitbox segment API changed')
+assert(type(motion.GetPosition)=='function' and type(motion.GetVelocity)=='function','Motion API changed')
+assert(type(actors.GetAllCharacterModels)=='function','Actors API changed')
+local old=env.KaliRecoveredAutoDribble
+local savedDribbleSettings=old and table.clone(old.Settings)
+if old and old.Destroy then old.Destroy() end
+local settings={AutoDribble=true,AutoDribbleAsGoalkeeper=true,ScanRange=28,ReactionLeadSeconds=0.02,
+    LookaheadExtraSeconds=0.02,FixedLeadSeconds=0.01,RewindSeconds=0.05,BodyPadding=0.1}
+if savedDribbleSettings then for k,v in savedDribbleSettings do if type(settings[k])==type(v)then settings[k]=v end end end
+local lifecycle={Running=true}
+local runtime={dribbleCharges={},dribblePing=0,dribblePingAt=os.clock()}
+local timers={dribble=0,dribbleScan=0,unequip=0}
+local actorContext={}
+local threats={}
+local stats={steps=0,actions=0,accepted=0,slideChecks=0,slideThreats=0,chargeChecks=0,chargeThreats=0,events=0,errors={}}
+local connections={}
+local destroyed=false
+local function character()return player.Character end
+local function root()
+    local model=character()
+    return model and model:FindFirstChild('HumanoidRootPart')
+end
+local function possession()
+    if not character() then return false end
+    return renderer.IsBoundBallOwnedBy(player.UserId) or renderer.GetBallOwnedBy(player.UserId)~=nil
+end
+local dribblePriority=(function()
+-- Auto Dribble protects an ordinary ground shot, but yields committed combos.
+return function(c)
+ local function active(key)
+  local feature=c.Env[key]
+  return feature and type(feature.IsActive)=='function'and feature.IsActive()
+ end
+ return function()
+  local pass=c.Env.ForbiddenPassAssist
+  if pass and pass.IsActive()then return false,'pass or catch owns input'end
+  if c.Pass.IsCharging()then return false,'native pass charging'end
+  if active('ForbiddenReboundAssist')then return false,'wall rebound'end
+  if active('ForbiddenDribbleTrick')then return false,'Q / Dribble trick'end
+  if active('ForbiddenShotFeints')then return false,'manual fake shot'end
+  if active('ForbiddenAutoVolley')then return false,'incoming Auto Volley'end
+  local shot=c.Env.KaliRecoveredShotAim
+  if shot and shot.IsOwnVolleyCombo and shot.IsOwnVolleyCombo()then return false,'Q / X combo'end
+  if c.Shoot.IsVolleyCharging()then return false,'native airborne charge'end
+  return true,'ready'
+ end
+end
+
+end)()({Env=env,Shoot=resolve('Client.Gameplay.Actions.Shoot'),Pass=resolve('Client.Gameplay.Actions.Pass')})
+local function gate()
+    local allowed,reason=dribblePriority()
+    stats.gateReason=reason
+    if not allowed then stats.priorityBlocks=(stats.priorityBlocks or 0)+1;return false end
+    local model=character()
+    local humanoid=model and model:FindFirstChildOfClass('Humanoid')
+    return lifecycle.Running and settings.AutoDribble and humanoid~=nil and humanoid.Health>0 and root()~=nil and possession()
+end
+local dribbleRecovery=(function()
+-- Bounded retry for transient native errors; never changes the user's toggle.
+return function(c)
+ local failures,nextAt=0,0
+ local api={}
+ function api.Ready()return c.Clock()>=nextAt end
+ function api.Reset()failures=0;nextAt=0 end
+ function api.Call(callback,...)
+  if not api.Ready()then return false,'retry pending' end
+  local ok,value=pcall(callback,...)
+  if ok then failures=0;return true,value end
+  failures+=1
+  nextAt=c.Clock()+math.min(.5,.05*2^math.min(failures-1,4))
+  c.Error(value,nextAt)
+  return false,value
+ end
+ return api
+end
+
+end)()({Clock=os.clock,Error=function(value,nextAt)
+ stats.errorTotal=(stats.errorTotal or 0)+1
+ stats.retryAt=nextAt;stats.lastError=tostring(value)
+ if #stats.errors>=8 then table.remove(stats.errors,1)end
+ stats.errors[#stats.errors+1]=stats.lastError
+end})
+local function protected(callback,...)return dribbleRecovery.Call(callback,...)end
+local function valid(model)
+    local humanoid=model:FindFirstChildOfClass('Humanoid')
+    local targetRoot=model:FindFirstChild('HumanoidRootPart')
+    local ownRoot=root()
+    return humanoid~=nil and humanoid.Health>0 and targetRoot~=nil and ownRoot~=nil and (targetRoot.Position-ownRoot.Position).Magnitude<=settings.ScanRange
+end
+local function velocity(model)return motion.GetVelocity(model) end
+local function delay(model)return motion.GetDisplayDelaySeconds(model) end
+local function body()
+    local part=assert(root(),'Local root missing')
+    local humanoid=character():FindFirstChildOfClass('Humanoid')
+    return {wide=part.Size.X*0.5,deep=part.Size.Z*0.5,high=part.Size.Y*0.5,
+        low=-(part.Size.Y*0.5+humanoid.HipHeight)}
+end
+local trajectory=builders.Trajectory({workspace})
+local sweep=builders.Sweep({{CFrame=CFrame.identity},trajectory,constants})
+local slideThreat=builders.SlideThreat({constants,table.clone,velocity,sweep})
+local chargeMinimum=builders.ChargeMinimum({resolve,constants})
+local kickGeometry=builders.KickGeometry({{},settings.BodyPadding,constants,{CFrame=CFrame.identity}})
+local chargeThreat=builders.ChargeThreat({resolve,motion.GetPosition,runtime,constants,
+    settings.LookaheadExtraSeconds,settings.FixedLeadSeconds,chargeMinimum,velocity,Vector3.new(1,0,1),
+    delay,settings.RewindSeconds,body,kickGeometry})
+local function trigger(kind,path)
+    local module=resolve(path)
+    local input=controls.CreateInput(kind)
+    assert(input,'Cannot create '..kind..' input')
+    stats.actions+=1
+    local began,accepted=pcall(module.HandleInputBegan,input,false)
+    local ended,endError=pcall(module.HandleInputEnded,input)
+    if not began then error(accepted)end
+    if not ended then error(endError)end
+    local active=dodge.IsDribbling()
+    stats.lastTrigger={at=os.clock(),inputAccepted=accepted==true,dribbling=active,
+        cooldown=controls.GetCooldownRemaining('Dribble'),owner=renderer.GetOwnedUserId()}
+    if active then stats.accepted+=1;stats.lastAcceptedAt=os.clock() end
+end
+local actionContext={runtime,resolve,root,character,constants,actorContext,
+    function()local model=character();return model and teams.GetCharacterTeamName(model)end,
+    valid,threats,timers,possession,settings,
+    function()local model=character();return model~=nil and match.IsGoalkeeperCharacter(model)end,
+    player,settings.LookaheadExtraSeconds,delay,workspace,
+    function(...)
+        stats.slideChecks+=1
+        local arguments=table.pack(...)
+        arguments[7]+=settings.ReactionLeadSeconds
+        local result=slideThreat(table.unpack(arguments,1,arguments.n))
+        if result then stats.slideThreats+=1 end
+        return result
+    end,
+    function(...)
+        stats.chargeChecks+=1
+        local arguments=table.pack(...)
+        arguments[5]+=settings.ReactionLeadSeconds
+        local result=chargeThreat(table.unpack(arguments,1,arguments.n))
+        if result then stats.chargeThreats+=1 end
+        return result
+    end,protected,trigger}
+local act=builders.Action(actionContext)
+local scanner=builders.Scanner({settings,lifecycle,gate,timers,resolve,constants,
+    actors.GetAllCharacterModels,character,actorContext,threats,workspace,runtime,act})
+local threatEvent=builders.ThreatEvent({lifecycle,settings,constants,character,runtime,threats,gate,act})
+-- New native-state bridge. The broken original223 decompilation is excluded.
+local function chargeChanged(actor,charging)
+    local model=typeof(actor)=='Instance'and actor:IsA('Model')and actor or actor and actor.Character
+    if not model or model==character()then return end
+    local record=runtime.dribbleCharges[model]
+    if charging then
+        if not record or record.ended then
+            runtime.dribbleCharges[model]={startedAt=workspace:GetServerTimeNow(),ended=false,fallback=true}
+        end
+        threats[model]=true
+    elseif record then
+        record.ended=true;record.sawChargeOff=true;record.fallback=nil
+    end
+    threatEvent(model,charging)
+end
+local function connect(signal,callback)
+    connections[#connections+1]=signal:Connect(function(...)
+        if lifecycle.Running and settings.AutoDribble then stats.events+=1;protected(callback,...) end
+    end)
+end
+connect(slide.SlidingUntilChanged.Event,threatEvent)
+connect(charge.StateChanged.Event,chargeChanged)
+local api={Settings=settings,Stats=stats,Runtime=runtime,Version="2026-12-02-r51-dribble-input-cleanup"}
+function api.ValidateBindings()
+    local ownRoot=root()
+    assert(ownRoot,'Local root missing')
+    local target
+    for _,model in actors.GetAllCharacterModels() do
+        local humanoid=model:FindFirstChildOfClass('Humanoid')
+        if model~=character() and humanoid and humanoid.Health>0 and model:FindFirstChild('HumanoidRootPart') then target=model;break end
+    end
+    assert(target,'No other live character available for diagnostics')
+    local targetRoot=target:FindFirstChild('HumanoidRootPart')
+    local now=workspace:GetServerTimeNow()
+    -- Synthetic timing/charge inputs exercise recovered math against real game
+    -- modules. No input/action is sent; the previous research record is restored.
+    local slideOK,slideResult=pcall(slideThreat,slide,hitboxes,targetRoot,ownRoot,
+        now+slide.Constants.TotalMotionSeconds-0.3,now,0.4,delay(target),delay(target)+0.1)
+    local previous=runtime.dribbleCharges[target]
+    runtime.dribbleCharges[target]={startedAt=now-1,ended=false,aim=targetRoot.CFrame.LookVector}
+    local chargeOK,chargeResult=pcall(chargeThreat,hitboxes,target,ownRoot,now,0.1)
+    runtime.dribbleCharges[target]=previous
+    return {slide={ok=slideOK,result=tostring(slideResult)},charge={ok=chargeOK,result=tostring(chargeResult)},
+        diagnosticInputs=true,gameActionsSent=false}
+end
+function api.Status()
+    local cacheCount=0;for _ in threats do cacheCount+=1 end
+    return {enabled=lifecycle.Running and settings.AutoDribble,destroyed=destroyed,
+        possession=possession(),steps=stats.steps,actions=stats.actions,accepted=stats.accepted,
+        slideChecks=stats.slideChecks,slideThreats=stats.slideThreats,chargeChecks=stats.chargeChecks,
+        chargeThreats=stats.chargeThreats,events=stats.events,errors=stats.errorTotal or 0,lastError=stats.lastError,retryAt=stats.retryAt,cachedTargets=cacheCount,gateReason=stats.gateReason,priorityBlocks=stats.priorityBlocks or 0,lastTrigger=stats.lastTrigger}
+end
+function api.SetEnabled(enabled)
+    assert(not destroyed,'Auto Dribble was unloaded')
+    settings.AutoDribble=enabled==true
+    dribbleRecovery.Reset()
+    table.clear(threats);table.clear(runtime.dribbleCharges)
+    timers.dribble=0;timers.dribbleScan=0;timers.unequip=0
+    print('[recovered-auto-dribble] '..(settings.AutoDribble and 'ON' or 'OFF'))
+end
+function api.Destroy()
+    if destroyed then return end
+    destroyed=true;lifecycle.Running=false;settings.AutoDribble=false
+    for _,connection in connections do connection:Disconnect() end
+    table.clear(connections);table.clear(threats);table.clear(runtime.dribbleCharges)
+    if env.KaliRecoveredAutoDribble==api then env.KaliRecoveredAutoDribble=nil end
+end
+env.KaliRecoveredAutoDribble=api
+local busy=false
+connections[#connections+1]=game:GetService('RunService').Heartbeat:Connect(function()
+    if busy or not lifecycle.Running or not settings.AutoDribble or not dribbleRecovery.Ready()then return end
+    busy=true;stats.steps+=1
+    protected(scanner,os.clock())
+    busy=false
+end)
+connections[#connections+1]=game:GetService('UserInputService').InputBegan:Connect(function(input,processed)
+    if env.ForbiddenUI then return end
+    if processed then return end
+    if input.KeyCode==Enum.KeyCode.F6 then api.SetEnabled(not settings.AutoDribble) end
+    if input.KeyCode==Enum.KeyCode.F7 then api.Destroy() end
+end)
+task.delay(3,function()if not destroyed then print('KALI_AUTO_DRIBBLE_STATUS '..game:GetService('HttpService'):JSONEncode(api.Status()))end end)
+print('[recovered-auto-dribble] Installed. F6 toggle; F7 unload. Ball ownership required.')
+return api
+
+end)()
+end
+
+
 local function normalizeInterfaceSettings(input,resetHeld)
  local out=table.clone(input or{})
  if type(out['keeper.enabled'])~='boolean'and type(out['keeper.AutoGoalkeeper'])=='boolean'then out['keeper.enabled']=out['keeper.AutoGoalkeeper']end
  if resetHeld then
-  for id,key in {keeper='keeper.enabled',dive='dive.enabled',stamina='stamina.enabled'}do
+  for id,key in {keeper='keeper.enabled',dive='dive.enabled',stamina='stamina.enabled',dribble='dribble.enabled'}do
    if out['bindmode.'..id]=='Hold'then out[key]=false elseif out['bindmode.'..id]=='Always'then out[key]=true end
   end
  end
@@ -7114,10 +12708,10 @@ local Stats = game:GetService("Stats")
 local LP = Players.LocalPlayer
 
 local VERSION = "3.0"
-local GUI_NAME = "ForbiddenVikiR36KALIGKKeeperOnlyUI"
-local HUD_NAME = "ForbiddenVikiR36KALIGKKeeperOnlyHUD"
-local PREF_PATH = "ForbiddenVikiR36KALIGKKeeperOnly/vesper-ui.json"
-local CONFIG_DIR = "ForbiddenVikiR36KALIGKKeeperOnly/configs"
+local GUI_NAME = "ForbiddenVikiR55UI"
+local HUD_NAME = "ForbiddenVikiR55HUD"
+local PREF_PATH = "ForbiddenVikiR55/vesper-ui.json"
+local CONFIG_DIR = "ForbiddenVikiR55/configs"
 local WHITE = Color3.new(1, 1, 1)
 local BLACK = Color3.new(0, 0, 0)
 
@@ -7874,7 +13468,7 @@ local function keyName(k)
 	if type(k) ~= "string" or k == "" or k == "None" or k == "Unknown" or k == "none" then return "—" end
 	return KEYNAMES[k] or k
 end
-local BINDS={{id="ui.menuKey",title="Открыть меню"},{id="bind.keeper",title="Auto Goalkeeper",toggle="keeper.enabled",mode="bindmode.keeper"},{id="bind.dive",title="Dive Aimbot",toggle="dive.enabled",mode="bindmode.dive"}}
+local BINDS={{id="bind.dribble",title="AutoDribble",toggle="dribble.enabled",mode="bindmode.dribble"},{id="ui.menuKey",title="Открыть меню"},{id="bind.keeper",title="Auto Goalkeeper",toggle="keeper.enabled",mode="bindmode.keeper"},{id="bind.dive",title="Dive Aimbot",toggle="dive.enabled",mode="bindmode.dive"},{id="bind.stamina",title="Бесконечная стамина",toggle="stamina.enabled",mode="bindmode.stamina"}}
 local function bindTitle(id)
 	for _, b in ipairs(BINDS) do if b.id == id then return b.title end end
 	return id
@@ -8424,7 +14018,7 @@ local logoGlow = new("UIStroke", { Thickness = 0, Transparency = 0.5, Parent = l
 paint(logoGlow, "Color", "accent")
 local brand = text(side, "Forbidden Viki", 15, FONT.black, "white", { Position = UDim2.fromOffset(56, 15), Size = UDim2.new(1, -60, 0, 22) })
 paint(brand, "TextColor3", "text")
-local brandSub=text(side, "Вратарь / R36 FIX", 11, FONT.semi, "muted", { Position = UDim2.fromOffset(56, 36), Size = UDim2.new(1, -74, 0, 16) })
+local brandSub=text(side, "Вратарь / R55", 11, FONT.semi, "muted", { Position = UDim2.fromOffset(56, 36), Size = UDim2.new(1, -74, 0, 16) })
 
 local nav = new("ScrollingFrame", { Parent = side, Position = UDim2.fromOffset(10, 72), Size = UDim2.new(1, -20, 1, -144),
 	BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 0, CanvasSize = UDim2.new(), ScrollingDirection = Enum.ScrollingDirection.Y })
@@ -8662,10 +14256,12 @@ end
 
 local FEATURES={
  keeper={bind="bind.keeper",title="Auto Goalkeeper",toggle="keeper.enabled",icon="shield",page="goalkeeper"},
- dive={bind="bind.dive",title="Dive Aimbot",toggle="dive.enabled",icon="target",page="goalkeeper"}}
-local FEATURE_ORDER={"keeper","dive"}
+ dive={bind="bind.dive",title="Dive Aimbot",toggle="dive.enabled",icon="target",page="goalkeeper"},
+ dribble={bind="bind.dribble",title="AutoDribble",toggle="dribble.enabled",icon="shield",page="movement"},
+ stamina={bind="bind.stamina",title="Бесконечная стамина",toggle="stamina.enabled",icon="plus",page="movement"}}
+local FEATURE_ORDER={"keeper","dive","stamina","dribble"}
 local treeBranches={}
-local branchFor={keeper='Вратарь',dive='Ручной Dive'}
+local branchFor={keeper='Вратарь',dive='Ручной Dive',stamina='Стамина',dribble='AutoDribble'}
 local function treeBranch(page,id)
  local title=branchFor[id]or'Настройки'
  local key=page.id..title
@@ -8947,6 +14543,14 @@ local UNIT_LABELS = { percent = "Проценты (%)", raw = "Единицы с
 
 --------------------------------------------------------------------------------
 -- Forbidden controls
+ do
+ local page=Page("movement","Stamina","Бесконечная стамина","motion","ИГРА")
+ FeatureCard(page,"stamina")
+ local _,a=FeatureCard(page,"dribble")
+ a:toggle({key="dribble.keeper",label="Разрешить за вратаря"})
+ a:slider({key="dribble.range",label="Радиус обнаружения угроз",min=5,max=50,step=1,suffix=" studs"})
+ a:label("Реагирует на угрозу отбора при владении мячом. Игровая перезарядка и блокировки сохраняются.")
+ end
  do
  local page=Page("goalkeeper","Goalkeeper","Автоматический вратарь и позиционирование","shield","ИГРА")
  local _,a=FeatureCard(page,"keeper")
@@ -9327,7 +14931,7 @@ do
 			pulse = (math.sin(now * 2.2) + 1) / 2
 			logoGlow.Thickness = 1 + pulse * 3
 			logoGlow.Transparency = 0.35 + pulse * 0.5
-			if mbGlow then mbGlow.Thickness = 2 + pulse * 4 end
+			mbGlow.Thickness = 2 + pulse * 4
 		end
 	end)
 end
@@ -9686,12 +15290,14 @@ end
 
 local env=getgenv()
 local keeper=assert(env.KaliRecoveredKeeper,'Viki: keeper missing')
+local dribble=assert(env.KaliRecoveredAutoDribble,'Viki: dribble missing')
+local stamina=assert(env.KaliRecoveredStamina,'Viki: stamina missing')
 local dive=assert(env.ForbiddenDiveAim,'Viki: Dive Aimbot missing')
-local settingsPath='ForbiddenVikiR36KALIGKKeeperOnly/settings.json'
-local values={['keeper.enabled']=true,['dive.enabled']=true,
+local settingsPath='ForbiddenVikiR55/settings.json'
+local values={['dribble.enabled']=true,['dribble.keeper']=true,['dribble.range']=28,['bind.dribble']='',['bindmode.dribble']='Toggle',['keeper.enabled']=true,['stamina.enabled']=true,['dive.enabled']=true,
  ['dive.coverVolley']=true,['dive.fov']=180,['dive.range']=65,
- ['bind.keeper']='',['bind.dive']='',
- ['bindmode.keeper']='Toggle',['bindmode.dive']='Toggle',
+ ['bind.keeper']='',['bind.dive']='',['bind.stamina']='',
+ ['bindmode.keeper']='Toggle',['bindmode.dive']='Toggle',['bindmode.stamina']='Toggle',
  ['ui.menuKey']='Insert',['bind.unload']=''}
 for key,value in keeper.Settings do values['keeper.'..key]=value end
 values['keeper.enabled']=keeper.Settings.AutoGoalkeeper
@@ -9714,7 +15320,7 @@ local ui
 local function save()
  if type(writefile)~='function'then return end
  pcall(function()
-  if type(makefolder)=='function'then pcall(makefolder,'ForbiddenVikiR36KALIGKKeeperOnly')end
+  if type(makefolder)=='function'then pcall(makefolder,'ForbiddenVikiR55')end
   writefile(settingsPath,game:GetService('HttpService'):JSONEncode({version=1,settings=values}))
  end)
 end
@@ -9723,6 +15329,10 @@ local function changed(key,value)
  values[key]=value
  if key=='keeper.enabled'or key=='keeper.AutoGoalkeeper'then
   values['keeper.enabled']=value;values['keeper.AutoGoalkeeper']=value;keeper.SetEnabled(value)
+ elseif key=='dribble.enabled'then dribble.SetEnabled(value)
+ elseif key=='dribble.keeper'then dribble.Settings.AutoDribbleAsGoalkeeper=value
+ elseif key=='dribble.range'then dribble.Settings.ScanRange=math.clamp(value,5,50)
+ elseif key=='stamina.enabled'then stamina.SetEnabled(value)
  elseif key=='dive.enabled'then dive.SetEnabled(value)
  elseif key=='dive.coverVolley'then dive.Settings.CoverVolley=value
  elseif key=='dive.fov'then dive.Settings.DiveAimFov=math.clamp(value,30,360)
@@ -9748,7 +15358,7 @@ local function unload()
  if unloaded then return end;unloaded=true
  save()
  if destroyInterface then destroyInterface()end
- dive.Destroy();keeper.Destroy()
+ dive.Destroy();keeper.Destroy();stamina.Destroy();dribble.Destroy()
  if env.ForbiddenUI==ui then env.ForbiddenUI=nil end
  if env.KaliVesperUI==ui then env.KaliVesperUI=nil end
  env.ForbiddenViki=nil
@@ -9769,7 +15379,7 @@ ui=createModernInterface({Load=function()return{settings=values}end,Defaults=def
 env.ForbiddenUI=ui;env.KaliVesperUI=ui
 function ui.RestoreSettings(snapshot)restore(snapshot)end
 function ui.ApplySetting(key,value)changed(key,value);ui:SetSettings(values);save()end
-env.ForbiddenViki={Version='2026-11-30-viki-r36 kali gk-close-fix',UI=ui,Keeper=keeper,Dive=dive,Destroy=unload}
+env.ForbiddenViki={Version='2026-11-30-viki-r55',UI=ui,Keeper=keeper,Dive=dive,Stamina=stamina,Dribble=dribble,Destroy=unload}
 local originalDestroy=ui.Destroy
 destroyInterface=function()
  if env.ForbiddenUI==ui then env.ForbiddenUI=nil end
@@ -9782,11 +15392,13 @@ task.spawn(function()
   local status=keeper.Status()
   ui:SetFeatureStatus('keeper',status.isKeeper and(status.enabled and'Вратарь активен'or'Выключено')or'Нужна роль вратаря')
   ui:SetFeatureStatus('dive',dive.Settings.DiveAimbot and'Наведение подключено'or'Выключено')
+  ui:SetFeatureStatus('dribble',dribble.Status().enabled and'Включено'or'Выключено')
+  ui:SetFeatureStatus('stamina',stamina.Status().enabled and'Включено'or'Выключено')
   task.wait(.4)
  end
 end)
 save()
-print('FORBIDDEN_VIKI_R36 KALI GK_READY; Insert menu')
+print('FORBIDDEN_VIKI_R49_READY; Insert menu')
 return env.ForbiddenViki
 
 end,
