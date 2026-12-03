@@ -1,4 +1,4 @@
--- Forbidden Viki R66: goalkeeper jump lifecycle, stamina, AutoDribble and isolated interface input.
+-- Forbidden Viki R67: precise carrier Dive aim, goalkeeper, stamina and AutoDribble.
 
 local env=getgenv()
 local function preflight()
@@ -220,7 +220,7 @@ return api
 end)()
 end
 
-if not getgenv().KaliRecoveredKeeper or getgenv().KaliRecoveredKeeper.Version~='2026-12-03-r66-jump-lifecycle' then
+if not getgenv().KaliRecoveredKeeper or getgenv().KaliRecoveredKeeper.Version~='2026-12-03-r67-carrier-dive-aim' then
 (function()
 local createKeeper=(function()
 local construct=(function()
@@ -2820,6 +2820,32 @@ end)()
     end;
     local function selectDiveDirection95(K)
         local n,I=keeperHelper4(K.targetPosition-K.root.Position,K.context.forward),keeperHelper4(K.rootCF.LookVector);
+        if (context.Settings).KeeperCarrierSilentAim~=false and (context.Settings).KeeperStyle~="Legit"then
+            local direction,aimed=n,nil;
+            -- Refine only within the existing native contact window. The same
+            -- carrier body, trajectory, obstruction and own-goal tests apply.
+            for attempt=1,3 do
+                if not keeperHelper90(direction,K.context)then break end;
+                local choice,name,best=nil,nil,-math.huge;
+                for _,label in j do
+                    local candidate=Modules.Dive.GetDirectionChoiceByName(label);
+                    local score=Modules.Dive.GetWorldDirection(candidate,K.cameraCF,I):Dot(direction);
+                    if score>best then choice,name,best=candidate,label,score end;
+                end;
+                if not choice then break end;
+                local right=Vector3.new(-direction.Z,0,direction.X);
+                local forward=keeperHelper4(direction*choice.Forward-right*choice.Right,I);
+                local basis=CFrame.lookAt(K.cameraCF.Position,K.cameraCF.Position+forward);
+                local plan={kind="DIVE",name=name,choice=choice,direction=direction,origin=K.rootCF,delay=0,basis=basis};
+                local contact,point=keeperHelper92(K,plan);
+                if not contact or not keeperHelper93(K,direction,point)or not keeperHelper94(K,plan,contact)then break end;
+                plan.score=contact;aimed=plan;
+                local nextDirection=keeperHelper4(K.targetPosition+K.targetVelocity*contact-K.root.Position,direction);
+                if nextDirection:Dot(direction)>.999999 then break end;
+                direction=nextDirection;
+            end;
+            if aimed then return aimed end;
+        end;
         local iy;
         for Ty,ly in j,nil,nil do 
             Ty=Modules.Dive.GetDirectionChoiceByName(ly);
@@ -2847,7 +2873,7 @@ return function(c)
   local dive=c.Dive
   local run,choice,world=dive.Run,dive.GetDirectionChoice,dive.GetWorldDirection
   local called=false
-  local camera=frame.cameraCF
+  local camera=plan.basis or frame.cameraCF
   local choose=function(move,view,look,...)
    if typeof(move)=='Vector3'and move.Magnitude>.001 and move.Unit:Dot(plan.direction)>.9999 then return plan.choice end
    return choice(move,view,look,...)
@@ -3667,7 +3693,7 @@ local inputBridge=createKeeperInputBridge({
  end,
 })
 
-local api={Settings=settings,Controller=controller,Errors=errors,Version='2026-12-03-r66-jump-lifecycle'}
+local api={Settings=settings,Controller=controller,Errors=errors,Version='2026-12-03-r67-carrier-dive-aim'}
 function api.Status()
  return{decision=nativeState.lastDecision,trajectoryRelocks=nativeState.trajectoryRelocks or 0,latchedCatches=nativeState.latchedCatches or 0,
   runtimeError=nativeState.lastRuntimeError,recoveryError=nativeState.lastRecoveryError,
@@ -13008,8 +13034,8 @@ local Stats = game:GetService("Stats")
 local LP = Players.LocalPlayer
 
 local VERSION = "3.0"
-local GUI_NAME = "ForbiddenVikiR66UI"
-local HUD_NAME = "ForbiddenVikiR66HUD"
+local GUI_NAME = "ForbiddenVikiR67UI"
+local HUD_NAME = "ForbiddenVikiR67HUD"
 local PREF_PATH = "ForbiddenVikiR60/vesper-ui.json"
 local CONFIG_DIR = "ForbiddenVikiR60/configs"
 local WHITE = Color3.new(1, 1, 1)
@@ -14334,7 +14360,7 @@ local logoGlow = new("UIStroke", { Thickness = 0, Transparency = 0.5, Parent = l
 paint(logoGlow, "Color", "accent")
 local brand = text(side, "Forbidden Viki", 15, FONT.black, "white", { Position = UDim2.fromOffset(56, 15), Size = UDim2.new(1, -60, 0, 22) })
 paint(brand, "TextColor3", "text")
-local brandSub=text(side, "Вратарь / R66", 11, FONT.semi, "muted", { Position = UDim2.fromOffset(56, 36), Size = UDim2.new(1, -74, 0, 16) })
+local brandSub=text(side, "Вратарь / R67", 11, FONT.semi, "muted", { Position = UDim2.fromOffset(56, 36), Size = UDim2.new(1, -74, 0, 16) })
 
 local nav = new("ScrollingFrame", { Parent = side, Position = UDim2.fromOffset(10, 72), Size = UDim2.new(1, -20, 1, -144),
 	BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 0, CanvasSize = UDim2.new(), ScrollingDirection = Enum.ScrollingDirection.Y })
@@ -15772,7 +15798,7 @@ ui=createModernInterface({Load=function()return{settings=values}end,Defaults=def
 env.ForbiddenUI=ui;env.KaliVesperUI=ui
 function ui.RestoreSettings(snapshot)restore(snapshot)end
 function ui.ApplySetting(key,value)changed(key,value);ui:SetSettings(values);save()end
-env.ForbiddenViki={Version='2026-12-03-viki-r66',UI=ui,Keeper=keeper,Dive=dive,Stamina=stamina,Dribble=dribble,Destroy=unload}
+env.ForbiddenViki={Version='2026-12-03-viki-r67',UI=ui,Keeper=keeper,Dive=dive,Stamina=stamina,Dribble=dribble,Destroy=unload}
 local originalDestroy=ui.Destroy
 destroyInterface=function()
  if env.ForbiddenUI==ui then env.ForbiddenUI=nil end
@@ -15791,7 +15817,7 @@ task.spawn(function()
  end
 end)
 save()
-print('FORBIDDEN_VIKI_R66_READY; Insert menu')
+print('FORBIDDEN_VIKI_R67_READY; Insert menu')
 return env.ForbiddenViki
 
 end,
