@@ -1,4 +1,4 @@
--- Forbidden Viki R68: carrier contact, goalkeeper, stamina and AutoDribble.
+-- Forbidden Viki R59: goalkeeper, Dive assist, stamina and AutoDribble.
 
 local env=getgenv()
 local function preflight()
@@ -33,8 +33,8 @@ end
 
 local function snapshot()
  local saved=env.ForbiddenUI and env.ForbiddenUI.GetSettings and env.ForbiddenUI.GetSettings()
- if type(readfile)=='function'and type(isfile)=='function'and isfile('ForbiddenVikiR60/settings.json')then
-  local ok,data=pcall(function()return game:GetService('HttpService'):JSONDecode(readfile('ForbiddenVikiR60/settings.json'))end)
+ if type(readfile)=='function'and type(isfile)=='function'and isfile('ForbiddenVikiR59/settings.json')then
+  local ok,data=pcall(function()return game:GetService('HttpService'):JSONDecode(readfile('ForbiddenVikiR59/settings.json'))end)
   if ok and type(data)=='table'then saved=data.settings or data end
  end
  return type(saved)=='table'and table.clone(saved)or nil
@@ -85,7 +85,7 @@ return function(c)
 end
 
 end)()
-return startFamily({Env=env,Variant='R60',Profile='ForbiddenVikiR60',Preflight=preflight,Snapshot=snapshot,
+return startFamily({Env=env,Variant='R59',Profile='ForbiddenVikiR59',Preflight=preflight,Snapshot=snapshot,
 Retire=function(previous)
  if previous and previous.Active then previous.Active.Destroy()end
 -- Repair the retired recovery TEST's known malformed Protect binding before
@@ -220,7 +220,7 @@ return api
 end)()
 end
 
-if not getgenv().KaliRecoveredKeeper or getgenv().KaliRecoveredKeeper.Version~='2026-12-03-r68-carrier-contact' then
+if not getgenv().KaliRecoveredKeeper or getgenv().KaliRecoveredKeeper.Version~='2026-12-02-r59-position-and-commit' then
 (function()
 local createKeeper=(function()
 local construct=(function()
@@ -247,7 +247,7 @@ return function()
         Input=l;
     else 
         Input=l;end;
-    local l,x={Dive="Modules.Actions.GoalkeeperDive",Dash="Modules.Actions.ActionMotion",Assist="Modules.Actions.GoalkeeperDiveAssist",Actions="Modules.Actions.ActionCommands",Protocol="Modules.Actions.ActionRemoteProtocol",Locks="Modules.Actions.ActionLocks",Contacts="Modules.Actions.GoalkeeperActions",Physics="Modules.Ball.Physics",Carry="Modules.Ball.Carry",Hitboxes="Modules.Gameplay.HitboxSettings",Prediction="Modules.Gameplay.GoalkeeperPrediction",Match="Modules.Gameplay.MatchSettings",Controllers="Modules.Characters.CharacterControllers",Grounding="Modules.Characters.Grounding",Ragdoll="Modules.Characters.Ragdoll",Renderer="Client.Gameplay.Ball.Renderer",Teams="Client.Gameplay.ActorTeams",Practice="Client.Gameplay.PracticeSession",Movement="Client.Gameplay.Player.Movement",Presentation="Client.Gameplay.Actions.GoalkeeperDivePresentation",Slide="Client.Gameplay.Actions.SlideTackleInput",Dodge="Client.Gameplay.Actions.Dodge",Freeze="Client.Gameplay.KickoffFreeze",Replay="Client.Gameplay.Replay.GoalReplay",Clock="Client.Player.CharacterMotionSmoothing",Keybinds="Modules.Gameplay.Keybinds",Role="Client.Gameplay.Player.GoalkeeperRole",Actors="Modules.Characters.Actors",Motion="Modules.Characters.CharacterMotion",Combat="Modules.Characters.CombatHitboxes",Dribble="Modules.Actions.Dodge",Flick="Modules.Actions.RainbowFlick",VolleyLock="Modules.Ball.VolleyLockOn"},{};
+    local l,x={Dive="Modules.Actions.GoalkeeperDive",Dash="Modules.Actions.ActionMotion",Assist="Modules.Actions.GoalkeeperDiveAssist",Actions="Modules.Actions.ActionCommands",Protocol="Modules.Actions.ActionRemoteProtocol",Locks="Modules.Actions.ActionLocks",Contacts="Modules.Actions.GoalkeeperActions",Physics="Modules.Ball.Physics",Hitboxes="Modules.Gameplay.HitboxSettings",Prediction="Modules.Gameplay.GoalkeeperPrediction",Match="Modules.Gameplay.MatchSettings",Controllers="Modules.Characters.CharacterControllers",Grounding="Modules.Characters.Grounding",Ragdoll="Modules.Characters.Ragdoll",Renderer="Client.Gameplay.Ball.Renderer",Teams="Client.Gameplay.ActorTeams",Practice="Client.Gameplay.PracticeSession",Movement="Client.Gameplay.Player.Movement",Presentation="Client.Gameplay.Actions.GoalkeeperDivePresentation",Slide="Client.Gameplay.Actions.SlideTackleInput",Dodge="Client.Gameplay.Actions.Dodge",Freeze="Client.Gameplay.KickoffFreeze",Replay="Client.Gameplay.Replay.GoalReplay",Clock="Client.Player.CharacterMotionSmoothing",Keybinds="Modules.Gameplay.Keybinds",Role="Client.Gameplay.Player.GoalkeeperRole",Actors="Modules.Characters.Actors",Motion="Modules.Characters.CharacterMotion",Combat="Modules.Characters.CombatHitboxes",Dribble="Modules.Actions.Dodge",Flick="Modules.Actions.RainbowFlick",VolleyLock="Modules.Ball.VolleyLockOn"},{};
     appendPacked(x,0,Enum.KeyCode.W,Enum.KeyCode.A,Enum.KeyCode.S,Enum.KeyCode.D,Enum.KeyCode.Up,Enum.KeyCode.Down,Enum.KeyCode.Left,Enum.KeyCode.Right);
     local m,q,g,S,j,W,t,c,Constants,Modules,State={"Dive","Tackle","Dribble","Jump","RainbowFlick"},{"F","L","R","LF","RF"},{"F","L","R","LF","RF","B","LB","RB"},{Forward={"F"},Left={"L","LF"},Right={"R","RF"},["Left + Right"]={"L","R","LF","RF"}},{"F","LF","L","LB","RF","R","RB","B"},{0.05,0.1,0.2,0.3},{0.1,0.18,0.26},{0.05,0.1,0.15,0.2,0.25,0.3,0.4,0.5,0.6,0.7},{CoverageRange=65,CoverageMinimumDepth=3,CoverageLeadSeconds=0.1,CoverageMaximumLead=2,CoverageStartRadius=0.9,CoverageStopRadius=0.45,CoverageUpdateHz=20,UrgentShotSeconds=0.55,PlannerHz=12,CloseShotPlannerHz=30,SampleStep=0.01,PredictionHorizon=1.6,DetectionRange=100,GoalMarginSeconds=0.045,JumpQueueEstimate=0.05,JumpQueueTimeout=0.45,JumpDiveMinimumAge=0.07,JumpRetrySeconds=0.65,HomeDepth=8,HomeRadius=2.5,PositionDeadzone=0.65,SafeLateralReach=14,PositionResponseSeconds=0.14,PositionStartDeadzone=1.15,HomeStopRadius=1.25,TargetChangeDeadzone=0.2,TargetResponseSeconds=0.16,ManualReleaseGrace=0.18,CachedFrameMaxAge=0.12,MaxFinalCandidates=6,PlannerCostRatio=2,RuntimeErrorRetrySeconds=0.25,RuntimeErrorLimit=3,WaitForecastSeconds=0.35,WaitLaunchReserveSeconds=0.1,WaitContactOrderMarginSeconds=0.035,WaitMinimumSeconds=0.015,WaitUrgentGoalSeconds=0.25,LateCommitSeconds=0.35,LockContactMarginSeconds=0.15,CatchWindowSeconds=0.15,FlickContactLimit=0.18,InterceptMinimumClearance=0.1,TryDiveSeconds=0.4,MissMinimumSpeed=25,MissFrontStuds=3,LegitCommitSeconds=0.14,LegitCommitSpread=0.06,LegitReachSlack=2,LegitTravelMargin=0.055,LegitBounceGap=0.15,LegitWoodworkWide=6,LegitWoodworkHigh=4.5,LegitReboundSeconds=0.6,LegitReadSeconds=0.12,LegitReadFreshSeconds=0.3,LegitReadFloor=0,LegitReadFloorSpread=0.025,LegitBlindFloor=0.06,LegitBlindFloorSpread=0.05,LegitFloorSlider=0.22,LegitJumpLead=0.2,AssistReachLimit=9,RushRange=12,RushGoalDepth=28,RushStep=0.02,RushContactLimit=0.35,RushOutDepth=36,RushOutGap=7,RushOutLane=4,RushOutRetreat=6,RushOutZoneMargin=3,ClaimRange=17,ClaimSettleSeconds=0.5,ClaimDrift=7,ClaimHoldSeconds=0.3,ClaimSideReach=4,ClaimYawReach=0.25},{},{nextActionAt=0,nextJumpAt=0,nextPlanAt=0,coverageNextAt=0,manualActionUntil=0,manualUntil=0};
     State.queueEstimate=Constants.JumpQueueEstimate;
@@ -283,10 +283,11 @@ end
 end)()
     local function saveReserve(frame)return selectSaveReserve(frame,Constants.GoalMarginSeconds,Constants.SampleStep)end
     local makeTrajectoryRelock=(function()
--- Re-arm native correction for physical revisions, including same-time packets.
--- Retain native reach/yaw/gravity limits and pass the unmodified ball state.
+-- Re-arm the native correction only when the authoritative trajectory changes.
+-- The native closure otherwise keys only on FlightStartedAt. Keep all native
+-- reach/yaw/gravity limits and pass the actual, unmodified physics state.
 return function(c)
- local previous,world,revision,checked
+ local previous,world,revision,lastAt
  local native=c.Create(c.Read,c.Root)
  local function signature(s)
   if not s then return nil end
@@ -298,14 +299,13 @@ return function(c)
   for i=1,7 do if a[i]~=b[i]then return true end end
   return false
  end
- local function sample(s)
-  return s and {at=s.UpdatedAt,position=s.Position,velocity=s.Velocity,spin=s.Spin}
- end
- previous,world=c.Read();revision=signature(previous);checked=sample(previous)
+ previous,world=c.Read();revision=signature(previous)
  previous=previous and table.clone(previous)
  return function(controller,now)
   if not controller then return end
   local state,currentWorld=c.Read()
+  -- A delayed packet from the same flight must not reverse an active save.
+  -- A genuinely newer action is still processed even if its clock resets.
   if state and previous and currentWorld==world
    and (state.FlightStartedAt or state.StartedAt)==(previous.FlightStartedAt or previous.StartedAt)
    and state.ActionId==previous.ActionId
@@ -313,17 +313,19 @@ return function(c)
    and state.UpdatedAt<previous.UpdatedAt then return end
   local nextRevision=signature(state)
   local changed=different(revision,nextRevision)or currentWorld~=world
+  -- A corrected packet may retain every action identifier. Compare it with
+  -- the old physical forecast at exactly that packet's timestamp, not with
+  -- the previous position (which changes continuously during normal flight).
   local stamp=state and state.UpdatedAt
-  local sameSample=state and checked and checked.at==stamp and checked.position==state.Position
-   and checked.velocity==state.Velocity and checked.spin==state.Spin
-  if not changed and state and previous and type(stamp)=='number'and not sameSample then
-   checked=sample(state)
-   if type(previous.UpdatedAt)=='number'and stamp>=previous.UpdatedAt and stamp-previous.UpdatedAt<=.5 then
+  if not changed and state and previous and type(stamp)=='number'
+   and stamp~=previous.UpdatedAt and stamp~=lastAt then
+   lastAt=stamp
+   if type(previous.UpdatedAt)=='number'and stamp>=previous.UpdatedAt
+    and stamp-previous.UpdatedAt<=.5 then
     local ok,predicted=pcall(c.Predict,table.clone(previous),stamp,currentWorld,{})
     if ok and predicted and predicted.Position and predicted.Velocity then
      changed=(predicted.Position-state.Position).Magnitude>.5
       or(predicted.Velocity-state.Velocity).Magnitude>3
-      or typeof(predicted.Spin)=='Vector3'and typeof(state.Spin)=='Vector3'and(predicted.Spin-state.Spin).Magnitude>3
     end
    end
   end
@@ -335,8 +337,8 @@ return function(c)
    end,c.Root)
    if c.Changed then c.Changed()end
   end
-  if changed or state and(not previous or stamp~=previous.UpdatedAt)then
-   previous=state and table.clone(state);revision=nextRevision;world=currentWorld;checked=sample(state)
+  if changed or state and (not previous or stamp~=previous.UpdatedAt)then
+   previous=state and table.clone(state);revision=nextRevision;world=currentWorld
   end
   return native(controller,now)
  end
@@ -679,14 +681,14 @@ end)()({Clock=os.clock,Movement={
             E=keeperHelper4(z.Position-u.Position);
         else 
             local z=State.goalBasis[u];
-            if z and z.frame==u.CFrame and z.size==u.Size then 
+            if z and z.frame==u.CFrame then 
                 E=z.forward;
             else 
                 E=keeperHelper4(u.Size.X<u.Size.Z*0.5 and u.CFrame.RightVector or u.CFrame.LookVector);
                 local K=P.Position-u.Position;
                 E=if(if math.abs(keeperHelper1(K):Dot(E))<0.3 then if p then if p.Position then p.Position-u.Position else K else K else K):Dot(E)<0 then-E else E;
                 E=if z then if z.forward:Dot(E)<0 then-E else E else E;
-                State.goalBasis[u]={frame=u.CFrame,size=u.Size,forward=E};end;end;
+                State.goalBasis[u]={frame=u.CFrame,forward=E};end;end;
         return{goal=u,team=Z,forward=E,right=Vector3.new(-E.Z,0,E.X)};
     end;
     local function keeperHelper22(p,u)
@@ -806,8 +808,8 @@ end)()({Clock=os.clock,Movement={
         return o.movementSequence==b.movementSequence and o.actionId==b.actionId and o.flightStartedAt==b.flightStartedAt and o.radius==b.radius and o.blockedGoalTeam==b.blockedGoalTeam and o.lastKickerUserId==b.lastKickerUserId and o.lastPassType==b.lastPassType and o.lastKickerTeam==b.lastKickerTeam and o.lastKickKind==b.lastKickKind;
     end;
     local flightPacketChanged=(function()
--- Compare packets at the same physical time; include spin revisions in both the
--- early equality gate and memoization. An unchanged timestamp is not identity.
+-- Compare authoritative packets at the same physical time. Ordinary travel
+-- must not be mistaken for a deflection, and old packets must not re-arm plans.
 return function(frame,packet,predict)
  local old,new=frame.source,packet.state
  if not old or not new then return false end
@@ -815,18 +817,17 @@ return function(frame,packet,predict)
  local stamp,previous=new.UpdatedAt,old.UpdatedAt
  if type(stamp)~='number'or type(previous)~='number'then return false end
  if stamp<previous then return false end
- if stamp==previous and new.Position==old.Position and new.Velocity==old.Velocity and new.Spin==old.Spin then return false end
+ if stamp==previous and new.Position==old.Position and new.Velocity==old.Velocity then return false end
  local checked=frame.checkedPacket
- if checked and checked.at==stamp and checked.position==new.Position and checked.velocity==new.Velocity and checked.spin==new.Spin then return checked.changed end
+ if checked and checked.at==stamp and checked.position==new.Position and checked.velocity==new.Velocity then return checked.changed end
  local changed=stamp-previous>.5
  if not changed then
   local ok,expected=pcall(predict,table.clone(old),stamp,packet.world,{})
   if ok and expected and expected.Position and expected.Velocity then
    changed=(expected.Position-new.Position).Magnitude>.5 or(expected.Velocity-new.Velocity).Magnitude>3
-    or typeof(expected.Spin)=='Vector3'and typeof(new.Spin)=='Vector3'and(expected.Spin-new.Spin).Magnitude>3
   end
  end
- frame.checkedPacket={at=stamp,position=new.Position,velocity=new.Velocity,spin=new.Spin,changed=changed}
+ frame.checkedPacket={at=stamp,position=new.Position,velocity=new.Velocity,changed=changed}
  return changed
 end
 
@@ -1022,7 +1023,7 @@ return function(settings,frame,kind)
  local forward=delta:Dot(goal.forward)
  local lateral=math.abs(delta:Dot(goal.right))
  local nearby=(point-root).Magnitude<=range
- local goalThreatArea=forward>=0 and forward<=depth and lateral<=keeperHelper22(goal)+range*.25
+ local goalThreatArea=forward>=0 and forward<=depth and lateral<=goal.goal.Size.X*.5+range*.25
  if kind=='carrier'then
   if mode=='GoalOnly'or not settings.KeeperCloseRush then return false end
   if mode=='Close'then return nearby end
@@ -1062,7 +1063,7 @@ end)()
     end;
     local function keeperHelper42(Ty,ly,wy)
         local xy,my,qy=math.max(0,wy-ly.delay),ly.assist,Modules.Dive.Constants;
-        local gy,Sy,jy,Wy=Modules.Dive.GetDistance(Ty.character)+(my and my.ExtraDistance or 0),my and my.InitialVerticalVelocity or qy.InitialVerticalVelocity,my and my.Gravity or qy.GravityStudsPerSecondSquared,keeperHelper41(ly);
+        local gy,Sy,jy,Wy=qy.Distance+(my and my.ExtraDistance or 0),my and my.InitialVerticalVelocity or qy.InitialVerticalVelocity,my and my.Gravity or qy.GravityStudsPerSecondSquared,keeperHelper41(ly);
         qy,wy=Modules.Dive.GetTravel(xy*(my and my.TravelScale or 1),gy),math.max(Ty.floorY-ly.origin.Position.Y,Sy*xy+0.5*jy*xy*xy);
         return ly.origin+Wy*qy+Vector3.new(0,wy,0);
     end;
@@ -1298,7 +1299,7 @@ end)()
     end;
     local function keeperHelper54(gy,Sy)
         local jy=gy.lead or 0;
-        local Wy=Modules.Assist.GetAssist(jy>0 and gy.source or gy.state,gy.world,{CFrame=Sy.origin,Position=Sy.origin.Position,Parent=gy.character},Sy.direction,gy.at+Sy.delay-jy);
+        local Wy=Modules.Assist.GetAssist(jy>0 and gy.source or gy.state,gy.world,{CFrame=Sy.origin,Position=Sy.origin.Position},Sy.direction,gy.at+Sy.delay-jy);
         if not(Wy)then 
             return nil;end;
         Wy=table.clone(Wy);
@@ -1357,7 +1358,7 @@ end)()
         return Wy.name<ty.name;
     end;
     local function keeperHelper58(ty,cy,Cy)
-        local Fy,Dy,Ny,My=Modules.Hitboxes.AirReceive,Modules.Assist.Constants and Modules.Assist.Constants.MaximumExtraReachStuds,Modules.Dive.GetDistance(ty.character),Modules.Contacts.Constants.ContactPadding or 1.25;
+        local Fy,Dy,Ny,My=Modules.Hitboxes.AirReceive,Modules.Assist.Constants and Modules.Assist.Constants.MaximumExtraReachStuds,Modules.Dive.Constants.Distance,Modules.Contacts.Constants.ContactPadding or 1.25;
         local sy=keeperHelper2(Dy);
         if(if sy then Dy<0 else not sy)or not keeperHelper2(Ny)or Ny<0 or not keeperHelper2(My)then 
             return true;elseif My<0 then 
@@ -1414,7 +1415,7 @@ end)()
     end;
     local function selectDiveDirection59(cy,Cy,Fy)
         local Dy,Ny=Modules.Hitboxes.AirReceive,Modules.Assist.Constants or{};
-        local My,sy,Yy=Modules.Dive.GetDistance(cy.character)+(Ny.MaximumExtraReachStuds or 0),math.max(1.25,Modules.Contacts.Constants.ContactPadding or 1.25,cy.radius*2),Dy.CFrameOffset.Position;
+        local My,sy,Yy=Modules.Dive.Constants.Distance+(Ny.MaximumExtraReachStuds or 0),math.max(1.25,Modules.Contacts.Constants.ContactPadding or 1.25,cy.radius*2),Dy.CFrameOffset.Position;
         local Qy,Hy=Vector2.new(Dy.Size.X+sy,Dy.Size.Z+sy).Magnitude*0.5+Vector2.new(Yy.X,Yy.Z).Magnitude+Modules.Dive.Constants.SaveReachStuds+0.55+cy.movementVelocity.Magnitude*0.4,math.sin(math.rad(math.clamp(Ny.MaximumYawDegrees or 90,0,90)));
         if keeperHelper2(Qy)then 
             if keeperHelper2(My)then 
@@ -1767,7 +1768,7 @@ end)()
             q=Modules.Dive.GetDirectionChoiceByName(g);
             local S=(Yy.forward*q.Forward+Yy.right*q.Right).Unit;
             if keeperHelper70(Hy,S)or keeperHelper70(yy,S)then 
-                q=Modules.Dash.GetBoundaryClearedTravel(Ny.root,S,Modules.Dive.GetDistance(Ny.character),Ny.rootCF);
+                q=Modules.Dash.GetBoundaryClearedTravel(Ny.root,S,Modules.Dive.Constants.Distance,Ny.rootCF);
                 local Fy=Qy+S*q;
                 if(Fy-Yy.goal.Position):Dot(Yy.forward)>=Ly and(if _y then keeperHelper25(_y,Fy)else not _y)then 
                     local S=keeperHelper55(Ny,"DIVE",0,g,My,nil);
@@ -1785,7 +1786,7 @@ end)()
                 return S;end;
             return nil;end;
         local Fy=(Modules.Physics.GetStateAtTime(g.state,g.at+S.contact.time,g.world,{}).Position-S.origin.Position):Dot(keeperHelper41(S));
-        local k=Modules.Dive.GetCurveSecondsForTravel(math.max(Fy-Constants.LegitReachSlack,0),Modules.Dive.GetDistance(g.character));
+        local k=Modules.Dive.GetCurveSecondsForTravel(math.max(Fy-Constants.LegitReachSlack,0),Modules.Dive.Constants.Distance);
         if g.legitCommit==0 then 
             if g.woodwork then 
                 if g.at+S.contact.time>g.woodwork-Constants.GoalMarginSeconds then 
@@ -1825,7 +1826,7 @@ end)()
                 if S.legitCommit then 
                     if S.legitCommit>0 then 
                         local Ny=(S.goalPosition-S.rootCF.Position):Dot(S.context.right);
-                        local My=Modules.Dive.GetCurveSecondsForTravel(math.max(math.abs(Ny)-Constants.LegitReachSlack,0),Modules.Dive.GetDistance(S.character));
+                        local My=Modules.Dive.GetCurveSecondsForTravel(math.max(math.abs(Ny)-Constants.LegitReachSlack,0),Modules.Dive.Constants.Distance);
                         if math.abs(Ny)>Constants.LegitReachSlack then 
                             if S.eta-saveReserve(S)<=math.max(S.legitCommit,My+Constants.LegitTravelMargin)then 
                                 local My=table.clone(S);
@@ -1969,9 +1970,6 @@ end)()
             State.nextPlanAt=0;
             return false;end;
         t=readFlightFrame37(S.character,S.root,S.humanoid);
-        if not flightSaveAllowed(t,(context.Settings).KeeperReactToMisses)or not keeperModeAllows(context.Settings,t,'flight')then
-            State.lastFrame=nil;State.nextPlanAt=0;noteSave('goal threat disappeared before jump',t);return false;
-        end;
         if t then 
             if not(keeperHelper32(S.sourceTrajectory,t.sourceTrajectory))then 
                 State.lastFrame=nil;
@@ -2027,7 +2025,7 @@ end)()
             if not(keeperHelper7())then 
                 pcall(Modules.Movement.ReleaseJump);end;
             return false;end;
-        State.jump={phase="QUEUED",requested=os.clock(),reader=W,character=t.character,root=t.root,initialY=t.root.Position.Y,flightKey=t.flightKey,latch=true,planned=S.kind,validationFrame=t};
+        State.jump={phase="QUEUED",requested=os.clock(),reader=W,character=t.character,root=t.root,initialY=t.root.Position.Y,flightKey=t.flightKey,latch=true,planned=S.kind};
         State.pending=nil;
         return true;
     end;
@@ -2092,14 +2090,7 @@ end)()
             return false;end;
         local E=(context.Settings).KeeperHighBallJumps;
         local k=if E then z.planned=="JUMP_DIVE"and not (context.Settings).KeeperJumpThenDive else not E;
-        if k or Input:GetFocusedTextBox()~=nil or os.clock()<State.manualActionUntil or s~=nil and(s.phase~="MOVEMENT"or z.flightKey~=s.flightKey)then return true end;
-        if s and z.validationFrame and(s.world~=z.validationFrame.world or keeperHelper33(z.validationFrame,s))then
-            local humanoid=z.character and z.character:FindFirstChildOfClass("Humanoid");
-            local current=humanoid and readFlightFrame37(z.character,z.root,humanoid);
-            if not flightSaveAllowed(current,(context.Settings).KeeperReactToMisses)or not keeperModeAllows(context.Settings,current,'flight')then return true end;
-            z.validationFrame=current;
-        end;
-        return false;
+        return k or Input:GetFocusedTextBox()~=nil or os.clock()<State.manualActionUntil or s~=nil and(s.phase~="MOVEMENT"or z.flightKey~=s.flightKey);
     end;
     local function keeperHelper80(z)
         local E;
@@ -2461,7 +2452,7 @@ return function(c)
    local lateral=(point-goal.goal.Position):Dot(goal.right)
    point=goal.goal.Position+goal.right*(lateral*depth/math.max(depth,d))
   end
-  local half=math.max(.5,c.HalfWidth(goal)-math.max(2,frame.radius or 0))
+  local half=math.max(.5,goal.goal.Size.X*.5-math.max(2,frame.radius or 0))
   local target=goal.goal.Position+goal.forward*depth
    +goal.right*math.clamp((point-goal.goal.Position):Dot(goal.right),-half,half)
   frame.walkTrajectory={at=now,depth=requestedDepth,allowFree=allowFree,point=target}
@@ -2469,7 +2460,7 @@ return function(c)
  end
 end
 
-end)()({Clock=os.clock,Predict=function(...)return Modules.Physics.GetStateAtTime(...)end,HalfWidth=keeperHelper22})
+end)()({Clock=os.clock,Predict=function(...)return Modules.Physics.GetStateAtTime(...)end})
     local limitWalkCommand=(function()
 -- Bound the actual post-smoothing command, not the desired target, so a long
 -- frame or high movement speed cannot step through the stopping radius.
@@ -2630,13 +2621,7 @@ end)()
                 if State.pending then 
                     if Y.BallId==State.pending.ballId then
                         local lease=State.pending.lease
-                        if lease and lease.character==(context.Player).Character then
-                            if lease==State.motionLease and not lease.closed then
-                                ownedRecovery.Caught(lease,os.clock())
-                            elseif State.recovery and State.recovery.lockName==lease.lockName then
-                                ownedRecovery.Caught(State.recovery,os.clock())
-                            end
-                        end
+                        if lease and lease==State.motionLease and not lease.closed and lease.character==(context.Player).Character then ownedRecovery.Caught(lease,os.clock())end
                         State.pending=nil;end;end;end;end;
     end;
     local function keeperHelper88(V)
@@ -2712,7 +2697,7 @@ end)()
         else 
             return nil;
         end;
-        I,xy=Modules.Carry.GetOwnedPosition(n),keeperHelper21(E);
+        I,xy=Modules.Renderer.GetPosition(),keeperHelper21(E);
         if keeperHelper3(I)then 
             if(I-ly).Magnitude>7 then 
                 return nil;elseif xy then 
@@ -2820,65 +2805,6 @@ end)()
     end;
     local function selectDiveDirection95(K)
         local n,I=keeperHelper4(K.targetPosition-K.root.Position,K.context.forward),keeperHelper4(K.rootCF.LookVector);
-        if (context.Settings).KeeperCarrierSilentAim~=false and (context.Settings).KeeperStyle~="Legit"then
-            local function aimAt(direction)
-                for attempt=1,3 do
-                    if not keeperHelper90(direction,K.context)then return nil end;
-                    local choice,name,best=nil,nil,-math.huge;
-                    for _,label in j do
-                        local candidate=Modules.Dive.GetDirectionChoiceByName(label);
-                        local score=Modules.Dive.GetWorldDirection(candidate,K.cameraCF,I):Dot(direction);
-                        if score>best then choice,name,best=candidate,label,score end;
-                    end;
-                    if not choice then return nil end;
-                    local right=Vector3.new(-direction.Z,0,direction.X);
-                    local forward=keeperHelper4(direction*choice.Forward-right*choice.Right,I);
-                    local basis=CFrame.lookAt(K.cameraCF.Position,K.cameraCF.Position+forward);
-                    local plan={kind="DIVE",name=name,choice=choice,direction=direction,origin=K.rootCF,delay=0,basis=basis};
-                    local contact,point=keeperHelper92(K,plan);
-                    if not contact or not keeperHelper93(K,direction,point)or not keeperHelper94(K,plan,contact)then return nil end;
-                    local nextDirection=keeperHelper4(K.targetPosition+K.targetVelocity*contact-K.root.Position,direction);
-                    if nextDirection:Dot(direction)>.999999 then plan.score=contact;return plan end;
-                    direction=nextDirection;
-                end;
-                -- A broad-phase edge contact alone is not a converged aim.
-                return nil;
-            end;
-            local aimed=aimAt(n);
-            if aimed then return aimed end;
-            local box,bodyHeight=keeperHelper91();
-            local offset=K.targetPosition-K.root.Position;
-            offset=Vector3.new(offset.X,0,offset.Z);
-            local distance=Modules.Dive.GetDistance(K.character);
-            local limit=math.min(Constants.RushContactLimit,Modules.Dive.Constants.HitboxCurveSeconds);
-            local front=box.Size.Z*.5-box.CFrameOffset.Position.Z;
-            local function gap(t)
-                local radial=(offset+K.targetVelocity*t).Magnitude-Modules.Dive.GetTravel(t,distance);
-                local native=Modules.Dive.Constants;
-                local rootY=K.rootCF.Position.Y+math.max(K.floorY-K.rootCF.Position.Y,native.InitialVerticalVelocity*t+.5*native.GravityStudsPerSecondSquared*t*t);
-                local targetY=K.targetAirborne and math.max(K.targetPosition.Y+K.targetRise*t-.5*K.gravity*t*t,K.rootCF.Position.Y)or K.targetPosition.Y;
-                local vertical=math.abs(targetY+bodyHeight-rootY-box.CFrameOffset.Position.Y)-box.Size.Y*.5;
-                return math.max(radial-front,front-box.Size.Z-radial,vertical);
-            end;
-            -- Native travel/body height supply a time seed, never a verdict.
-            -- Use the same bounded time window/step as the native contact test.
-            local before,t=0,0;
-            if gap(0)>0 then
-                while t<limit-1e-6 do
-                    before=t;t=math.min(limit,t+Constants.RushStep);
-                    if gap(t)<=0 then
-                        for _=1,8 do
-                            local middle=(before+t)*.5;
-                            if gap(middle)>0 then before=middle else t=middle end;
-                        end;
-                        local direction=keeperHelper4(K.targetPosition+K.targetVelocity*t-K.root.Position,n);
-                        return aimAt(direction);
-                    end;
-                end;
-            end;
-            -- Exact mode never commits a sideways discrete fallback.
-            return nil;
-        end;
         local iy;
         for Ty,ly in j,nil,nil do 
             Ty=Modules.Dive.GetDirectionChoiceByName(ly);
@@ -2906,7 +2832,7 @@ return function(c)
   local dive=c.Dive
   local run,choice,world=dive.Run,dive.GetDirectionChoice,dive.GetWorldDirection
   local called=false
-  local camera=plan.basis or frame.cameraCF
+  local camera=frame.cameraCF
   local choose=function(move,view,look,...)
    if typeof(move)=='Vector3'and move.Magnitude>.001 and move.Unit:Dot(plan.direction)>.9999 then return plan.choice end
    return choice(move,view,look,...)
@@ -3406,52 +3332,38 @@ end)()({Dive=setmetatable({},{__index=function(_,k)return Modules.Dive[k]end,__n
         return true;
     end;
     local function stepProtected107(l)
-        if State.busy then
-            return;elseif os.clock()<State.retryAt then
-            return;elseif not(keeperHelper106())then
+        if State.busy then 
+            return;elseif os.clock()<State.retryAt then 
+            return;elseif not(keeperHelper106())then 
             return;
         end;
         if State.failed then
-            State.failed=nil;
-            State.pending=nil;
-            State.nextPlanAt=0;
-            State.recoveryAttempts=(State.recoveryAttempts or 0)+1;
+            -- retryAt has expired. Release-owned cleanup ran on the failing step.
+            State.failed=nil
+            State.pending=nil
+            State.nextPlanAt=0
+            State.recoveryAttempts=(State.recoveryAttempts or 0)+1
         end;
         State.busy=true;
-        local priorIdentity;
-        -- Getter, elevation and planner share one error boundary. Even a native
-        -- identity API error must reach the cleanup below and release busy.
-        local x,runtimeError=pcall(function()
-            if context.SetIdentity and context.GetIdentity then
-                local identity=context.GetIdentity();
-                if type(identity)=='number'and identity==identity and math.abs(identity)<math.huge then
-                    priorIdentity=identity;
-                    context.SetIdentity(2);
-                end;
-            end;
-            keeperHelper104(l);
-        end);
-        if priorIdentity~=nil then
-            local restored,restoreError=pcall(context.SetIdentity,priorIdentity);
-            if not restored then
-                x=false;runtimeError='identity restore: '..tostring(restoreError);
-            end;
-        end;
+        local w=(context.SetIdentity)and (context.GetIdentity)and (context.GetIdentity)();
+        if w then 
+            (context.SetIdentity)(2);end;
+        local x,runtimeError=pcall(keeperHelper104,l);
+        if w then 
+            (context.SetIdentity)(w);end;
         State.busy=false;
-        if x then
+        if x then 
             State.failures=0;
             State.retryAt=0;
-            return;
-        end;
+            return;end;
         State.failures=State.failures+1;
-        State.lastRuntimeError=tostring(runtimeError):sub(1,300);
-        State.runtimeErrorCount=(State.runtimeErrorCount or 0)+1;
+        State.lastRuntimeError=tostring(runtimeError):sub(1,300)
+        State.runtimeErrorCount=(State.runtimeErrorCount or 0)+1
         State.retryAt=os.clock()+math.min(2,Constants.RuntimeErrorRetrySeconds*2^math.min(State.failures-1,3));
         (context.Protect)(finishMotionLease15,false);
         (context.Protect)(releaseQueuedJump81,true);
-        if State.failures>=Constants.RuntimeErrorLimit then
-            State.failed=true;
-        end;
+        if State.failures>=Constants.RuntimeErrorLimit then 
+            State.failed=true;end;
     end;
     local function keeperHelper108()
         for w,w in State.connections,nil,nil do 
@@ -3477,20 +3389,7 @@ end)()({Dive=setmetatable({},{__index=function(_,k)return Modules.Dive[k]end,__n
     end;
     return stepProtected107,keeperHelper108,keeperHelper109,{
         State=State,Constants=Constants,
-        Maintain=function()
-            keeperHelper16();restoreMovement14();
-            if not(context.Settings).AutoGoalkeeper then
-                if State.jump then
-                    if State.jump.phase=="QUEUED"then keeperHelper80(State.jump);end;
-                    keeperHelper17();
-                    State.jump=nil;
-                end;
-                if State.jumpBlockOwned then
-                    State.jumpBlockOwned=not pcall(Modules.Movement.SetJumpStateBlocked,"GoalkeeperSave.Queue",false);
-                end;
-            end;
-        end,
-        HasManualMovement=hasManualMovement5,
+        Maintain=function()keeperHelper16();restoreMovement14();end,
     };
 end
 
@@ -3516,7 +3415,7 @@ return function(oldContext)
  end
  configure()
  return{Step=function(dt)configure();return step(dt)end,Stop=stop,Refresh=function()configure();return refresh()end,
-  Maintain=handle.Maintain,HasManualMovement=handle.HasManualMovement,State=handle.State,Source='ordinary-2026-11-29',OriginalBootstrapRecovered=false,
+  Maintain=handle.Maintain,State=handle.State,Source='ordinary-2026-11-29',OriginalBootstrapRecovered=false,
   Parameters=function()return{SaveReserveMs=handle.Constants.GoalMarginSeconds*1000,CloseRange=handle.Constants.RushRange}end}
 end
 end)()
@@ -3538,7 +3437,7 @@ local function resolve(path)
     modules[path]=value
     return value
 end
-for _,path in {"Client.Gameplay.Actions.Dodge","Client.Gameplay.Actions.GoalkeeperDivePresentation","Client.Gameplay.Actions.SlideTackleInput","Client.Gameplay.Actions.TackleEffects","Client.Gameplay.ActorTeams","Client.Gameplay.Ball.Renderer","Client.Gameplay.KickoffFreeze","Client.Gameplay.Player.GoalkeeperRole","Client.Gameplay.Player.Movement","Client.Gameplay.PracticeSession","Client.Gameplay.Replay.GoalReplay","Client.Player.CharacterMotionSmoothing","Modules.Actions.ActionCommands","Modules.Actions.ActionLocks","Modules.Actions.ActionMotion","Modules.Actions.ActionRemoteProtocol","Modules.Actions.Dodge","Modules.Actions.GoalkeeperActions","Modules.Actions.GoalkeeperDive","Modules.Actions.GoalkeeperDiveAssist","Modules.Actions.RainbowFlick","Modules.Ball.Carry","Modules.Ball.Physics","Modules.Ball.VolleyLockOn","Modules.Characters.Actors","Modules.Characters.CharacterControllers","Modules.Characters.CharacterMotion","Modules.Characters.CombatHitboxes","Modules.Characters.Grounding","Modules.Characters.Ragdoll","Modules.Gameplay.GoalkeeperPrediction","Modules.Gameplay.HitboxSettings","Modules.Gameplay.Keybinds","Modules.Gameplay.MatchSettings"} do
+for _,path in {"Client.Gameplay.Actions.Dodge","Client.Gameplay.Actions.GoalkeeperDivePresentation","Client.Gameplay.Actions.SlideTackleInput","Client.Gameplay.Actions.TackleEffects","Client.Gameplay.ActorTeams","Client.Gameplay.Ball.Renderer","Client.Gameplay.KickoffFreeze","Client.Gameplay.Player.GoalkeeperRole","Client.Gameplay.Player.Movement","Client.Gameplay.PracticeSession","Client.Gameplay.Replay.GoalReplay","Client.Player.CharacterMotionSmoothing","Modules.Actions.ActionCommands","Modules.Actions.ActionLocks","Modules.Actions.ActionMotion","Modules.Actions.ActionRemoteProtocol","Modules.Actions.Dodge","Modules.Actions.GoalkeeperActions","Modules.Actions.GoalkeeperDive","Modules.Actions.GoalkeeperDiveAssist","Modules.Actions.RainbowFlick","Modules.Ball.Physics","Modules.Ball.VolleyLockOn","Modules.Characters.Actors","Modules.Characters.CharacterControllers","Modules.Characters.CharacterMotion","Modules.Characters.CombatHitboxes","Modules.Characters.Grounding","Modules.Characters.Ragdoll","Modules.Gameplay.GoalkeeperPrediction","Modules.Gameplay.HitboxSettings","Modules.Gameplay.Keybinds","Modules.Gameplay.MatchSettings"} do
     if not resolve(path) then missing[#missing+1]=path end
 end
 assert(#missing==0,'Missing game modules: '..table.concat(missing,', '))
@@ -3687,7 +3586,10 @@ local inputBridge=createKeeperInputBridge({
   local uis=game:GetService('UserInputService')
   if uis:GetFocusedTextBox()then return nil,nil,'typing'end
   if settings.KeeperManualFirst then
-   if now<(nativeState.manualUntil or 0)or controller.HasManualMovement()then return nil,nil,'manual movement'end
+   if now<(nativeState.manualUntil or 0)or nativeState.stick.Magnitude>.12 or next(nativeState.touches)~=nil then return nil,nil,'manual movement'end
+   for _,key in {Enum.KeyCode.W,Enum.KeyCode.A,Enum.KeyCode.S,Enum.KeyCode.D,Enum.KeyCode.Up,Enum.KeyCode.Down,Enum.KeyCode.Left,Enum.KeyCode.Right}do
+    if uis:IsKeyDown(key)then return nil,nil,'manual movement'end
+   end
   end
   local cc=resolve('Modules.Characters.CharacterControllers')
   local movement=resolve('Client.Gameplay.Player.Movement')
@@ -3726,7 +3628,7 @@ local inputBridge=createKeeperInputBridge({
  end,
 })
 
-local api={Settings=settings,Controller=controller,Errors=errors,Version='2026-12-03-r68-carrier-contact'}
+local api={Settings=settings,Controller=controller,Errors=errors,Version='2026-12-02-r59-position-and-commit'}
 function api.Status()
  return{decision=nativeState.lastDecision,trajectoryRelocks=nativeState.trajectoryRelocks or 0,latchedCatches=nativeState.latchedCatches or 0,
   runtimeError=nativeState.lastRuntimeError,recoveryError=nativeState.lastRecoveryError,
@@ -3795,7 +3697,7 @@ return api
 end)()
 end
 
-if not getgenv().ForbiddenDiveAim or getgenv().ForbiddenDiveAim.Version~='2026-12-03-r64-fresh-dive-flight' then
+if not getgenv().ForbiddenDiveAim or getgenv().ForbiddenDiveAim.Version~='2026-11-29-r20-ordinary-dive' then
 (function()
 local createRecoveredDive=(function()
 local DiveFactories=(function()
@@ -3976,52 +3878,35 @@ Factories.SampleFlight=function(__ordinaryBindings)
 return function(r25, r26, r27, r28, r29, r30)
 local r3 = r26.FlightStartedAt or r26.StartedAt
 local r1 = r25.points
-local part = r30 and r30.part
-local goalFrame,goalSize = part and part.CFrame,part and part.Size
-local unchanged = r25.state == r26 and r25.snapshot ~= nil
-if unchanged then
- for key,value in r26 do
-  if r25.snapshot[key] ~= value then unchanged=false;break end
- end
- if unchanged then
-  for key,value in r25.snapshot do
-   if r26[key] ~= value then unchanged=false;break end
-  end
- end
-end
-if unchanged and r25.world == r27 and r25.goalPart == part
- and r25.goalFrame == goalFrame and r25.goalSize == goalSize then
- if r25.key == r3 then
-  if r1 then
-   if r25.from <= r28 then
-    if r25.from + (#r1 - 1) * 0.02 >= r28 + r29 then
-     return r25
-    end
-   end
-  end
- end
+if r25.state == r26 then
+	if r25.key == r3 then
+		if r1 then
+			if r25.from <= r28 then
+				if r25.from + (#r1 - 1) * 0.02 >= r28 + r29 then
+					return r25
+				end
+			end
+		end
+	end
 end
 local r6 = __ordinaryBindings[2][27]
 r25.points = __ordinaryBindings[1]("Modules.Ball.FlightSampling").Sample(r26, r27, r28 - 0.02, (math.ceil(r29 / 0.02) + r6) * 0.02, 0.02)
 local r9 = math.huge
 r25.state = r26
-r25.snapshot = table.clone(r26)
-r25.world = r27
-r25.goalPart,r25.goalFrame,r25.goalSize = part,goalFrame,goalSize
 r25.key = r3
 r25.from = r28
 r25.crossing = r9
 local r3_1 = __ordinaryBindings[1](__ordinaryBindings[2][80])
 if r30 then
- if r3_1 then
-  local r30_1, r31, r32 = pcall(r3_1.GetGoalCrossing, r26, r27, r30.part, r28, r29 + 0.5)
-  if r30_1 then
-   if __ordinaryBindings[3](r32) then
-    r25.crossing = r32
-    return r25
-   end
-  end
- end
+	if r3_1 then
+		local r30_1, r31, r32 = pcall(r3_1.GetGoalCrossing, r26, r27, r30.part, r28, r29 + 0.5)
+		if r30_1 then
+			if __ordinaryBindings[3](r32) then
+				r25.crossing = r32
+				return r25
+			end
+		end
+	end
 end
 return r25
 end
@@ -7671,7 +7556,7 @@ local replacement=function(inputDirection,cameraFrame,fallback,...)
  return choice
 end
 dive.GetDirectionChoice=replacement
-local api={Settings=settings,Stats=stats,Version='2026-12-03-r64-fresh-dive-flight'}
+local api={Settings=settings,Stats=stats,Version='2026-11-29-r20-ordinary-dive'}
 function api.SetEnabled(value)
  settings.DiveAimbot=value==true
  if not settings.DiveAimbot then core.Stop()end
@@ -7695,7 +7580,7 @@ return api
 end)()
 end
 
-if not getgenv().KaliRecoveredAutoDribble or getgenv().KaliRecoveredAutoDribble.Version~='2026-12-03-r64-dribble-nested-recovery' then
+if not getgenv().KaliRecoveredAutoDribble or getgenv().KaliRecoveredAutoDribble.Version~='2026-12-02-r51-dribble-input-cleanup' then
 (function()
 -- Partial recovery: Auto Dribble only. No remote loader.
 local builders={}
@@ -12849,16 +12734,15 @@ end
 local dribbleRecovery=(function()
 -- Bounded retry for transient native errors; never changes the user's toggle.
 return function(c)
- local failures,nextAt,revision=0,0,0
+ local failures,nextAt=0,0
  local api={}
  function api.Ready()return c.Clock()>=nextAt end
- function api.Reset()failures=0;nextAt=0;revision+=1 end
+ function api.Reset()failures=0;nextAt=0 end
  function api.Call(callback,...)
   if not api.Ready()then return false,'retry pending' end
-  local before=revision
   local ok,value=pcall(callback,...)
-  if ok then if revision==before then failures=0 end;return true,value end
-  revision+=1;failures+=1
+  if ok then failures=0;return true,value end
+  failures+=1
   nextAt=c.Clock()+math.min(.5,.05*2^math.min(failures-1,4))
   c.Error(value,nextAt)
   return false,value
@@ -12956,7 +12840,7 @@ local function connect(signal,callback)
 end
 connect(slide.SlidingUntilChanged.Event,threatEvent)
 connect(charge.StateChanged.Event,chargeChanged)
-local api={Settings=settings,Stats=stats,Runtime=runtime,Version="2026-12-03-r64-dribble-nested-recovery"}
+local api={Settings=settings,Stats=stats,Runtime=runtime,Version="2026-12-02-r51-dribble-input-cleanup"}
 function api.ValidateBindings()
     local ownRoot=root()
     assert(ownRoot,'Local root missing')
@@ -13067,16 +12951,15 @@ local Stats = game:GetService("Stats")
 local LP = Players.LocalPlayer
 
 local VERSION = "3.0"
-local GUI_NAME = "ForbiddenVikiR68UI"
-local HUD_NAME = "ForbiddenVikiR68HUD"
-local PREF_PATH = "ForbiddenVikiR60/vesper-ui.json"
-local CONFIG_DIR = "ForbiddenVikiR60/configs"
+local GUI_NAME = "ForbiddenVikiR59UI"
+local HUD_NAME = "ForbiddenVikiR59HUD"
+local PREF_PATH = "ForbiddenVikiR59/vesper-ui.json"
+local CONFIG_DIR = "ForbiddenVikiR59/configs"
 local WHITE = Color3.new(1, 1, 1)
 local BLACK = Color3.new(0, 0, 0)
 
 local API = { version = VERSION, Components = {} }
 local alive = true
-local pointerEpoch = 0
 local connections = {}
 local function on(signal, fn)
 	local c = signal:Connect(fn)
@@ -13191,7 +13074,7 @@ local function savePrefs()
 	prefPending = true
 	task.delay(0.8, function()
 		prefPending = false
-		if alive then FS.writeJSON(PREF_PATH, prefs) end
+		FS.writeJSON(PREF_PATH, prefs)
 	end)
 end
 
@@ -13828,7 +13711,7 @@ local function keyName(k)
 	if type(k) ~= "string" or k == "" or k == "None" or k == "Unknown" or k == "none" then return "—" end
 	return KEYNAMES[k] or k
 end
-local BINDS={{id="bind.unload",title="Выгрузить скрипт",command=true,action="unload"},{id="bind.dribble",title="AutoDribble",toggle="dribble.enabled",mode="bindmode.dribble"},{id="ui.menuKey",title="Открыть меню"},{id="bind.keeper",title="Auto Goalkeeper",toggle="keeper.enabled",mode="bindmode.keeper"},{id="bind.dive",title="Dive Aimbot",toggle="dive.enabled",mode="bindmode.dive"},{id="bind.stamina",title="Бесконечная стамина",toggle="stamina.enabled",mode="bindmode.stamina"}}
+local BINDS={{id="bind.dribble",title="AutoDribble",toggle="dribble.enabled",mode="bindmode.dribble"},{id="ui.menuKey",title="Открыть меню"},{id="bind.keeper",title="Auto Goalkeeper",toggle="keeper.enabled",mode="bindmode.keeper"},{id="bind.dive",title="Dive Aimbot",toggle="dive.enabled",mode="bindmode.dive"},{id="bind.stamina",title="Бесконечная стамина",toggle="stamina.enabled",mode="bindmode.stamina"}}
 local function bindTitle(id)
 	for _, b in ipairs(BINDS) do if b.id == id then return b.title end end
 	return id
@@ -14117,21 +14000,7 @@ function Container:slider(o)
 		set(o.key, stored)
 	end
 	local dragging = false
-	local ownerInput, dragEpoch
-	local function stopDrag()
-		if not dragging then return end
-		dragging, ownerInput, dragEpoch = false, nil, nil
-		tw(knob, 0.25, { Size = UDim2.fromOffset(14, 14) }, Enum.EasingStyle.Back)
-	end
-	local function canDrag()
-		if not alive or not Win.visible or dragEpoch ~= nil and dragEpoch ~= pointerEpoch then return false end
-		local parent = row
-		while parent and parent ~= gui do
-			if parent:IsA('GuiObject') and not parent.Visible then return false end
-			parent = parent.Parent
-		end
-		return parent == gui
-	end
+ local ownerInput
 	local function fromX(x)
 		local a = track.AbsolutePosition.X
 		local w = math.max(1, track.AbsoluteSize.X)
@@ -14139,24 +14008,23 @@ function Container:slider(o)
 	end
 	on(hit.InputBegan, function(input)
 		if not isClick(input) then return end
-		if dragging and not canDrag() then stopDrag() end
-		if dragging or not canDrag() then return end
-		dragging, ownerInput, dragEpoch = true, input, pointerEpoch
+		ownerInput=input
+		dragging = true
 		Popup.close()
 		tw(knob, 0.15, { Size = UDim2.fromOffset(19, 19) }, Enum.EasingStyle.Back)
 		commit(fromX(input.Position.X))
 	end)
 	on(UIS.InputChanged, function(input)
-		if not dragging then return end
-		if not canDrag() then stopDrag(); return end
-		local ownedTouch = ownerInput.UserInputType == Enum.UserInputType.Touch and input == ownerInput
-		local ownedMouse = ownerInput.UserInputType == Enum.UserInputType.MouseButton1 and input.UserInputType == Enum.UserInputType.MouseMovement
-		if ownedTouch or ownedMouse then commit(fromX(input.Position.X)) end
+		if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input==ownerInput) then
+			commit(fromX(input.Position.X))
+		end
 	end)
 	on(UIS.InputEnded, function(input)
-		if dragging and (input == ownerInput or ownerInput.UserInputType == Enum.UserInputType.MouseButton1 and input.UserInputType == Enum.UserInputType.MouseButton1) then stopDrag() end
+		if dragging and input==ownerInput then
+			dragging = false
+			tw(knob, 0.25, { Size = UDim2.fromOffset(14, 14) }, Enum.EasingStyle.Back)
+		end
 	end)
-	on(UIS.WindowFocusReleased, stopDrag)
 	on(hit.MouseEnter, function() if not dragging then tw(knob, 0.15, { Size = UDim2.fromOffset(16, 16) }) end end)
 	on(hit.MouseLeave, function() if not dragging then tw(knob, 0.2, { Size = UDim2.fromOffset(14, 14) }) end end)
 	on(box.Focused, function()
@@ -14393,7 +14261,7 @@ local logoGlow = new("UIStroke", { Thickness = 0, Transparency = 0.5, Parent = l
 paint(logoGlow, "Color", "accent")
 local brand = text(side, "Forbidden Viki", 15, FONT.black, "white", { Position = UDim2.fromOffset(56, 15), Size = UDim2.new(1, -60, 0, 22) })
 paint(brand, "TextColor3", "text")
-local brandSub=text(side, "Вратарь / R68", 11, FONT.semi, "muted", { Position = UDim2.fromOffset(56, 36), Size = UDim2.new(1, -74, 0, 16) })
+local brandSub=text(side, "Вратарь / R59", 11, FONT.semi, "muted", { Position = UDim2.fromOffset(56, 36), Size = UDim2.new(1, -74, 0, 16) })
 
 local nav = new("ScrollingFrame", { Parent = side, Position = UDim2.fromOffset(10, 72), Size = UDim2.new(1, -20, 1, -144),
 	BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 0, CanvasSize = UDim2.new(), ScrollingDirection = Enum.ScrollingDirection.Y })
@@ -14504,8 +14372,6 @@ end
 local showToken = 0
 function Win.show()
 	if not alive then return end
-	pointerEpoch += 1
-	if API.ReleaseHeld then API.ReleaseHeld() end
 	showToken += 1
 	Win.visible = true
 	updateFloatingMenu()
@@ -14518,7 +14384,6 @@ function Win.show()
 	setBlur(true)
 end
 function Win.hide()
-	pointerEpoch += 1
 	showToken += 1
 	local my = showToken
 	Win.visible = false
@@ -14539,7 +14404,6 @@ function Win.toggle()
 	if Win.visible then Win.hide() else Win.show() end
 end
 function Win.setMinimized(v)
-	pointerEpoch += 1
 	Win.minimized = v
 	Popup.close()
 	local h = v and TOP_H or H
@@ -15190,9 +15054,9 @@ return function(c)
  local down,held,actionHeld={},{},{}
  local api={}
  local function abort(b)
-  if c.Action and(b.action or b.abortAction)then c.Action(b.abortAction or'abortFakeShot')end
+  if b.action and c.Action then c.Action(b.abortAction or'abortFakeShot')end
   actionHeld[b.id]=nil
-  if b.toggle and(held[b.toggle]or b.abortToggle)then held[b.toggle]=nil;c.Set(b.toggle,false)end
+  if b.toggle and held[b.toggle]then held[b.toggle]=nil;c.Set(b.toggle,false)end
  end
  function api.Press(name)
   if down[name]then return end
@@ -15239,7 +15103,7 @@ return function(c)
  function api.ReleaseAll()
   if c.Action then
    c.Action('abortFakeShot')
-   for _,b in c.Binds do if b.abortAction then abort(b)end end
+   for _,b in c.Binds do if b.abortAction then c.Action(b.abortAction)end end
   end
   table.clear(down);table.clear(actionHeld)
   for toggle in held do c.Set(toggle,false)end
@@ -15636,75 +15500,10 @@ API.Components.ApplyTheme = function(name)
 	savePrefs()
 	applyTheme(true)
 end
-local function applyConfig(data)
- if not alive or type(data)~='table'then return 0 end
- local src=type(data.settings)=='table'and data.settings or data
- local staged=table.clone(values)
- local supplied,priorities,count={},{},0
- for id,value in pairs(src)do
-  if type(id)=='string'then
-   local key=id:gsub('^game%.','')
-   if key=='keys.toggle'then key='ui.menuKey'end
-   if type(value)=='table'and type(value.key)=='string'then value=value.key end
-   if values[key]~=nil and type(values[key])==type(value)
-    and(type(value)~='number'or value==value and math.abs(value)<math.huge)then
-    local priority=id==key and 4 or id=='game.'..key and 3 or id=='keys.toggle'and 2 or 1
-    if priority>(priorities[key]or 0)then
-     if not supplied[key]then count+=1 end
-     staged[key]=value;supplied[key]=true;priorities[key]=priority
-    end
-   end
-  end
- end
- if count==0 then return 0 end
- -- Stop held actions before changing their bindings or configuration. A config
- -- load is not a physical key release and must not request a G finishing shot.
- if API.ReleaseHeld then API.ReleaseHeld()end
- if supplied['keeper.AutoGoalkeeper']and not supplied['keeper.enabled']then
-  staged['keeper.enabled']=staged['keeper.AutoGoalkeeper']
- end
- local ranks={}
- if staged['rebound.enabled']~=nil then staged['rebound.enabled']=false end
- for _,bind in ipairs(BINDS)do
-  if bind.mode and bind.toggle then
-   local mode=staged[bind.mode]
-   if mode~='Hold'and mode~='Always'and mode~='Toggle'then mode=bind.defaultMode or'Toggle'end
-   if bind.action and mode=='Always'then mode=bind.defaultMode or'Hold'end
-   staged[bind.mode]=mode;ranks[bind.mode]=2;ranks[bind.toggle]=4
-   if mode=='Hold'then staged[bind.toggle]=false
-   elseif mode=='Always'then staged[bind.toggle]=true end
-  end
- end
- -- These legacy fields mirror the master setting, never override it merely
- -- because pairs() happened to visit a legacy key after the master key.
- if type(staged['keeper.enabled'])=='boolean'and staged['keeper.AutoGoalkeeper']~=nil then
-  staged['keeper.AutoGoalkeeper']=staged['keeper.enabled']
- end
- if type(staged['pass.enabled'])=='boolean'and staged['pass.volley']~=nil then
-  staged['pass.volley']=staged['pass.enabled']
- end
- if supplied['pass.curve']and not supplied['pass.trajectory']and staged['pass.trajectory']~=nil then
-  staged['pass.trajectory']=staged['pass.curve']and'Curved'or'Straight'
- end
- if staged['pass.curve']~=nil and(staged['pass.trajectory']=='Auto'or staged['pass.trajectory']=='Curved'or staged['pass.trajectory']=='Straight')then
-  staged['pass.curve']=staged['pass.trajectory']~='Straight'
- end
- local keys={}
- for key,value in pairs(staged)do
-  if values[key]~=nil and type(values[key])==type(value)then keys[#keys+1]=key end
- end
- table.sort(keys,function(a,b)
-  local first,second=ranks[a]or 1,ranks[b]or 1
-  return first<second or first==second and a<b
- end)
- for _,key in ipairs(keys)do set(key,staged[key])end
- return count
-end
-
 API.ResetSetting=resetSetting
-API.ApplyConfig=function(self,data)if self~=API then data=self end;return applyConfig(data)end
 API.ResetAll=function()
- applyConfig({settings=options.Defaults or{}})
+ releaseHeld()
+ for key,value in pairs(options.Defaults or{})do set(key,value)end
  if options.Save then options.Save()end
  toast('Все игровые настройки и бинды сброшены','success','Клавиша меню: '..keyName(values['ui.menuKey']))
 end
@@ -15743,7 +15542,7 @@ local keeper=assert(env.KaliRecoveredKeeper,'Viki: keeper missing')
 local dribble=assert(env.KaliRecoveredAutoDribble,'Viki: dribble missing')
 local stamina=assert(env.KaliRecoveredStamina,'Viki: stamina missing')
 local dive=assert(env.ForbiddenDiveAim,'Viki: Dive Aimbot missing')
-local settingsPath='ForbiddenVikiR60/settings.json'
+local settingsPath='ForbiddenVikiR59/settings.json'
 local values={['dribble.enabled']=true,['dribble.keeper']=true,['dribble.range']=28,['bind.dribble']='',['bindmode.dribble']='Toggle',['keeper.enabled']=true,['stamina.enabled']=true,['dive.enabled']=true,
  ['dive.coverVolley']=true,['dive.fov']=180,['dive.range']=65,
  ['bind.keeper']='',['bind.dive']='',['bind.stamina']='',
@@ -15770,7 +15569,7 @@ local ui
 local function save()
  if type(writefile)~='function'then return end
  pcall(function()
-  if type(makefolder)=='function'then pcall(makefolder,'ForbiddenVikiR60')end
+  if type(makefolder)=='function'then pcall(makefolder,'ForbiddenVikiR59')end
   writefile(settingsPath,game:GetService('HttpService'):JSONEncode({version=1,settings=values}))
  end)
 end
@@ -15831,7 +15630,7 @@ ui=createModernInterface({Load=function()return{settings=values}end,Defaults=def
 env.ForbiddenUI=ui;env.KaliVesperUI=ui
 function ui.RestoreSettings(snapshot)restore(snapshot)end
 function ui.ApplySetting(key,value)changed(key,value);ui:SetSettings(values);save()end
-env.ForbiddenViki={Version='2026-12-03-viki-r68',UI=ui,Keeper=keeper,Dive=dive,Stamina=stamina,Dribble=dribble,Destroy=unload}
+env.ForbiddenViki={Version='2026-11-30-viki-r59',UI=ui,Keeper=keeper,Dive=dive,Stamina=stamina,Dribble=dribble,Destroy=unload}
 local originalDestroy=ui.Destroy
 destroyInterface=function()
  if env.ForbiddenUI==ui then env.ForbiddenUI=nil end
@@ -15850,7 +15649,7 @@ task.spawn(function()
  end
 end)
 save()
-print('FORBIDDEN_VIKI_R68_READY; Insert menu')
+print('FORBIDDEN_VIKI_R49_READY; Insert menu')
 return env.ForbiddenViki
 
 end,
