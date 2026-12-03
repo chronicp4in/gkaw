@@ -1,4 +1,4 @@
--- Forbidden Viki R67: precise carrier Dive aim, goalkeeper, stamina and AutoDribble.
+-- Forbidden Viki R68: carrier contact, goalkeeper, stamina and AutoDribble.
 
 local env=getgenv()
 local function preflight()
@@ -220,7 +220,7 @@ return api
 end)()
 end
 
-if not getgenv().KaliRecoveredKeeper or getgenv().KaliRecoveredKeeper.Version~='2026-12-03-r67-carrier-dive-aim' then
+if not getgenv().KaliRecoveredKeeper or getgenv().KaliRecoveredKeeper.Version~='2026-12-03-r68-carrier-contact' then
 (function()
 local createKeeper=(function()
 local construct=(function()
@@ -247,7 +247,7 @@ return function()
         Input=l;
     else 
         Input=l;end;
-    local l,x={Dive="Modules.Actions.GoalkeeperDive",Dash="Modules.Actions.ActionMotion",Assist="Modules.Actions.GoalkeeperDiveAssist",Actions="Modules.Actions.ActionCommands",Protocol="Modules.Actions.ActionRemoteProtocol",Locks="Modules.Actions.ActionLocks",Contacts="Modules.Actions.GoalkeeperActions",Physics="Modules.Ball.Physics",Hitboxes="Modules.Gameplay.HitboxSettings",Prediction="Modules.Gameplay.GoalkeeperPrediction",Match="Modules.Gameplay.MatchSettings",Controllers="Modules.Characters.CharacterControllers",Grounding="Modules.Characters.Grounding",Ragdoll="Modules.Characters.Ragdoll",Renderer="Client.Gameplay.Ball.Renderer",Teams="Client.Gameplay.ActorTeams",Practice="Client.Gameplay.PracticeSession",Movement="Client.Gameplay.Player.Movement",Presentation="Client.Gameplay.Actions.GoalkeeperDivePresentation",Slide="Client.Gameplay.Actions.SlideTackleInput",Dodge="Client.Gameplay.Actions.Dodge",Freeze="Client.Gameplay.KickoffFreeze",Replay="Client.Gameplay.Replay.GoalReplay",Clock="Client.Player.CharacterMotionSmoothing",Keybinds="Modules.Gameplay.Keybinds",Role="Client.Gameplay.Player.GoalkeeperRole",Actors="Modules.Characters.Actors",Motion="Modules.Characters.CharacterMotion",Combat="Modules.Characters.CombatHitboxes",Dribble="Modules.Actions.Dodge",Flick="Modules.Actions.RainbowFlick",VolleyLock="Modules.Ball.VolleyLockOn"},{};
+    local l,x={Dive="Modules.Actions.GoalkeeperDive",Dash="Modules.Actions.ActionMotion",Assist="Modules.Actions.GoalkeeperDiveAssist",Actions="Modules.Actions.ActionCommands",Protocol="Modules.Actions.ActionRemoteProtocol",Locks="Modules.Actions.ActionLocks",Contacts="Modules.Actions.GoalkeeperActions",Physics="Modules.Ball.Physics",Carry="Modules.Ball.Carry",Hitboxes="Modules.Gameplay.HitboxSettings",Prediction="Modules.Gameplay.GoalkeeperPrediction",Match="Modules.Gameplay.MatchSettings",Controllers="Modules.Characters.CharacterControllers",Grounding="Modules.Characters.Grounding",Ragdoll="Modules.Characters.Ragdoll",Renderer="Client.Gameplay.Ball.Renderer",Teams="Client.Gameplay.ActorTeams",Practice="Client.Gameplay.PracticeSession",Movement="Client.Gameplay.Player.Movement",Presentation="Client.Gameplay.Actions.GoalkeeperDivePresentation",Slide="Client.Gameplay.Actions.SlideTackleInput",Dodge="Client.Gameplay.Actions.Dodge",Freeze="Client.Gameplay.KickoffFreeze",Replay="Client.Gameplay.Replay.GoalReplay",Clock="Client.Player.CharacterMotionSmoothing",Keybinds="Modules.Gameplay.Keybinds",Role="Client.Gameplay.Player.GoalkeeperRole",Actors="Modules.Characters.Actors",Motion="Modules.Characters.CharacterMotion",Combat="Modules.Characters.CombatHitboxes",Dribble="Modules.Actions.Dodge",Flick="Modules.Actions.RainbowFlick",VolleyLock="Modules.Ball.VolleyLockOn"},{};
     appendPacked(x,0,Enum.KeyCode.W,Enum.KeyCode.A,Enum.KeyCode.S,Enum.KeyCode.D,Enum.KeyCode.Up,Enum.KeyCode.Down,Enum.KeyCode.Left,Enum.KeyCode.Right);
     local m,q,g,S,j,W,t,c,Constants,Modules,State={"Dive","Tackle","Dribble","Jump","RainbowFlick"},{"F","L","R","LF","RF"},{"F","L","R","LF","RF","B","LB","RB"},{Forward={"F"},Left={"L","LF"},Right={"R","RF"},["Left + Right"]={"L","R","LF","RF"}},{"F","LF","L","LB","RF","R","RB","B"},{0.05,0.1,0.2,0.3},{0.1,0.18,0.26},{0.05,0.1,0.15,0.2,0.25,0.3,0.4,0.5,0.6,0.7},{CoverageRange=65,CoverageMinimumDepth=3,CoverageLeadSeconds=0.1,CoverageMaximumLead=2,CoverageStartRadius=0.9,CoverageStopRadius=0.45,CoverageUpdateHz=20,UrgentShotSeconds=0.55,PlannerHz=12,CloseShotPlannerHz=30,SampleStep=0.01,PredictionHorizon=1.6,DetectionRange=100,GoalMarginSeconds=0.045,JumpQueueEstimate=0.05,JumpQueueTimeout=0.45,JumpDiveMinimumAge=0.07,JumpRetrySeconds=0.65,HomeDepth=8,HomeRadius=2.5,PositionDeadzone=0.65,SafeLateralReach=14,PositionResponseSeconds=0.14,PositionStartDeadzone=1.15,HomeStopRadius=1.25,TargetChangeDeadzone=0.2,TargetResponseSeconds=0.16,ManualReleaseGrace=0.18,CachedFrameMaxAge=0.12,MaxFinalCandidates=6,PlannerCostRatio=2,RuntimeErrorRetrySeconds=0.25,RuntimeErrorLimit=3,WaitForecastSeconds=0.35,WaitLaunchReserveSeconds=0.1,WaitContactOrderMarginSeconds=0.035,WaitMinimumSeconds=0.015,WaitUrgentGoalSeconds=0.25,LateCommitSeconds=0.35,LockContactMarginSeconds=0.15,CatchWindowSeconds=0.15,FlickContactLimit=0.18,InterceptMinimumClearance=0.1,TryDiveSeconds=0.4,MissMinimumSpeed=25,MissFrontStuds=3,LegitCommitSeconds=0.14,LegitCommitSpread=0.06,LegitReachSlack=2,LegitTravelMargin=0.055,LegitBounceGap=0.15,LegitWoodworkWide=6,LegitWoodworkHigh=4.5,LegitReboundSeconds=0.6,LegitReadSeconds=0.12,LegitReadFreshSeconds=0.3,LegitReadFloor=0,LegitReadFloorSpread=0.025,LegitBlindFloor=0.06,LegitBlindFloorSpread=0.05,LegitFloorSlider=0.22,LegitJumpLead=0.2,AssistReachLimit=9,RushRange=12,RushGoalDepth=28,RushStep=0.02,RushContactLimit=0.35,RushOutDepth=36,RushOutGap=7,RushOutLane=4,RushOutRetreat=6,RushOutZoneMargin=3,ClaimRange=17,ClaimSettleSeconds=0.5,ClaimDrift=7,ClaimHoldSeconds=0.3,ClaimSideReach=4,ClaimYawReach=0.25},{},{nextActionAt=0,nextJumpAt=0,nextPlanAt=0,coverageNextAt=0,manualActionUntil=0,manualUntil=0};
     State.queueEstimate=Constants.JumpQueueEstimate;
@@ -2712,7 +2712,7 @@ end)()
         else 
             return nil;
         end;
-        I,xy=Modules.Renderer.GetPosition(),keeperHelper21(E);
+        I,xy=Modules.Carry.GetOwnedPosition(n),keeperHelper21(E);
         if keeperHelper3(I)then 
             if(I-ly).Magnitude>7 then 
                 return nil;elseif xy then 
@@ -2821,30 +2821,63 @@ end)()
     local function selectDiveDirection95(K)
         local n,I=keeperHelper4(K.targetPosition-K.root.Position,K.context.forward),keeperHelper4(K.rootCF.LookVector);
         if (context.Settings).KeeperCarrierSilentAim~=false and (context.Settings).KeeperStyle~="Legit"then
-            local direction,aimed=n,nil;
-            -- Refine only within the existing native contact window. The same
-            -- carrier body, trajectory, obstruction and own-goal tests apply.
-            for attempt=1,3 do
-                if not keeperHelper90(direction,K.context)then break end;
-                local choice,name,best=nil,nil,-math.huge;
-                for _,label in j do
-                    local candidate=Modules.Dive.GetDirectionChoiceByName(label);
-                    local score=Modules.Dive.GetWorldDirection(candidate,K.cameraCF,I):Dot(direction);
-                    if score>best then choice,name,best=candidate,label,score end;
+            local function aimAt(direction)
+                for attempt=1,3 do
+                    if not keeperHelper90(direction,K.context)then return nil end;
+                    local choice,name,best=nil,nil,-math.huge;
+                    for _,label in j do
+                        local candidate=Modules.Dive.GetDirectionChoiceByName(label);
+                        local score=Modules.Dive.GetWorldDirection(candidate,K.cameraCF,I):Dot(direction);
+                        if score>best then choice,name,best=candidate,label,score end;
+                    end;
+                    if not choice then return nil end;
+                    local right=Vector3.new(-direction.Z,0,direction.X);
+                    local forward=keeperHelper4(direction*choice.Forward-right*choice.Right,I);
+                    local basis=CFrame.lookAt(K.cameraCF.Position,K.cameraCF.Position+forward);
+                    local plan={kind="DIVE",name=name,choice=choice,direction=direction,origin=K.rootCF,delay=0,basis=basis};
+                    local contact,point=keeperHelper92(K,plan);
+                    if not contact or not keeperHelper93(K,direction,point)or not keeperHelper94(K,plan,contact)then return nil end;
+                    local nextDirection=keeperHelper4(K.targetPosition+K.targetVelocity*contact-K.root.Position,direction);
+                    if nextDirection:Dot(direction)>.999999 then plan.score=contact;return plan end;
+                    direction=nextDirection;
                 end;
-                if not choice then break end;
-                local right=Vector3.new(-direction.Z,0,direction.X);
-                local forward=keeperHelper4(direction*choice.Forward-right*choice.Right,I);
-                local basis=CFrame.lookAt(K.cameraCF.Position,K.cameraCF.Position+forward);
-                local plan={kind="DIVE",name=name,choice=choice,direction=direction,origin=K.rootCF,delay=0,basis=basis};
-                local contact,point=keeperHelper92(K,plan);
-                if not contact or not keeperHelper93(K,direction,point)or not keeperHelper94(K,plan,contact)then break end;
-                plan.score=contact;aimed=plan;
-                local nextDirection=keeperHelper4(K.targetPosition+K.targetVelocity*contact-K.root.Position,direction);
-                if nextDirection:Dot(direction)>.999999 then break end;
-                direction=nextDirection;
+                -- A broad-phase edge contact alone is not a converged aim.
+                return nil;
             end;
+            local aimed=aimAt(n);
             if aimed then return aimed end;
+            local box,bodyHeight=keeperHelper91();
+            local offset=K.targetPosition-K.root.Position;
+            offset=Vector3.new(offset.X,0,offset.Z);
+            local distance=Modules.Dive.GetDistance(K.character);
+            local limit=math.min(Constants.RushContactLimit,Modules.Dive.Constants.HitboxCurveSeconds);
+            local front=box.Size.Z*.5-box.CFrameOffset.Position.Z;
+            local function gap(t)
+                local radial=(offset+K.targetVelocity*t).Magnitude-Modules.Dive.GetTravel(t,distance);
+                local native=Modules.Dive.Constants;
+                local rootY=K.rootCF.Position.Y+math.max(K.floorY-K.rootCF.Position.Y,native.InitialVerticalVelocity*t+.5*native.GravityStudsPerSecondSquared*t*t);
+                local targetY=K.targetAirborne and math.max(K.targetPosition.Y+K.targetRise*t-.5*K.gravity*t*t,K.rootCF.Position.Y)or K.targetPosition.Y;
+                local vertical=math.abs(targetY+bodyHeight-rootY-box.CFrameOffset.Position.Y)-box.Size.Y*.5;
+                return math.max(radial-front,front-box.Size.Z-radial,vertical);
+            end;
+            -- Native travel/body height supply a time seed, never a verdict.
+            -- Use the same bounded time window/step as the native contact test.
+            local before,t=0,0;
+            if gap(0)>0 then
+                while t<limit-1e-6 do
+                    before=t;t=math.min(limit,t+Constants.RushStep);
+                    if gap(t)<=0 then
+                        for _=1,8 do
+                            local middle=(before+t)*.5;
+                            if gap(middle)>0 then before=middle else t=middle end;
+                        end;
+                        local direction=keeperHelper4(K.targetPosition+K.targetVelocity*t-K.root.Position,n);
+                        return aimAt(direction);
+                    end;
+                end;
+            end;
+            -- Exact mode never commits a sideways discrete fallback.
+            return nil;
         end;
         local iy;
         for Ty,ly in j,nil,nil do 
@@ -3505,7 +3538,7 @@ local function resolve(path)
     modules[path]=value
     return value
 end
-for _,path in {"Client.Gameplay.Actions.Dodge","Client.Gameplay.Actions.GoalkeeperDivePresentation","Client.Gameplay.Actions.SlideTackleInput","Client.Gameplay.Actions.TackleEffects","Client.Gameplay.ActorTeams","Client.Gameplay.Ball.Renderer","Client.Gameplay.KickoffFreeze","Client.Gameplay.Player.GoalkeeperRole","Client.Gameplay.Player.Movement","Client.Gameplay.PracticeSession","Client.Gameplay.Replay.GoalReplay","Client.Player.CharacterMotionSmoothing","Modules.Actions.ActionCommands","Modules.Actions.ActionLocks","Modules.Actions.ActionMotion","Modules.Actions.ActionRemoteProtocol","Modules.Actions.Dodge","Modules.Actions.GoalkeeperActions","Modules.Actions.GoalkeeperDive","Modules.Actions.GoalkeeperDiveAssist","Modules.Actions.RainbowFlick","Modules.Ball.Physics","Modules.Ball.VolleyLockOn","Modules.Characters.Actors","Modules.Characters.CharacterControllers","Modules.Characters.CharacterMotion","Modules.Characters.CombatHitboxes","Modules.Characters.Grounding","Modules.Characters.Ragdoll","Modules.Gameplay.GoalkeeperPrediction","Modules.Gameplay.HitboxSettings","Modules.Gameplay.Keybinds","Modules.Gameplay.MatchSettings"} do
+for _,path in {"Client.Gameplay.Actions.Dodge","Client.Gameplay.Actions.GoalkeeperDivePresentation","Client.Gameplay.Actions.SlideTackleInput","Client.Gameplay.Actions.TackleEffects","Client.Gameplay.ActorTeams","Client.Gameplay.Ball.Renderer","Client.Gameplay.KickoffFreeze","Client.Gameplay.Player.GoalkeeperRole","Client.Gameplay.Player.Movement","Client.Gameplay.PracticeSession","Client.Gameplay.Replay.GoalReplay","Client.Player.CharacterMotionSmoothing","Modules.Actions.ActionCommands","Modules.Actions.ActionLocks","Modules.Actions.ActionMotion","Modules.Actions.ActionRemoteProtocol","Modules.Actions.Dodge","Modules.Actions.GoalkeeperActions","Modules.Actions.GoalkeeperDive","Modules.Actions.GoalkeeperDiveAssist","Modules.Actions.RainbowFlick","Modules.Ball.Carry","Modules.Ball.Physics","Modules.Ball.VolleyLockOn","Modules.Characters.Actors","Modules.Characters.CharacterControllers","Modules.Characters.CharacterMotion","Modules.Characters.CombatHitboxes","Modules.Characters.Grounding","Modules.Characters.Ragdoll","Modules.Gameplay.GoalkeeperPrediction","Modules.Gameplay.HitboxSettings","Modules.Gameplay.Keybinds","Modules.Gameplay.MatchSettings"} do
     if not resolve(path) then missing[#missing+1]=path end
 end
 assert(#missing==0,'Missing game modules: '..table.concat(missing,', '))
@@ -3693,7 +3726,7 @@ local inputBridge=createKeeperInputBridge({
  end,
 })
 
-local api={Settings=settings,Controller=controller,Errors=errors,Version='2026-12-03-r67-carrier-dive-aim'}
+local api={Settings=settings,Controller=controller,Errors=errors,Version='2026-12-03-r68-carrier-contact'}
 function api.Status()
  return{decision=nativeState.lastDecision,trajectoryRelocks=nativeState.trajectoryRelocks or 0,latchedCatches=nativeState.latchedCatches or 0,
   runtimeError=nativeState.lastRuntimeError,recoveryError=nativeState.lastRecoveryError,
@@ -13034,8 +13067,8 @@ local Stats = game:GetService("Stats")
 local LP = Players.LocalPlayer
 
 local VERSION = "3.0"
-local GUI_NAME = "ForbiddenVikiR67UI"
-local HUD_NAME = "ForbiddenVikiR67HUD"
+local GUI_NAME = "ForbiddenVikiR68UI"
+local HUD_NAME = "ForbiddenVikiR68HUD"
 local PREF_PATH = "ForbiddenVikiR60/vesper-ui.json"
 local CONFIG_DIR = "ForbiddenVikiR60/configs"
 local WHITE = Color3.new(1, 1, 1)
@@ -14360,7 +14393,7 @@ local logoGlow = new("UIStroke", { Thickness = 0, Transparency = 0.5, Parent = l
 paint(logoGlow, "Color", "accent")
 local brand = text(side, "Forbidden Viki", 15, FONT.black, "white", { Position = UDim2.fromOffset(56, 15), Size = UDim2.new(1, -60, 0, 22) })
 paint(brand, "TextColor3", "text")
-local brandSub=text(side, "Вратарь / R67", 11, FONT.semi, "muted", { Position = UDim2.fromOffset(56, 36), Size = UDim2.new(1, -74, 0, 16) })
+local brandSub=text(side, "Вратарь / R68", 11, FONT.semi, "muted", { Position = UDim2.fromOffset(56, 36), Size = UDim2.new(1, -74, 0, 16) })
 
 local nav = new("ScrollingFrame", { Parent = side, Position = UDim2.fromOffset(10, 72), Size = UDim2.new(1, -20, 1, -144),
 	BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 0, CanvasSize = UDim2.new(), ScrollingDirection = Enum.ScrollingDirection.Y })
@@ -15798,7 +15831,7 @@ ui=createModernInterface({Load=function()return{settings=values}end,Defaults=def
 env.ForbiddenUI=ui;env.KaliVesperUI=ui
 function ui.RestoreSettings(snapshot)restore(snapshot)end
 function ui.ApplySetting(key,value)changed(key,value);ui:SetSettings(values);save()end
-env.ForbiddenViki={Version='2026-12-03-viki-r67',UI=ui,Keeper=keeper,Dive=dive,Stamina=stamina,Dribble=dribble,Destroy=unload}
+env.ForbiddenViki={Version='2026-12-03-viki-r68',UI=ui,Keeper=keeper,Dive=dive,Stamina=stamina,Dribble=dribble,Destroy=unload}
 local originalDestroy=ui.Destroy
 destroyInterface=function()
  if env.ForbiddenUI==ui then env.ForbiddenUI=nil end
@@ -15817,7 +15850,7 @@ task.spawn(function()
  end
 end)
 save()
-print('FORBIDDEN_VIKI_R67_READY; Insert menu')
+print('FORBIDDEN_VIKI_R68_READY; Insert menu')
 return env.ForbiddenViki
 
 end,
