@@ -1,4 +1,4 @@
--- Forbidden Viki R73 — сейвы без погони за пасом; offline-verified candidate, live verification pending.
+-- Forbidden Viki R97 TEST — нейтральная позиция и сейвы; goalkeeper, manual dive, stamina and AutoDribble; experimental R97 keeper.
 
 local env=getgenv()
 local function preflight()
@@ -33,8 +33,8 @@ end
 
 local function snapshot()
  local saved=env.ForbiddenUI and env.ForbiddenUI.GetSettings and env.ForbiddenUI.GetSettings()
- if type(readfile)=='function'and type(isfile)=='function'and isfile('ForbiddenVikiR60/settings.json')then
-  local ok,data=pcall(function()return game:GetService('HttpService'):JSONDecode(readfile('ForbiddenVikiR60/settings.json'))end)
+ if type(readfile)=='function'and type(isfile)=='function'and isfile('ForbiddenVikiR97/settings.json')then
+  local ok,data=pcall(function()return game:GetService('HttpService'):JSONDecode(readfile('ForbiddenVikiR97/settings.json'))end)
   if ok and type(data)=='table'then saved=data.settings or data end
  end
  return type(saved)=='table'and table.clone(saved)or nil
@@ -85,7 +85,7 @@ return function(c)
 end
 
 end)()
-return startFamily({Env=env,Variant='R60',Profile='ForbiddenVikiR60',Preflight=preflight,Snapshot=snapshot,
+return startFamily({Env=env,Variant='R60',Profile='ForbiddenVikiR97',Preflight=preflight,Snapshot=snapshot,
 Retire=function(previous)
  if previous and previous.Active then previous.Active.Destroy()end
 -- Repair the retired recovery TEST's known malformed Protect binding before
@@ -220,7 +220,7 @@ return api
 end)()
 end
 
-if not getgenv().KaliRecoveredKeeper or getgenv().KaliRecoveredKeeper.Version~='2026-12-03-r73-keeper-packet-order' then
+if not getgenv().KaliRecoveredKeeper or getgenv().KaliRecoveredKeeper.Version~='2026-12-04-r97-keeper-neutral-test' then
 (function()
 local createKeeper=(function()
 local construct=(function()
@@ -283,12 +283,13 @@ end
 end)()
     local function saveReserve(frame)return selectSaveReserve(frame,Constants.GoalMarginSeconds,Constants.SampleStep)end
     local makeTrajectoryRelock=(function()
--- Keep one authoritative sample per update. Native interception still owns
--- reach, collision clearance and the cumulative yaw/vertical correction limits.
+-- Sample revisions are committed only after the native correction completes.
+-- Faults stay inside this callback instead of escaping into native motion.
 return function(c)
  local function finite(n)return type(n)=='number'and n==n and math.abs(n)<math.huge end
  local function vector(v)return typeof(v)=='Vector3'and finite(v.X)and finite(v.Y)and finite(v.Z)end
- local function valid(s)return s and finite(s.UpdatedAt)and vector(s.Position)and vector(s.Velocity)end
+ local function valid(s)return s and finite(s.UpdatedAt)and vector(s.Position)and vector(s.Velocity)
+  and(s.Spin==nil or vector(s.Spin))end
  local fields={'FlightStartedAt','StartedAt','MovementSequence','ActionId','LastKickerUserId',
   'LastKickKind','LastPassType','VolleyUserId','Radius','Mode','BlockedGoalTeamName','LastKickerTeamName'}
  local function metadata(a,b)
@@ -299,31 +300,34 @@ return function(c)
   return a and b and a.UpdatedAt==b.UpdatedAt and a.Position==b.Position
    and a.Velocity==b.Velocity and a.Spin==b.Spin and not metadata(a,b)
  end
- local previous,world=c.Read()
+ local function report(message)if c.Error then pcall(c.Error,tostring(message))end end
+ local ready,previous,world=pcall(c.Read)
+ if not ready then report(previous);previous=nil;world=nil end
  previous=valid(previous)and table.clone(previous)or nil
  local sample,sampleWorld=previous,world
  local function readSample()return sample,sampleWorld end
- local native=c.Create(readSample,c.Root)
- local checked=previous
+ local native,checked=nil,previous
  local trajectoryAllowed=true
- return function(controller,now)
-  if not controller then return end
-  local state,currentWorld=c.Read()
-  -- Live ownership/role changes stop correction even if the packet is invalid.
+ local retryAt,forceRecheck=0,false
+ local latestStamp=previous and previous.UpdatedAt
+ local function update(controller,now)
+  -- Even during a retry, possession/role changes must close the old lease.
   if c.Active and not c.Active(nil)then return end
-  if not valid(state)or not currentWorld or not finite(now)or state.UpdatedAt>now+.1 then return end
-  -- Server time is monotonic for this ball, even when a delayed packet carries
-  -- a different ActionId. Never steer backwards to that earlier action.
-  if previous and state.UpdatedAt<previous.UpdatedAt then return end
-  -- Packet-only ownership (Volley) is authoritative only after time validation.
+  if now<retryAt then return end
+  if previous and previous.UpdatedAt>now+.1 then
+   previous,checked,native=nil,nil,nil;latestStamp=nil
+  end
+  local state,currentWorld=c.Read()
+  if not valid(state)or not currentWorld or state.UpdatedAt>now+.1 then return end
+  if latestStamp and state.UpdatedAt<latestStamp then return end
   if c.Active and not c.Active(state)then return end
-  if currentWorld==world and same(checked,state)then return end
+  local packetGap=latestStamp and state.UpdatedAt-latestStamp or math.huge
+  latestStamp=state.UpdatedAt
+  if not forceRecheck and currentWorld==world and same(checked,state)then return end
   sample,sampleWorld=table.clone(state),currentWorld
-  checked=sample
   local changed=not previous or currentWorld~=world or metadata(previous,sample)
   if not changed then
-   local gap=sample.UpdatedAt-previous.UpdatedAt
-   changed=gap>.5
+   changed=packetGap>.5
    if not changed then
     local ok,expected=pcall(c.Predict,table.clone(previous),sample.UpdatedAt,currentWorld,{})
     if not ok or not valid(expected)then
@@ -335,19 +339,39 @@ return function(c)
     end
    end
   end
-  if changed then trajectoryAllowed=not c.Accept or c.Accept(sample,currentWorld,now)end
   local allowed=trajectoryAllowed
-  if changed and allowed then
+  -- A pass rejected before a predicted bounce can become a direct goal threat
+  -- after an observed bounce, even when native physics predicted it exactly.
+  if changed or forceRecheck or not allowed then allowed=not c.Accept or c.Accept(sample,currentWorld,now)end
+  local rearm=allowed and(changed or forceRecheck or not trajectoryAllowed)
+  if rearm then
    local seed=true
    native=c.Create(function()
     if seed then seed=false;return nil end
     return readSample()
    end,c.Root)
-   if c.Changed then c.Changed()end
+   assert(type(native)=='function','native Dive relock unavailable')
   end
-  if changed or not previous or sample.UpdatedAt~=previous.UpdatedAt then previous=sample;world=currentWorld end
-  if not allowed then return end
-  return native(controller,now)
+  local result
+  if allowed and native then result=native(controller,now)end
+  -- No packet is marked handled while Create/interception/ApplyAssist failed.
+  checked=sample
+  -- Keep the last corrected trajectory as the comparison anchor. Small
+  -- revisions must accumulate instead of disappearing packet by packet.
+  if changed or rearm or not previous then previous=sample;world=currentWorld end
+  trajectoryAllowed=allowed;forceRecheck=false;retryAt=0
+  if rearm and c.Changed then pcall(c.Changed)end
+  return result
+ end
+ return function(controller,now)
+  if not controller or not finite(now)then return end
+  local ok,result=pcall(update,controller,now)
+  if not ok then
+   native=nil;checked=nil;forceRecheck=true;retryAt=now+.05
+   report(result)
+   return
+  end
+  return result
  end
 end
 
@@ -361,9 +385,24 @@ end)()
       phase=State.ballPhase,motion=State.motionLease~=nil,recovery=State.recovery~=nil}
      if frame then row.eta=frame.eta;row.flight=frame.flightKey;row.age=now-frame.readClock;
       row.reserve=saveReserve(frame);row.miss=frame.miss;row.loose=frame.loose;row.intercept=frame.intercept end
+     if frame then
+      local function finite(v)return type(v)=='number'and v==v and math.abs(v)<math.huge and v or nil end
+      local function xyz(v)if typeof(v)=='Vector3' then return {finite(v.X),finite(v.Y),finite(v.Z)}end end
+      local source=frame.source or {};local current=frame.state or {}
+      row.pass=frame.pass==true;row.kickKind=source.LastKickKind;row.passType=source.LastPassType;
+      row.kicker=source.LastKickerUserId;row.kickerTeam=source.LastKickerTeamName;
+      row.actionId=source.ActionId;row.packetSequence=source.MovementSequence;row.packetAt=finite(source.UpdatedAt);
+      row.ballId=frame.ballId;row.ballPosition=xyz(current.Position);row.ballVelocity=xyz(current.Velocity);
+      row.ballSpin=xyz(current.Spin);row.goalPosition=xyz(frame.goalPosition);row.goalTime=finite(frame.goalTime);
+      row.receiverTime=finite(frame.receiverTime);row.receiverUserId=frame.receiverUserId;
+      row.receiverHorizon=finite(frame.receiverHorizon);row.lockTime=finite(frame.lockTime);
+      row.passReceiveBeforeGoal=frame.passReceiveBeforeGoal;row.passLockBeforeGoal=frame.passLockBeforeGoal;
+      row.keeperPosition=frame.rootCF and xyz(frame.rootCF.Position);row.style=frame.legit and 'Legit'or 'Blatant';
+      row.blockedGoalTeam=source.BlockedGoalTeamName;
+     end
      if plan then row.kind=plan.kind;row.delay=plan.delay;row.contact=plan.contact and plan.contact.time end
      State.decisionSequence=(State.decisionSequence or 0)+1;row.sequence=State.decisionSequence
-     ring[(row.sequence-1)%256+1]=row
+     ring[(row.sequence-1)%2048+1]=row
     end
     local function keeperHelper1(H)
         return Vector3.new(H.X,0,H.Z);
@@ -936,60 +975,19 @@ end)()
                 return nil;end;
         else 
             return nil;end;
-        local Cy,Fy,Dy,Ny,My,sy,Yy,Qy=keeperHelper36(my),my.LastKickerUserId==(context.Player).UserId or gy.team~=nil and my.LastKickerTeamName==gy.team,my.LastKickKind==Modules.Actions.Kinds.RainbowFlick,my.LastKickKind==Modules.Actions.KickKinds.Pass or my.LastPassType~=nil and my.LastPassType~=Modules.Actions.PassTypes.Shot;
-        if Cy then 
-        else 
-            if gy.team and my.BlockedGoalTeamName==gy.team and type(Modules.Match.AreOwnGoalsEnabled)=="function"and not Modules.Match.AreOwnGoalsEnabled()then 
-            else 
-                local k,Hy=Modules.Prediction.GetGoalCrossing(ty,qy,gy.goal,Sy,Modules.Prediction.Constants.GoalCrossingMaximumPredictionSeconds);
-                local yy=k==nil and((context.Settings).KeeperReactToMisses or jy);
-                if(yy or k~=nil and jy)and not Fy and not Ny then 
-                    if Dy then 
-                        My,sy=k,Hy;
-                    else 
-                        if keeperHelper1(ty.Velocity).Magnitude>=Constants.MissMinimumSpeed then 
-                            if ty.Velocity:Dot(gy.forward)<0 then 
-                                local yy,Ly=Modules.Physics.GetFirstBoxEntry(ty,qy,keeperHelper28(gy),Sy,Constants.PredictionHorizon);
-                                if yy~=nil and(k==nil or keeperHelper2(Ly)and keeperHelper2(Hy)and Ly>Sy and Ly<Hy-Constants.LegitBounceGap)then 
-                                    local K=true;
-                                    if jy then 
-                                        if keeperHelper2(Ly)then 
-                                            local _y=Modules.Physics.GetStateAtTime(ty,Ly,qy,{});
-                                            local vy=type(_y)=="table"and keeperHelper3(_y.Position)and keeperHelper3(_y.Velocity)and-_y.Velocity:Dot(gy.forward);
-                                            if vy then 
-                                                if vy>0 then 
-                                                    local ry=(_y.Position-gy.goal.Position):Dot(gy.forward)-keeperHelper22(gy,gy.forward)-cy;
-                                                    local Gy=Ly+math.clamp(ry/vy,0,Constants.LegitBounceGap);
-                                                    ry=Modules.Physics.GetStateAtTime(_y,Gy,qy,{});
-                                                    local _y=type(ry)=="table"and keeperHelper3(ry.Position)and ry.Position-gy.goal.Position;
-                                                    if _y then 
-                                                        if math.abs(_y:Dot(gy.right))<=keeperHelper22(gy)+Constants.LegitWoodworkWide then 
-                                                            if _y.Y<=keeperHelper22(gy,Vector3.yAxis)+Constants.LegitWoodworkHigh then 
-                                                                ry=Gy+Constants.GoalMarginSeconds;
-                                                                sy,Qy=ry,Ly;
-                                                            else 
-                                                                sy=Ly;end;
-                                                        else 
-                                                            sy=Ly;end;
-                                                    else 
-                                                        sy=Ly;end;
-                                                else 
-                                                    sy=Ly;end;
-                                            else 
-                                                sy=Ly;end;
-                                        else 
-                                            sy=Ly;end;
-                                    else 
-                                        sy=Ly;end;
-                                    My,Yy=yy,K;
-                                else 
-                                    My,sy=k,Hy;end;
-                            else 
-                                My,sy=k,Hy;end;
-                        else 
-                            My,sy=k,Hy;end;end;
-                else 
-                    My,sy=k,Hy;end;end;end;
+        local Cy=keeperHelper36(my);
+        local Fy=my.LastKickerUserId==(context.Player).UserId or gy.team~=nil and my.LastKickerTeamName==gy.team;
+        local Dy=my.LastKickKind==Modules.Actions.Kinds.RainbowFlick;
+        local Ny=my.LastKickKind==Modules.Actions.KickKinds.Pass or my.LastPassType~=nil and my.LastPassType~=Modules.Actions.PassTypes.Shot;
+        local My,sy,Yy,Qy;
+        -- Native prediction follows the physical flight, including floor, wall
+        -- and frame collisions. Entering an expanded near-goal box is not a save.
+        -- Legit keeps the same confirmed goal threat instead of replacing it
+        -- with an earlier near-post "miss" and losing the real crossing.
+        if not Cy and not(gy.team and my.BlockedGoalTeamName==gy.team
+            and type(Modules.Match.AreOwnGoalsEnabled)=="function"and not Modules.Match.AreOwnGoalsEnabled())then
+            My,sy=Modules.Prediction.GetGoalCrossing(ty,qy,gy.goal,Sy,Modules.Prediction.Constants.GoalCrossingMaximumPredictionSeconds);
+        end;
         if My~=nil then 
             if keeperHelper3(My)then 
                 if not(keeperHelper2(sy))then 
@@ -1021,7 +1019,7 @@ return function(frame,allowMisses)
  if not frame or frame.loose or frame.intercept then return false end
  if not frame.goalPosition or type(frame.eta)~='number'or frame.eta~=frame.eta
   or frame.eta<=0 or frame.eta==math.huge then return false end
- return not frame.miss or allowMisses==true
+ return frame.miss~=true
 end
 
 end)()
@@ -1043,6 +1041,13 @@ return function(settings,frame,kind)
  local forward=delta:Dot(goal.forward)
  local lateral=math.abs(delta:Dot(goal.right))
  local nearby=(point-root).Magnitude<=range
+ if kind=='carrier'and typeof(frame.carrierObservedPosition)=='Vector3'then
+  -- Network lead is for contact prediction, not for rejecting a carrier who
+  -- is already inside the user's configured radius.
+  local observed=frame.carrierObservedPosition-root
+  local led=point-root
+  nearby=math.min(Vector3.new(observed.X,0,observed.Z).Magnitude,Vector3.new(led.X,0,led.Z).Magnitude)<=range
+ end
  local goalThreatArea=forward>=0 and forward<=depth and lateral<=keeperHelper22(goal)+range*.25
  if kind=='carrier'then
   if mode=='GoalOnly'or not settings.KeeperCloseRush then return false end
@@ -1574,9 +1579,13 @@ end)()
         return Ty;
     end;
     local function keeperHelper63(Ty,Cy,Fy)
-        if Ty.receiverChecked then 
+        local Dy=math.min(Constants.PredictionHorizon,Ty.pass and Ty.eta or Fy[#Fy].t);
+        if Ty.receiverChecked and (Ty.receiverHorizon or 0)>=Dy-1e-6 then
             return Ty.receiverTime;end;
-        local Dy=math.min(Constants.PredictionHorizon,Fy[#Fy].t);
+        -- Contact samples usually stop at goal minus save reserve (or the Dive
+        -- window). A receiver in that final interval still completes the pass.
+        if Dy>Fy[#Fy].t+1e-6 then Fy=keeperHelper44(Ty,Dy)end;
+        Ty.receiverUserId=nil;
         if Dy<=0 then 
             return nil;elseif Modules.Motion.GetContext(Ty.character)==nil then 
             return nil;
@@ -1594,7 +1603,10 @@ end)()
             local Ny,Hy=pcall(keeperHelper61,Ty,Yy,Qy,Fy,My and math.min(Dy,My)or Dy);
             if Ny then 
                 if Hy then 
-                    My=Hy;end;end;
+                    My=Hy;
+                    local actor=Qy or Modules.Actors.GetFromCharacter(Yy);
+                    Ty.receiverUserId=actor and actor.UserId;
+                end;end;
         end;
         local function cy(Fy)
             if not(Fy)then 
@@ -1609,23 +1621,39 @@ end)()
         cy(Cy);
         cy(Cy and Cy:FindFirstChild("Players"));
         cy(Cy and Cy:FindFirstChild("NPCs"));
+        Ty.receiverHorizon=Dy;
         Ty.receiverChecked=true;
         Ty.receiverTime=My;
         return My;
     end;
     local function keeperHelper64(cy,Cy,Fy)
+        -- All save candidates, including the optional last-chance search, need
+        -- a real swept native contact. A closest point/animation is not a catch.
+        if not Cy or not Cy.contact or not keeperHelper2(Cy.contact.time)
+            or Cy.contact.time<0 or not keeperHelper2(cy.eta)
+            or Cy.contact.time>=cy.eta-saveReserve(cy)then return false end;
         if cy.flickControlUntil then 
             if cy.at<cy.flickControlUntil then 
                 if cy.eta>Constants.UrgentShotSeconds then 
                     if Cy.contact.time>Constants.FlickContactLimit then 
                         return false;end;end;end;end;
-        local Dy,Ny=keeperHelper63(cy,Cy,Fy),(cy.intercept or cy.loose or cy.pass or cy.flick)and Constants.WaitContactOrderMarginSeconds or-Constants.WaitContactOrderMarginSeconds;
+        local Dy,Ny=keeperHelper63(cy,Cy,Fy),(cy.intercept or cy.loose or cy.pass or cy.flick)and Constants.WaitContactOrderMarginSeconds or 0;
+        if cy.pass and keeperHelper2(Dy)and Dy<=cy.eta then
+            cy.passReceiveBeforeGoal=true;
+            noteSave('pass reaches receiver before goal: no interception Dive',cy,Cy);
+            return false;
+        end;
         if Dy then 
             if Dy<=Cy.contact.time+Ny then 
                 return false;end;end;
         Dy,Fy=pcall(keeperHelper62,cy);
         if Dy then 
-            if Fy then 
+            if Fy then
+                if cy.pass and keeperHelper2(Fy)and Fy<=cy.eta then
+                    cy.passLockBeforeGoal=true;
+                    noteSave('pass reaches Volley receiver before goal: no interception Dive',cy,Cy);
+                    return false;
+                end;
                 if Fy<=Cy.contact.time+Constants.LockContactMarginSeconds then 
                     return false;end;end;end;
         if cy.intercept and(Cy.kind=="DIVE"or Cy.kind=="JUMP_DIVE")then 
@@ -1816,65 +1844,25 @@ end)()
         return nil;
     end;
     local function keeperHelper73(S,k)
-        if (context.Settings).KeeperTryEveryShot then 
-            if S.intercept then 
-                return nil;elseif S.loose then 
-                return nil;elseif S.eta>Constants.TryDiveSeconds then 
-                return nil;
+        if not(context.Settings).KeeperTryEveryShot or S.intercept or S.loose
+            or not keeperHelper2(S.eta)or S.eta>Constants.TryDiveSeconds then return nil end;
+        local best;
+        for _,name in keeperHelper51(S)do
+            local plan=selectDiveDirection52(S,"DIVE",0,name);
+            local contact=S.immediate and S.immediate[name];
+            if not contact or not keeperHelper2(contact.time)then
+                contact=keeperHelper48(S,plan,k,true);
             end;
-        else 
-            return nil;end;
-        local Fy;
-        for Ny,Ny in keeperHelper51(S)do 
-            local My,sy=selectDiveDirection52(S,"DIVE",0,Ny),S.immediate and S.immediate[Ny];
-            sy=if sy==nil then(keeperHelper48(S,My,k,false))else sy;
-            if sy then 
-                if Fy then 
-                    if sy.miss<Fy.contact.miss then 
-                        My.contact=sy;
-                        My.try=true;
-                        Fy=My;
-                    else end;
-                else 
-                    My.contact=sy;
-                    My.try=true;
-                    Fy=My;end;
-            else end;end;
-        if Fy then 
-        else 
-            if S.woodwork then 
-                if S.legitCommit then 
-                    if S.legitCommit>0 then 
-                        local Ny=(S.goalPosition-S.rootCF.Position):Dot(S.context.right);
-                        local My=Modules.Dive.GetCurveSecondsForTravel(math.max(math.abs(Ny)-Constants.LegitReachSlack,0),Modules.Dive.GetDistance(S.character));
-                        if math.abs(Ny)>Constants.LegitReachSlack then 
-                            if S.eta-saveReserve(S)<=math.max(S.legitCommit,My+Constants.LegitTravelMargin)then 
-                                local My=table.clone(S);
-                                My.eta=My.eta+Constants.LegitReboundSeconds;
-                                if keeperHelper69(My,keeperHelper44(My,math.min(Constants.PredictionHorizon,My.eta)))then 
-                                else 
-                                    local My=selectDiveDirection50(S);
-                                    local wy=selectDiveDirection52(S,"DIVE",0,Ny>0 and My[2]or My[1]);
-                                    wy.try=true;
-                                    wy.reaction=true;
-                                    Fy=wy;end;
-                            else end;
-                        else end;
-                    else end;
-                else end;
-            else end;end;
-        if not(Fy)then 
-            return nil;end;
-        local wy=keeperHelper63(S,Fy,k);
-        if wy then 
-            if wy<S.eta then 
-                return nil;end;end;
-        k,wy=pcall(keeperHelper62,S);
-        if k then 
-            if wy then 
-                if wy<S.eta then 
-                    return nil;end;end;end;
-        return Fy;
+            if contact and keeperHelper2(contact.time)then
+                plan.contact=contact;plan.try=true;
+                if keeperHelper64(S,plan,k)then
+                    plan.score=keeperHelper53(plan,contact);
+                    if not best or plan.score<best.score then best=plan end;
+                end;
+            end;
+        end;
+        -- No speculative post reaction: even this extra search needs a catch.
+        return best;
     end;
     local function keeperHelper74(E,k,wy)
         local Fy,Ny={},(context.Settings).KeeperHighBallJumps and not State.jump and E.landed and os.clock()>=State.nextJumpAt and E.jumpSpeed>0;
@@ -2245,13 +2233,13 @@ end)()
         if Sy<=1.0E-4 then 
             return false;end;
         local jy=keeperHelper44(gy,Sy);
-        k.contact=keeperHelper48(gy,k,jy,not wy.try);
-        if k.contact or wy.reaction then 
-            if not(wy.try)then 
-                if not(keeperHelper64(gy,k,jy))then 
-                    return false;end;end;
-        else 
-            return false;end;
+        k.contact=keeperHelper48(gy,k,jy,true);
+        if not k.contact then
+            noteSave('native Dive has no confirmed contact',gy,k);return false;
+        end;
+        if not keeperHelper64(gy,k,jy)then
+            noteSave('native Dive contact is blocked or too late',gy,k);return false;
+        end;
         if not commitWindowOpen(gy,os.clock())then
             State.nextPlanAt=0;noteSave('native save window expired during solve',gy);return false;
         end;
@@ -2303,20 +2291,22 @@ end)()
         if Sy<=1.0E-4 then 
             return false;end;
         E=keeperHelper44(jy,Sy);
-        Sy=keeperHelper48(jy,xy,E,not gy.try);
+        Sy=keeperHelper48(jy,xy,E,true);
         if Sy then 
         else 
             if xy.assist then 
                 xy.assist=nil;
-                Sy=keeperHelper48(jy,xy,E,not gy.try);
+                Sy=keeperHelper48(jy,xy,E,true);
             else end;end;
-        if not Sy then 
-            return false;end;
+        if not Sy then
+            noteSave('assisted Dive has no confirmed contact',jy,xy);return false;
+        end;
         xy.contact=Sy;
-        if not(gy.try)then 
-            if not(keeperHelper64(jy,xy,E))then 
-                return false;end;end;
-        wy=(jy.loose or gy.try)and xy or keeperHelper68(jy,xy,E);
+        if not keeperHelper64(jy,xy,E)then
+            noteSave('assisted Dive contact is blocked or too late',jy,xy);return false;
+        end;
+        -- Extra search is not permission to skip safe commit timing.
+        wy=keeperHelper68(jy,xy,E);
         if wy.delay>0 then 
             State.lastFrame=jy;
             keeperHelper35(jy,wy);
@@ -2358,7 +2348,9 @@ end)()
         local relockStopped=false;
         local function relockActive(state)
             if relockStopped then return false end;
-            local valid=not c.closed and State.motionLease==c and c.root.Parent
+            -- A catch event may arrive and be followed by a throw between motion updates.
+            -- The recorded catch permanently ends this flight correction.
+            local valid=not c.closed and not c.caughtAt and not c.possessionObserved and State.motionLease==c and c.root.Parent
                 and (context.Player).Character==c.character
                 and Modules.Match.IsGoalkeeperCharacter(c.character)
                 and Modules.Renderer.GetMatchBallId()==c.ballId
@@ -2366,7 +2358,10 @@ end)()
                 and not(state and state.VolleyUserId);
             if valid then
                 local goal=keeperHelper21(c.root);
-                valid=goal and goal.goal==jy.context.goal and goal.team==jy.context.team;
+                -- Unavailable geometry is not proof of a field/role change.
+                -- Pause this update without retiring the current native Dive.
+                if not goal then noteSave('dive correction waiting for goal context');return false end;
+                valid=goal.goal==jy.context.goal and goal.team==jy.context.team;
             end;
             if not valid then
                 relockStopped=true;
@@ -2378,24 +2373,36 @@ end)()
         local ly,wy=pcall(makeTrajectoryRelock,{Read=Modules.Renderer.GetAuthoritativeMovementState,Root=jy.root,
  Active=relockActive,Create=Modules.Assist.CreateDiveRelock,Predict=Modules.Physics.GetStateAtTime,
  Accept=function(state,world,now)
+  local team=jy.context.team;
+  if team and state.BlockedGoalTeamName==team and type(Modules.Match.AreOwnGoalsEnabled)=="function"
+   and not Modules.Match.AreOwnGoalsEnabled()then return false end;
+  if keeperHelper36(state)then return false end;
   local isPass=state.LastKickKind==Modules.Actions.KickKinds.Pass
    or state.LastPassType~=nil and state.LastPassType~=Modules.Actions.PassTypes.Shot;
-  if not isPass and (context.Settings).KeeperReactToMisses then return true end;
   local ok,position,at=pcall(function()
    local current=Modules.Physics.GetStateAtTime(table.clone(state),now,world,{});
    return Modules.Prediction.GetGoalCrossing(current,world,jy.context.goal,now,Modules.Prediction.Constants.GoalCrossingMaximumPredictionSeconds);
   end);
-  local threat=ok and keeperHelper3(position)and keeperHelper2(at)and at>now;
+  -- Let the protected relock retry this same packet after a native error.
+  -- A failed calculation must not be cached as a harmless flight.
+  if not ok then error(position)end;
+  local threat=keeperHelper3(position)and keeperHelper2(at)and at>now;
   if threat and isPass then
    local ready,clear=pcall(function()
     local current=Modules.Physics.GetStateAtTime(table.clone(state),now,world,{});
     local future=Modules.Physics.GetStateUntilBoundaryHits(current,at,world,1);
     return future and (not future.BoundaryHits or #future.BoundaryHits==0);
    end);
-   threat=ready and clear;
+   if not ready then error(clear)end;
+   threat=clear;
   end;
   if not threat then noteSave('deflection no longer threatens goal: no extra correction')end;
   return threat;
+ end,
+ Error=function(message)
+  State.trajectoryRelockErrors=(State.trajectoryRelockErrors or 0)+1;
+  State.lastTrajectoryRelockError=tostring(message):sub(1,240);
+  noteSave('trajectory correction retry: native motion retained');
  end,
  Changed=function()State.trajectoryRelocks=(State.trajectoryRelocks or 0)+1;noteSave('authoritative trajectory changed during dive')end});
         local function my()
@@ -2545,6 +2552,14 @@ return function(move,delta,stop,speed,dt)
 end
 
 end)()
+    local function neutralKeeperTarget(goal,forward,right,target,halfWidth)
+        local offset=target-goal
+        local side=offset:Dot(right)
+        local limit=math.min(3,math.max(0,halfWidth*.22))
+        -- Compress lateral tracking into a small corridor around the centre.
+        -- Keep the native depth chosen for this goal and ball situation.
+        return goal+forward*offset:Dot(forward)+right*math.clamp(side*.35,-limit,limit)
+    end
     local function keeperHelper86(V,U)
         if State.allowPositioning then 
             if not((context.Settings).KeeperAutoPosition)then 
@@ -2620,6 +2635,7 @@ end)()
         local trackedTarget=tracking and trajectoryWalkTarget(V,qy,trackingFree);
         if trackedTarget then gy=trackedTarget end;
         if trackingFree and not trackedTarget and not K then keeperHelper9(true);return end;
+        gy=neutralKeeperTarget(xy.goal.Position,xy.forward,xy.right,gy,keeperHelper22(xy));
         if State.positionGoal~=xy.goal or State.positionCoverage~=Ty or State.positionFlight~=V.flightKey or State.positionMode~=wy or State.positionTracking~=tracking then 
             keeperHelper8();
             State.positionGoal=xy.goal;
@@ -2630,6 +2646,10 @@ end)()
             my=K and E<0.35 and 1 or 1-math.exp(-math.clamp(U,0,0.1)/Constants.TargetResponseSeconds);
             State.positionTarget=State.positionTarget:Lerp(gy,my);
         end;
+        local positionOffset=State.positionTarget-xy.goal.Position;
+        local positionLimit=math.min(3,math.max(0,keeperHelper22(xy)*.22));
+        State.positionTarget=xy.goal.Position+xy.forward*positionOffset:Dot(xy.forward)
+            +xy.right*math.clamp(positionOffset:Dot(xy.right),-positionLimit,positionLimit);
         my,qy,wy=keeperHelper1(State.positionTarget-V.root.Position),Ty and Constants.CoverageStartRadius or(K and Constants.PositionStartDeadzone or Constants.HomeRadius),Ty and Constants.CoverageStopRadius or(K and Constants.PositionDeadzone or Constants.HomeStopRadius);
         qy=math.max(qy,wy+0.05);
         ly=my.Magnitude;
@@ -2672,6 +2692,13 @@ end)()
     local function keeperHelper87(Y)
         if type(Y)~="table"then 
             return;end;
+        -- Ownership can change twice between native motion callbacks.
+        -- Record the event on this exact ball/character lease, not a future Dive.
+        local lease=State.motionLease;
+        if Y.Kind=="Owned"and Y.OwnerUserId~=nil and lease and not lease.closed
+            and Y.BallId==lease.ballId and lease.character==(context.Player).Character then
+            lease.possessionObserved=true;
+        end;
         if Y.Kind=="Movement"or Y.Kind=="Removed"then 
             if Y.BallId~=Modules.Renderer.GetMatchBallId()then 
                 return;end;
@@ -2725,19 +2752,19 @@ end)()
     local function readCarrierFrame89(U,E,K,n)
         if (context.Settings).KeeperCloseRush then 
             if State.rushFailed then
-                if os.clock()<(State.rushRetryAt or 0)then return nil end
+                if os.clock()<(State.rushRetryAt or 0)then noteSave('carrier rejected: retry after previous native failure');return nil end
                 State.rushFailed=nil
             end
             if keeperHelper2(n.owner)then 
                 if n.owner==(context.Player).UserId then 
-                    return nil;elseif os.clock()<State.nextActionAt then 
-                    return nil;
+                    noteSave('carrier rejected: local player owns ball');return nil;elseif os.clock()<State.nextActionAt then 
+                    noteSave('carrier rejected: native repeat cooldown');return nil;
                 end;
             else 
-                return nil;
+                noteSave('carrier rejected: no identified owner');return nil;
             end;
         else 
-            return nil;end;
+            noteSave('carrier rejected: close rush disabled');return nil;end;
         local carrierId,carrierBallId=n.owner,n.ballId;
         local I=Modules.Actors.GetByUserId(n.owner);
         n=I and Modules.Actors.GetCharacter(I);
@@ -2746,49 +2773,50 @@ end)()
         local wy=ly and Modules.Motion.GetVelocity(n);
         if keeperHelper3(ly)then 
             if not(keeperHelper3(wy))then 
-                return nil;end;
+                noteSave('carrier rejected: invalid carrier velocity');return nil;end;
         else 
-            return nil;end;
+            noteSave('carrier rejected: carrier position unavailable');return nil;end;
         local xy=Modules.Motion.GetDisplayDelaySeconds(n)*(context.Settings).AutoTackleLead/100;
         local my=ly+keeperHelper1(wy)*(keeperHelper2(xy)and xy or 0);
         if math.min(keeperHelper1(ly-E.Position).Magnitude,keeperHelper1(my-E.Position).Magnitude)>Constants.RushRange then 
-            return nil;end;
+            noteSave('carrier rejected: owner outside configured rush radius');return nil;end;
         if Ty.Health<=0 then 
-            return nil;elseif State.jump then 
-            return nil;elseif State.motionLease then 
-            return nil;elseif keeperHelper19(U,K)then 
+            noteSave('carrier rejected: carrier is dead');return nil;elseif State.jump then 
+            noteSave('carrier rejected: keeper jump active');return nil;elseif State.motionLease then 
+            noteSave('carrier rejected: keeper dive active');return nil;elseif keeperHelper19(U,K)then 
             if keeperHelper7()then 
-                return nil;elseif Modules.Role.IsGoalkeeper()then 
+                noteSave('carrier rejected: manual input override');return nil;elseif Modules.Role.IsGoalkeeper()then 
                 if Modules.Controllers.IsLanded(U,K)then 
                     if keeperHelper23(I,n)then 
                         if Modules.Dribble.IsDribbling(n)then 
-                            return nil;end;
+                            noteSave('carrier rejected: carrier protected by dribble');return nil;end;
                     else 
-                        return nil;end;
+                        noteSave('carrier rejected: carrier excluded by team policy');return nil;end;
                 else 
-                    return nil;end;
+                    noteSave('carrier rejected: keeper not landed');return nil;end;
             else 
-                return nil;
+                noteSave('carrier rejected: native goalkeeper role unavailable');return nil;
             end;
         else 
-            return nil;
+            noteSave('carrier rejected: keeper inactive or role changed');return nil;
         end;
         I,xy=Modules.Carry.GetOwnedPosition(n),keeperHelper21(E);
         if keeperHelper3(I)then 
             if(I-ly).Magnitude>7 then 
-                return nil;elseif xy then 
+                noteSave('carrier rejected: owned ball too far from owner');return nil;elseif xy then 
                 if(my-xy.goal.Position):Dot(xy.forward)<0 then 
-                    return nil;end;
+                    noteSave('carrier rejected: carrier behind defended goal');return nil;end;
             else 
-                return nil;
+                noteSave('carrier rejected: defended goal unavailable');return nil;
             end;
         else 
-            return nil;end;
+            noteSave('carrier rejected: owned ball position unavailable');return nil;end;
         I=Modules.Grounding.GetStandingY(K,E);
         if not(keeperHelper2(I))then 
-            return nil;end;
+            noteSave('carrier rejected: keeper standing height unavailable');return nil;end;
+        local observedCarrier=ly;
         ly=(context.World).CurrentCamera;
-        local v={character=U,root=E,humanoid=K,rootCF=E.CFrame,floorY=I,context=xy,target=n,carrierId=carrierId,carrierBallId=carrierBallId,targetPosition=my,targetVelocity=keeperHelper1(wy),targetRise=wy.Y,targetAirborne=not Modules.Controllers.IsLanded(n,Ty),gravity=(context.World).Gravity,cameraCF=ly and ly.CFrame or E.CFrame,halfWidth=keeperHelper22(xy),zone=keeperHelper24(xy)};
+        local v={character=U,root=E,humanoid=K,rootCF=E.CFrame,floorY=I,context=xy,target=n,carrierId=carrierId,carrierBallId=carrierBallId,carrierObservedPosition=observedCarrier,targetPosition=my,targetVelocity=keeperHelper1(wy),targetRise=wy.Y,targetAirborne=not Modules.Controllers.IsLanded(n,Ty),gravity=(context.World).Gravity,cameraCF=ly and ly.CFrame or E.CFrame,halfWidth=keeperHelper22(xy),zone=keeperHelper24(xy)};
         return v;
     end;
     local function keeperHelper90(U,R)
@@ -3014,7 +3042,7 @@ end)()({Dive=setmetatable({},{__index=function(_,k)return Modules.Dive[k]end,__n
  end})
     local function keeperHelper96(v,U,R,E)
         local K=readCarrierFrame89(v,U,R,E);
-        if not K then noteSave('carrier outside valid native contact context')end;
+        
         if K and not keeperModeAllows(context.Settings,K,'carrier')then
             noteSave('carrier excluded by Dive mode');return false;
         end;
@@ -3239,6 +3267,114 @@ end)()({Dive=setmetatable({},{__index=function(_,k)return Modules.Dive[k]end,__n
         State.nextPlanAt=math.min(State.nextPlanAt,_.urgentAt);
         return false;
     end;
+    local function chooseImmediateContact(c)
+        local best
+        for _,name in c.Names()do
+            if c.Clock()>=c.deadline then break end
+            local raw=c.Plan(name)
+            local assisted=c.Plan(name)
+            assisted.assist=c.Assist(assisted)
+            assisted.useAssist=assisted.assist~=nil
+            for _,plan in {raw,assisted}do
+                if plan==raw or plan.useAssist then
+                    local contact=c.Contact(plan)
+                    if contact and type(contact.time)=='number'and contact.time==contact.time
+                        and contact.time>=0 and contact.time<c.horizon then
+                        plan.contact=contact
+                        if c.Clear(plan)and(not best or contact.time<best.contact.time-.0001
+                            or math.abs(contact.time-best.contact.time)<=.0001
+                                and(contact.clearance or 0)>(best.contact.clearance or 0))then best=plan end
+                    end
+                end
+            end
+        end
+        return best
+    end
+    local function tryCalculatedCloseDive(frame)
+        if not context.Settings.KeeperUnreachableDiveTest or frame.legit then return false end
+        if frame.miss or frame.pass or frame.loose or frame.intercept then return false end
+        if not keeperHelper3(frame.goalPosition)or not keeperHelper2(frame.eta)or frame.eta<=0
+            or frame.eta>Modules.Dive.Constants.SaveWindowSeconds then return false end
+        if not keeperHelper19(frame.character,frame.humanoid)or keeperHelper20(frame.character,frame.root)
+            or State.controller or State.motionLease or State.jump or os.clock()<State.nextActionAt then return false end
+        local started=os.clock()
+        local horizon=math.min(frame.eta,Modules.Dive.Constants.SaveWindowSeconds)
+        local samples=keeperHelper44(frame,horizon)
+        local names=keeperHelper51(frame)
+        -- Native ordering favours directions passing near the flight, reducing
+        -- the work before an urgent contact is found. Both variants are checked.
+        local ok,ordered=pcall(selectDiveDirection59,frame,names,samples)
+        if ok and type(ordered)=='table'then names=ordered end
+        local selected=chooseImmediateContact({Clock=os.clock,deadline=started+.002,horizon=horizon,
+            Names=function()return names end,
+            Plan=function(name)return selectDiveDirection52(frame,"DIVE",0,name)end,
+            Assist=function(plan)return keeperHelper54(frame,plan)end,
+            Contact=function(plan)return keeperHelper48(frame,plan,samples,true)end,
+            Clear=function(plan)return keeperHelper64(frame,plan,samples)end})
+        State.lastContactSearch={at=started,ms=(os.clock()-started)*1000,
+            contact=selected and selected.contact.time,assist=selected and selected.useAssist,
+            direction=selected and selected.name,eta=frame.eta}
+        if not selected then return false end
+        noteSave('TEST earliest verified contact selected',frame,selected)
+        return launchAssistedDive85(frame,selected)
+    end
+    local function tryUnconfirmedNativeDive(frame)
+        if not context.Settings.KeeperUnreachableDiveTest then return false end
+        if not frame or frame.miss or frame.pass or frame.loose or frame.intercept then return false end
+        if not keeperHelper3(frame.goalPosition)or not keeperHelper2(frame.eta)or frame.eta<=0 then return false end
+        if frame.eta>Modules.Dive.Constants.SaveWindowSeconds then return false end
+        if not keeperHelper19(frame.character,frame.humanoid)or keeperHelper20(frame.character,frame.root)then return false end
+        if State.controller or State.motionLease or State.jump or os.clock()<State.nextActionAt then return false end
+        local current=frame
+        local packet,world=Modules.Renderer.GetAuthoritativeMovementState()
+        local age=os.clock()-frame.readClock
+        if age<0 or age>.002 or world~=frame.world
+            or not keeperHelper32(frame.sourceTrajectory,keeperHelper31(packet))
+            or (frame.root.Position-frame.rootCF.Position).Magnitude>.05 then
+            current=readFlightFrame37(frame.character,frame.root,frame.humanoid)
+        end
+        if not current or current.flightKey~=frame.flightKey or current.context.goal~=frame.context.goal then return false end
+        if current.miss or current.pass or current.loose or current.intercept then return false end
+        if not flightSaveAllowed(current,false)or not commitWindowOpen(current,os.clock())then return false end
+        local at=math.min(current.eta,Modules.Dive.Constants.SaveWindowSeconds)
+        local point=Modules.Physics.GetStateAtTime(current.state,current.at+at,current.world,{})
+        local target=point and point.Position or current.goalPosition
+        if not keeperHelper3(target)then return false end
+        local desired=keeperHelper1(target-current.root.Position)
+        if desired.Magnitude<.001 then desired=current.context.forward end
+        desired=desired.Unit
+        local chosenName,best=nil,-math.huge
+        local basis,look=keeperHelper49(current)
+        for _,name in keeperHelper51(current)do
+            local choice=Modules.Dive.GetDirectionChoiceByName(name)
+            local direction=Modules.Dive.GetWorldDirection(choice,basis,look)
+            local alignment=direction:Dot(desired)
+            if alignment>best then chosenName,best=name,alignment end
+        end
+        local chosen=chosenName and selectDiveDirection52(current,"DIVE",0,chosenName)
+        if not chosen then return false end
+        State.unconfirmedDiveAttempts=(State.unconfirmedDiveAttempts or 0)+1
+        State.lastTestDive={readAt=current.readClock,sendAt=os.clock(),serverNow=context.World:GetServerTimeNow(),
+            packetAt=current.source and current.source.UpdatedAt,eta=current.eta,
+            goalTime=current.goalTime,direction=chosen.name,target=tostring(target),
+            keeper=tostring(current.root.Position)}
+        noteSave('TEST immediate goal Dive before contact search',current,chosen)
+        local nativeStarted=os.clock()
+        State.lastTestDive.prepareMs=(nativeStarted-current.readClock)*1000
+        local ok,accepted=keeperHelper83(current.character,chosen,current.cameraCF,current.look)
+        State.lastTestDive.nativeCallMs=(os.clock()-nativeStarted)*1000
+        State.lastTestDive.accepted=ok and accepted==true
+        if not ok then error(accepted)end
+        if not accepted then
+            noteSave('TEST native dive rejected by game',current,chosen)
+            return false
+        end
+        State.unconfirmedDiveAccepted=(State.unconfirmedDiveAccepted or 0)+1
+        State.nextActionAt=math.max(State.nextActionAt,os.clock()+Modules.Dive.Constants.RepeatDelaySeconds)
+        State.pending=nil;State.nextPlanAt=0;State.allowPositioning=false
+        noteSave('TEST native dive accepted without predicted contact',current,chosen)
+        return true
+    end
     local function keeperHelper104(_)
         State.lastDecision='checking';
         keeperHelper16();
@@ -3368,6 +3504,7 @@ end)()({Dive=setmetatable({},{__index=function(_,k)return Modules.Dive[k]end,__n
             State.allowPositioning=S.legit or (context.Settings).KeeperTrackBall and (context.Settings).KeeperFollowFreeBall or (context.Settings).KeeperPositionMode~="Incoming Shots";
             keeperHelper86(S,_);return;
         end;
+        if tryCalculatedCloseDive(S)or tryUnconfirmedNativeDive(S)then return end;
         if if v then S.eta<=0 else not v then 
             noteSave('no current goal crossing',S);
             State.allowPositioning=S.legit or (context.Settings).KeeperTrackBall and (context.Settings).KeeperFollowFreeBall or (context.Settings).KeeperPositionMode~="Incoming Shots";
@@ -3388,6 +3525,7 @@ end)()({Dive=setmetatable({},{__index=function(_,k)return Modules.Dive[k]end,__n
         O=if S.loose then(selectDiveDirection71(S))else(keeperHelper75(S));
         keeperHelper35(S,O);
         noteSave(O and 'contact plan selected' or 'no reachable safe contact',S,O);
+        if not O and tryUnconfirmedNativeDive(S)then return end;
         a=os.clock();
         State.nextPlanAt=planDeadline(S,keeperHelper34(S),a,Constants.PlannerCostRatio,Constants.SampleStep);
         if O and O.kind=="HOLD"then 
@@ -3419,6 +3557,22 @@ end)()({Dive=setmetatable({},{__index=function(_,k)return Modules.Dive[k]end,__n
                     keeperHelper9(false);
                     return;end;end;end;
     end;
+    local packetStep
+    local packetQueued=false
+    local function queuePacketStep(packet)
+        if type(packet)~='table'or(packet.Kind~='Movement'and packet.Kind~='Owned')then return end
+        if packet.BallId~=Modules.Renderer.GetMatchBallId()or packetQueued then return end
+        packetQueued=true
+        local receivedAt=os.clock()
+        task.defer(function()
+            packetQueued=false
+            if not context.Runtime.Running or not context.Settings.AutoGoalkeeper or not State.connected or not packetStep then return end
+            State.lastPacketWake={receivedAt=receivedAt,runAt=os.clock(),kind=packet.Kind}
+            State.packetWakes=(State.packetWakes or 0)+1
+            State.nextPlanAt=0
+            packetStep(0)
+        end)
+    end
     local function keeperHelper106()
         if State.connected then return true end;
         if State.connecting or os.clock()<(State.nextConnectAt or 0)then return false end;
@@ -3457,7 +3611,10 @@ end)()({Dive=setmetatable({},{__index=function(_,k)return Modules.Dive[k]end,__n
             attach(Input.WindowFocused,function()
                 State.focused=true;State.manualUntil=os.clock()+Constants.ManualReleaseGrace;State.nextPlanAt=0;
             end);
-            attach(stateEvent.OnClientEvent,function(packet)(context.Protect)(keeperHelper87,packet)end);
+            attach(stateEvent.OnClientEvent,function(packet)
+                (context.Protect)(keeperHelper87,packet)
+                queuePacketStep(packet)
+            end);
             attach(tackleEvent.OnClientEvent,function(packet)(context.Protect)(keeperHelper88,packet)end);
             return true;
         end);
@@ -3477,7 +3634,7 @@ end)()({Dive=setmetatable({},{__index=function(_,k)return Modules.Dive[k]end,__n
         end;
         return false;
     end;
-    local function stepProtected107(l)
+    packetStep=function(l)
         if State.busy then
             return;elseif os.clock()<State.retryAt then
             return;elseif not(keeperHelper106())then
@@ -3525,6 +3682,7 @@ end)()({Dive=setmetatable({},{__index=function(_,k)return Modules.Dive[k]end,__n
             State.failed=true;
         end;
     end;
+    local stepProtected107=packetStep
     local function keeperHelper108()
         State.connecting=nil;State.unavailable=nil;State.initReason=nil;State.nextConnectAt=0;
         for w,w in State.connections,nil,nil do 
@@ -3656,6 +3814,7 @@ if savedKeeperSettings then for k,v in savedKeeperSettings do if type(settings[k
 -- Other explicit lead values and all visible settings are retained.
 if not settings.KeeperLeadUnitsV9 and settings.AutoTackleLead==.1 then settings.AutoTackleLead=100 end
 settings.KeeperLeadUnitsV9=true
+settings.KeeperReactToMisses=false -- automatic saves require an actual goal crossing
 if not settings.KeeperPassPolicyR73 then settings.KeeperReactToMisses=false;settings.KeeperPassPolicyR73=true end
 local lifecycle={Running=true}
 local automation={}
@@ -3801,11 +3960,15 @@ local inputBridge=createKeeperInputBridge({
  end,
 })
 
-local api={Settings=settings,Controller=controller,Errors=errors,Version='2026-12-03-r73-keeper-packet-order'}
+settings.KeeperUnreachableDiveTest=true
+local api={Settings=settings,Controller=controller,Errors=errors,Version='2026-12-04-r97-keeper-neutral-test'}
 function api.Status()
  return{decision=nativeState.lastDecision,trajectoryRelocks=nativeState.trajectoryRelocks or 0,latchedCatches=nativeState.latchedCatches or 0,
   runtimeError=nativeState.lastRuntimeError,recoveryError=nativeState.lastRecoveryError,
+  trajectoryRelockErrors=nativeState.trajectoryRelockErrors or 0,trajectoryRelockError=nativeState.lastTrajectoryRelockError,
   waitingForDependencies=nativeState.unavailable==true,initializationError=nativeState.initReason,
+  testDive=nativeState.lastTestDive,contactSearch=nativeState.lastContactSearch,
+  packetWakes=nativeState.packetWakes,lastPacketWake=nativeState.lastPacketWake,
   cooldown=math.max(0,nativeState.nextActionAt-os.clock()),
  enabled=lifecycle.Running and settings.AutoGoalkeeper,destroyed=destroyed,steps=steps,
   movementInput=inputBridge.Status(),isKeeper=player.Character~=nil and match.IsGoalkeeperCharacter(player.Character),
@@ -7773,7 +7936,7 @@ return api
 end)()
 end
 
-if not getgenv().KaliRecoveredAutoDribble or getgenv().KaliRecoveredAutoDribble.Version~='2026-12-03-r72-dribble-multiple-threats' then
+if not getgenv().KaliRecoveredAutoDribble or getgenv().KaliRecoveredAutoDribble.Version~='2026-12-03-r83-dribble-role-toggle' then
 (function()
 -- Partial recovery: Auto Dribble only. No remote loader.
 local builders={}
@@ -12100,7 +12263,13 @@ return function(c)
 end
 
 end)()({Env=env,Shoot=resolve('Client.Gameplay.Actions.Shoot'),Pass=resolve('Client.Gameplay.Actions.Pass')})
+local function keeperDribbleAllowed()
+    if settings.AutoDribbleAsGoalkeeper~=false then return true end
+    local model=character()
+    return model~=nil and not match.IsGoalkeeperCharacter(model)
+end
 local function gate()
+    if not keeperDribbleAllowed()then stats.gateReason='goalkeeper dribble disabled';return false end
     local allowed,reason=dribblePriority()
     stats.gateReason=reason
     if not allowed then stats.priorityBlocks=(stats.priorityBlocks or 0)+1;return false end
@@ -12158,6 +12327,10 @@ local chargeThreat=builders.ChargeThreat({resolve,motion.GetPosition,runtime,con
     settings.LookaheadExtraSeconds,settings.FixedLeadSeconds,chargeMinimum,velocity,Vector3.new(1,0,1),
     delay,settings.RewindSeconds,body,kickGeometry})
 local function trigger(kind,path)
+    -- Recheck at dispatch: a role/setting change may happen after scanning.
+    if kind=='Dribble'and not keeperDribbleAllowed()then
+        stats.gateReason='goalkeeper dribble disabled';return false
+    end
     local module=resolve(path)
     local input=controls.CreateInput(kind)
     assert(input,'Cannot create '..kind..' input')
@@ -12256,7 +12429,7 @@ local function connect(signal,callback)
 end
 connect(slide.SlidingUntilChanged.Event,threatEvent)
 connect(charge.StateChanged.Event,chargeChanged)
-local api={Settings=settings,Stats=stats,Runtime=runtime,Version="2026-12-03-r72-dribble-multiple-threats"}
+local api={Settings=settings,Stats=stats,Runtime=runtime,Version="2026-12-03-r83-dribble-role-toggle"}
 function api.ValidateBindings()
     local ownRoot=root()
     assert(ownRoot,'Local root missing')
@@ -12281,10 +12454,19 @@ function api.ValidateBindings()
 end
 function api.Status()
     local cacheCount=0;for _ in threats do cacheCount+=1 end
-    return {enabled=lifecycle.Running and settings.AutoDribble,destroyed=destroyed,
+    return {enabled=lifecycle.Running and settings.AutoDribble,destroyed=destroyed,goalkeeperEnabled=settings.AutoDribbleAsGoalkeeper~=false,
         possession=possession(),steps=stats.steps,actions=stats.actions,accepted=stats.accepted,
         slideChecks=stats.slideChecks,slideThreats=stats.slideThreats,chargeChecks=stats.chargeChecks,
         chargeThreats=stats.chargeThreats,events=stats.events,errors=stats.errorTotal or 0,lastError=stats.lastError,retryAt=stats.retryAt,cachedTargets=cacheCount,gateReason=stats.gateReason,priorityBlocks=stats.priorityBlocks or 0,lastTrigger=stats.lastTrigger,targetErrors=stats.targetErrors or 0,lastTargetError=stats.lastTargetError,rejectedInputs=stats.rejectedInputs or 0}
+end
+function api.SetGoalkeeperEnabled(enabled)
+    assert(not destroyed,'Auto Dribble was unloaded')
+    settings.AutoDribbleAsGoalkeeper=enabled==true
+    timers.dribbleScan=0
+    local model=character()
+    if model and match.IsGoalkeeperCharacter(model)then
+        table.clear(threats);table.clear(runtime.dribbleCharges)
+    end
 end
 function api.SetEnabled(enabled)
     assert(not destroyed,'Auto Dribble was unloaded')
@@ -12329,6 +12511,7 @@ local function normalizeInterfaceSettings(input,resetHeld)
   out['keeper.KeeperReactToMisses']=false;out['dive.coverVolley']=false
   out['keeper.KeeperPassPolicyR73']=true
  end
+ out['keeper.KeeperReactToMisses']=false
  if type(out['keeper.enabled'])~='boolean'and type(out['keeper.AutoGoalkeeper'])=='boolean'then out['keeper.enabled']=out['keeper.AutoGoalkeeper']end
  if resetHeld then
   for id,key in {keeper='keeper.enabled',dive='dive.enabled',stamina='stamina.enabled',dribble='dribble.enabled'}do
@@ -12371,10 +12554,10 @@ local Stats = game:GetService("Stats")
 local LP = Players.LocalPlayer
 
 local VERSION = "3.0"
-local GUI_NAME = "ForbiddenVikiR73UI"
-local HUD_NAME = "ForbiddenVikiR73HUD"
-local PREF_PATH = "ForbiddenVikiR60/vesper-ui.json"
-local CONFIG_DIR = "ForbiddenVikiR60/configs"
+local GUI_NAME = "ForbiddenVikiR80UI"
+local HUD_NAME = "ForbiddenVikiR80HUD"
+local PREF_PATH = "ForbiddenVikiR97/vesper-ui.json"
+local CONFIG_DIR = "ForbiddenVikiR97/configs"
 local WHITE = Color3.new(1, 1, 1)
 local BLACK = Color3.new(0, 0, 0)
 
@@ -13697,7 +13880,7 @@ local logoGlow = new("UIStroke", { Thickness = 0, Transparency = 0.5, Parent = l
 paint(logoGlow, "Color", "accent")
 local brand = text(side, "Forbidden Viki", 15, FONT.black, "white", { Position = UDim2.fromOffset(56, 15), Size = UDim2.new(1, -60, 0, 22) })
 paint(brand, "TextColor3", "text")
-local brandSub=text(side, "Вратарь / R73", 11, FONT.semi, "muted", { Position = UDim2.fromOffset(56, 36), Size = UDim2.new(1, -74, 0, 16) })
+local brandSub=text(side, "Вратарь / R80", 11, FONT.semi, "muted", { Position = UDim2.fromOffset(56, 36), Size = UDim2.new(1, -74, 0, 16) })
 
 local nav = new("ScrollingFrame", { Parent = side, Position = UDim2.fromOffset(10, 72), Size = UDim2.new(1, -20, 1, -144),
 	BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 0, CanvasSize = UDim2.new(), ScrollingDirection = Enum.ScrollingDirection.Y })
@@ -14230,13 +14413,13 @@ local UNIT_LABELS = { percent = "Проценты (%)", raw = "Единицы с
  local page=Page("movement","Stamina","Бесконечная стамина","motion","ИГРА")
  FeatureCard(page,"stamina")
  local _,a=FeatureCard(page,"dribble")
- a:toggle({key="dribble.keeper",label="Разрешить за вратаря"})
  a:slider({key="dribble.range",label="Радиус обнаружения угроз",min=5,max=50,step=1,suffix=" studs"})
  a:label("Реагирует на угрозу отбора при владении мячом. Игровая перезарядка и блокировки сохраняются.")
  end
  do
  local page=Page("goalkeeper","Goalkeeper","Автоматический вратарь и позиционирование","shield","ИГРА")
  local _,a=FeatureCard(page,"keeper")
+ a:toggle({key="dribble.keeper",label="Автодрибл за вратаря",desc="Выключено: на роли вратаря автоматический дриблинг запрещён. Ручной дриблинг и полевой AutoDribble сохраняются."})
  a:slider({key="keeper.KeeperSaveReserveMs",label="Запас до пересечения ворот",min=0,max=200,step=1,suffix=" мс"})
  a:buttons({
   {text="0 мс",callback=function()if options.Action then options.Action("keeperReserveZero")end end},
@@ -14251,12 +14434,10 @@ local UNIT_LABELS = { percent = "Проценты (%)", raw = "Единицы с
  choose(a,"keeper.KeeperStyle","Стиль",{"Legit","Blatant"},{Legit="Legit",Blatant="Blatant"})
  a:label("Стиль не переключается сам. Blatant автоматически выбирает доступный сейв по полёту мяча; Legit сохраняет свою реакцию. При владении соперника используется отдельный ближний Dive.")
  a:slider({key="keeper.LegitReactionMs",label="Время реакции",min=0,max=500,step=10,suffix=" ms"})
- a:slider({key="keeper.KeeperMissMargin",label="Запас вокруг ворот",suffix=" studs",min=0,max=5,step=0.25})
  choose(a,"keeper.KeeperDiveFilter","Направления прыжка",{"Forward","Left","Right","Left + Right","All"},{Forward="Вперёд",Left="Влево",Right="Вправо",["Left + Right"]="Влево и вправо",All="Все"})
  a:toggle({key="keeper.KeeperManualFirst",label="Приоритет ручного управления"})
  a:toggle({key="keeper.KeeperFriendCheck",label="Учитывать друзей"})
- a:toggle({key="keeper.KeeperReactToMisses",label="Реагировать на удары мимо"})
- a:toggle({key="keeper.KeeperTryEveryShot",label="Пытаться отбить каждый удар"})
+ a:toggle({key="keeper.KeeperTryEveryShot",label="Дополнительный поиск сейва",desc="Только подтверждённый контакт до гола. Без перехвата Dive не выполняется."})
  a:toggle({key="keeper.KeeperHighBallJumps",label="Прыжки за высокими мячами"})
  a:toggle({key="keeper.KeeperJumpThenDive",label="Прыжок перед броском"})
  _,a=FeatureCard(page,"dive")
@@ -14265,7 +14446,7 @@ local UNIT_LABELS = { percent = "Проценты (%)", raw = "Единицы с
  a:slider({key="dive.fov",label="Угол наведения",min=30,max=360,step=10,suffix="°"})
  a:slider({key="dive.range",label="Дистанция захвата мяча",min=5,max=100,step=5,suffix=" studs"})
  local b=Section(page,"Позиционирование")
- b:toggle({key="keeper.KeeperAutoPosition",label="Автоматически занимать позицию"})
+ b:toggle({key="keeper.KeeperAutoPosition",label="Автоматически занимать позицию",desc="Нейтральная позиция у центра с небольшим боковым смещением."})
  b:toggle({key="keeper.KeeperTrackBall",label="Следовать за полётом мяча",desc="Смещаться к стороне мяча при пасах, даже пока принимающий игрок не определён. Работает с автоматическим позиционированием; сам по себе не вызывает Dive."})
  b:toggle({key="keeper.KeeperFollowFreeBall",label="Перестраиваться при свободных пасах",desc="Только движение внутри ворот. Не включает Dive на пас мимо створа."})
 
@@ -15046,7 +15227,7 @@ local keeper=assert(env.KaliRecoveredKeeper,'Viki: keeper missing')
 local dribble=assert(env.KaliRecoveredAutoDribble,'Viki: dribble missing')
 local stamina=assert(env.KaliRecoveredStamina,'Viki: stamina missing')
 local dive=assert(env.ForbiddenDiveAim,'Viki: Dive Aimbot missing')
-local settingsPath='ForbiddenVikiR60/settings.json'
+local settingsPath='ForbiddenVikiR97/settings.json'
 local values={['dribble.enabled']=true,['dribble.keeper']=true,['dribble.range']=28,['bind.dribble']='',['bindmode.dribble']='Toggle',['keeper.enabled']=true,['stamina.enabled']=true,['dive.enabled']=true,
  ['dive.coverVolley']=false,['dive.fov']=180,['dive.range']=65,
  ['bind.keeper']='',['bind.dive']='',['bind.stamina']='',
@@ -15073,7 +15254,7 @@ local ui
 local function save()
  if type(writefile)~='function'then return end
  pcall(function()
-  if type(makefolder)=='function'then pcall(makefolder,'ForbiddenVikiR60')end
+  if type(makefolder)=='function'then pcall(makefolder,'ForbiddenVikiR97')end
   writefile(settingsPath,game:GetService('HttpService'):JSONEncode({version=1,settings=values}))
  end)
 end
@@ -15083,7 +15264,7 @@ local function changed(key,value)
  if key=='keeper.enabled'or key=='keeper.AutoGoalkeeper'then
   values['keeper.enabled']=value;values['keeper.AutoGoalkeeper']=value;keeper.SetEnabled(value)
  elseif key=='dribble.enabled'then dribble.SetEnabled(value)
- elseif key=='dribble.keeper'then dribble.Settings.AutoDribbleAsGoalkeeper=value
+ elseif key=='dribble.keeper'then dribble.SetGoalkeeperEnabled(value)
  elseif key=='dribble.range'then dribble.Settings.ScanRange=math.clamp(value,5,50)
  elseif key=='stamina.enabled'then stamina.SetEnabled(value)
  elseif key=='dive.enabled'then dive.SetEnabled(value)
@@ -15134,7 +15315,7 @@ ui=createModernInterface({Load=function()return{settings=values}end,Defaults=def
 env.ForbiddenUI=ui;env.KaliVesperUI=ui
 function ui.RestoreSettings(snapshot)restore(snapshot)end
 function ui.ApplySetting(key,value)changed(key,value);ui:SetSettings(values);save()end
-env.ForbiddenViki={Version='2026-12-03-viki-r73',UI=ui,Keeper=keeper,Dive=dive,Stamina=stamina,Dribble=dribble,Destroy=unload}
+env.ForbiddenViki={Version='2026-12-04-viki-r97-test',UI=ui,Keeper=keeper,Dive=dive,Stamina=stamina,Dribble=dribble,Destroy=unload}
 local originalDestroy=ui.Destroy
 destroyInterface=function()
  if env.ForbiddenUI==ui then env.ForbiddenUI=nil end
@@ -15153,7 +15334,7 @@ task.spawn(function()
  end
 end)
 save()
-print('FORBIDDEN_VIKI_R73_READY; Insert menu')
+print('FORBIDDEN_VIKI_R97_TEST_READY; Insert menu')
 return env.ForbiddenViki
 
 end,
