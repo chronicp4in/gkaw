@@ -1,4 +1,4 @@
--- Forbidden Viki R100 TEST — расчёт момента сейва
+-- Forbidden Viki R102 TEST — высокий мяч
 
 local env=getgenv()
 local function preflight()
@@ -33,8 +33,8 @@ end
 
 local function snapshot()
  local saved=env.ForbiddenUI and env.ForbiddenUI.GetSettings and env.ForbiddenUI.GetSettings()
- if type(readfile)=='function'and type(isfile)=='function'and isfile('ForbiddenVikiR100/settings.json')then
-  local ok,data=pcall(function()return game:GetService('HttpService'):JSONDecode(readfile('ForbiddenVikiR100/settings.json'))end)
+ if type(readfile)=='function'and type(isfile)=='function'and isfile('ForbiddenVikiR102/settings.json')then
+  local ok,data=pcall(function()return game:GetService('HttpService'):JSONDecode(readfile('ForbiddenVikiR102/settings.json'))end)
   if ok and type(data)=='table'then saved=data.settings or data end
  end
  return type(saved)=='table'and table.clone(saved)or nil
@@ -85,7 +85,7 @@ return function(c)
 end
 
 end)()
-return startFamily({Env=env,Variant='R60',Profile='ForbiddenVikiR100',Preflight=preflight,Snapshot=snapshot,
+return startFamily({Env=env,Variant='R60',Profile='ForbiddenVikiR102',Preflight=preflight,Snapshot=snapshot,
 Retire=function(previous)
  if previous and previous.Active then previous.Active.Destroy()end
 -- Repair the retired recovery TEST's known malformed Protect binding before
@@ -220,7 +220,7 @@ return api
 end)()
 end
 
-if not getgenv().KaliRecoveredKeeper or getgenv().KaliRecoveredKeeper.Version~='2026-12-04-r100-keeper-native-contact-timing-test' then
+if not getgenv().KaliRecoveredKeeper or getgenv().KaliRecoveredKeeper.Version~='2026-12-04-r102-keeper-high-ball-timing-test' then
 (function()
 local createKeeper=(function()
 local construct=(function()
@@ -1779,9 +1779,12 @@ end)()
             return Dy;
         end;
         local My,sy=pcall(keeperHelper67,Cy,Dy,Ny);
-        if My then 
-            return sy;end;
-        return Dy;
+        if My then return sy end;
+        State.lastTimingError=tostring(sy)
+        State.nextPlanAt=0
+        noteSave('Dive timing calculation failed; replanning',Cy,Dy)
+        local retry=table.clone(Dy);retry.delay=Constants.SampleStep
+        return retry;
     end;
     local function keeperHelper69(Fy,Dy)
         local Ny,My={kind="HOLD",delay=0};
@@ -1962,7 +1965,17 @@ end)()
                     return nil;end;end;end;
         return keeperHelper73(W,s);
     end;
+    local function jumpLaunchWait(plan,queue,minimumAirAge)
+        if plan.kind~="JUMP_DIVE"then return 0 end
+        return math.max(0,(plan.delay or 0)-math.max(0,queue)-minimumAirAge)
+    end
     local function requestJump76(S,W)
+        local wait=jumpLaunchWait(W,State.queueEstimate or Constants.JumpQueueEstimate,Constants.JumpDiveMinimumAge)
+        if wait>Constants.SampleStep then
+            State.nextPlanAt=math.min(State.nextPlanAt,S.readClock+wait)
+            State.allowPositioning=true;noteSave('waiting for planned jump takeoff',S,W);return false
+        end
+
         local t=(context.Settings).KeeperHighBallJumps;
         local s=if t then W.kind=="JUMP_DIVE"and not (context.Settings).KeeperJumpThenDive else not t;
         if s then 
@@ -2018,6 +2031,22 @@ end)()
                 return false;end;
         else 
             return false;end;
+        if S.kind=="JUMP"and S.contact.time>Constants.WaitLaunchReserveSeconds then
+            -- A future contact on the descending half of a jump can be caught
+            -- by a later takeoff. Validate that alternative in native physics.
+            for _,wait in {.18,.1,.05}do
+                if wait<S.contact.time-Constants.WaitLaunchReserveSeconds then
+                    local later={kind="JUMP",delay=0,queueDelay=(State.queueEstimate or Constants.JumpQueueEstimate)+wait}
+                    later.contact=keeperHelper48(t,later,W,true)
+                    if later.contact and keeperHelper64(t,later,W)then
+                        State.nextPlanAt=math.min(State.nextPlanAt,t.readClock+wait)
+                        State.allowPositioning=true
+                        noteSave('later high-ball jump has verified contact',t,later)
+                        return false
+                    end
+                end
+            end
+        end
         W=Modules.Controllers.CreateNativeJumpImpulseReader(t.character);
         if keeperHelper19(t.character,t.humanoid)then 
             if keeperHelper20(t.character,t.root)then 
@@ -3548,12 +3577,11 @@ end)()({Dive=setmetatable({},{__index=function(_,k)return Modules.Dive[k]end,__n
         if O and O.kind=="HOLD"then 
             keeperHelper78(S);elseif if O then os.clock()<State.nextActionAt else not O then 
             State.allowPositioning=true;
-            keeperHelper86(S,_);elseif O.kind=="JUMP"then 
-            requestJump76(S,O);elseif O.kind=="JUMP_DIVE"then 
-            requestJump76(S,O);elseif O.delay>0 then 
+            keeperHelper86(S,_);elseif O.kind~="JUMP_DIVE"and O.delay>0 then
             State.nextPlanAt=math.min(State.nextPlanAt,S.readClock+O.delay);
-            State.allowPositioning=true;
-            keeperHelper86(S,_);elseif not(launchAssistedDive85(S,O))then 
+            State.allowPositioning=true;keeperHelper86(S,_);
+            elseif O.kind=="JUMP"or O.kind=="JUMP_DIVE"then
+            requestJump76(S,O);elseif not(launchAssistedDive85(S,O))then 
             if not(State.allowPositioning)then 
                 keeperHelper9(true);end;
         end;
@@ -3978,7 +4006,7 @@ local inputBridge=createKeeperInputBridge({
 })
 
 settings.KeeperUnreachableDiveTest=true
-local api={Settings=settings,Controller=controller,Errors=errors,Version='2026-12-04-r100-keeper-native-contact-timing-test'}
+local api={Settings=settings,Controller=controller,Errors=errors,Version='2026-12-04-r102-keeper-high-ball-timing-test'}
 function api.Status()
  return{decision=nativeState.lastDecision,trajectoryRelocks=nativeState.trajectoryRelocks or 0,latchedCatches=nativeState.latchedCatches or 0,
   runtimeError=nativeState.lastRuntimeError,recoveryError=nativeState.lastRecoveryError,
@@ -12573,8 +12601,8 @@ local LP = Players.LocalPlayer
 local VERSION = "3.0"
 local GUI_NAME = "ForbiddenVikiR80UI"
 local HUD_NAME = "ForbiddenVikiR80HUD"
-local PREF_PATH = "ForbiddenVikiR100/vesper-ui.json"
-local CONFIG_DIR = "ForbiddenVikiR100/configs"
+local PREF_PATH = "ForbiddenVikiR102/vesper-ui.json"
+local CONFIG_DIR = "ForbiddenVikiR102/configs"
 local WHITE = Color3.new(1, 1, 1)
 local BLACK = Color3.new(0, 0, 0)
 
@@ -15244,7 +15272,7 @@ local keeper=assert(env.KaliRecoveredKeeper,'Viki: keeper missing')
 local dribble=assert(env.KaliRecoveredAutoDribble,'Viki: dribble missing')
 local stamina=assert(env.KaliRecoveredStamina,'Viki: stamina missing')
 local dive=assert(env.ForbiddenDiveAim,'Viki: Dive Aimbot missing')
-local settingsPath='ForbiddenVikiR100/settings.json'
+local settingsPath='ForbiddenVikiR102/settings.json'
 local values={['dribble.enabled']=true,['dribble.keeper']=true,['dribble.range']=28,['bind.dribble']='',['bindmode.dribble']='Toggle',['keeper.enabled']=true,['stamina.enabled']=true,['dive.enabled']=true,
  ['dive.coverVolley']=false,['dive.fov']=180,['dive.range']=65,
  ['bind.keeper']='',['bind.dive']='',['bind.stamina']='',
@@ -15271,7 +15299,7 @@ local ui
 local function save()
  if type(writefile)~='function'then return end
  pcall(function()
-  if type(makefolder)=='function'then pcall(makefolder,'ForbiddenVikiR100')end
+  if type(makefolder)=='function'then pcall(makefolder,'ForbiddenVikiR102')end
   writefile(settingsPath,game:GetService('HttpService'):JSONEncode({version=1,settings=values}))
  end)
 end
@@ -15332,7 +15360,7 @@ ui=createModernInterface({Load=function()return{settings=values}end,Defaults=def
 env.ForbiddenUI=ui;env.KaliVesperUI=ui
 function ui.RestoreSettings(snapshot)restore(snapshot)end
 function ui.ApplySetting(key,value)changed(key,value);ui:SetSettings(values);save()end
-env.ForbiddenViki={Version='2026-12-04-viki-r100-test',UI=ui,Keeper=keeper,Dive=dive,Stamina=stamina,Dribble=dribble,Destroy=unload}
+env.ForbiddenViki={Version='2026-12-04-viki-r102-test',UI=ui,Keeper=keeper,Dive=dive,Stamina=stamina,Dribble=dribble,Destroy=unload}
 local originalDestroy=ui.Destroy
 destroyInterface=function()
  if env.ForbiddenUI==ui then env.ForbiddenUI=nil end
