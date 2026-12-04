@@ -1,4 +1,4 @@
--- Forbidden Viki R97 TEST — нейтральная позиция и сейвы; goalkeeper, manual dive, stamina and AutoDribble; experimental R97 keeper.
+-- Forbidden Viki R100 TEST — расчёт момента сейва
 
 local env=getgenv()
 local function preflight()
@@ -33,8 +33,8 @@ end
 
 local function snapshot()
  local saved=env.ForbiddenUI and env.ForbiddenUI.GetSettings and env.ForbiddenUI.GetSettings()
- if type(readfile)=='function'and type(isfile)=='function'and isfile('ForbiddenVikiR97/settings.json')then
-  local ok,data=pcall(function()return game:GetService('HttpService'):JSONDecode(readfile('ForbiddenVikiR97/settings.json'))end)
+ if type(readfile)=='function'and type(isfile)=='function'and isfile('ForbiddenVikiR100/settings.json')then
+  local ok,data=pcall(function()return game:GetService('HttpService'):JSONDecode(readfile('ForbiddenVikiR100/settings.json'))end)
   if ok and type(data)=='table'then saved=data.settings or data end
  end
  return type(saved)=='table'and table.clone(saved)or nil
@@ -85,7 +85,7 @@ return function(c)
 end
 
 end)()
-return startFamily({Env=env,Variant='R60',Profile='ForbiddenVikiR97',Preflight=preflight,Snapshot=snapshot,
+return startFamily({Env=env,Variant='R60',Profile='ForbiddenVikiR100',Preflight=preflight,Snapshot=snapshot,
 Retire=function(previous)
  if previous and previous.Active then previous.Active.Destroy()end
 -- Repair the retired recovery TEST's known malformed Protect binding before
@@ -220,7 +220,7 @@ return api
 end)()
 end
 
-if not getgenv().KaliRecoveredKeeper or getgenv().KaliRecoveredKeeper.Version~='2026-12-04-r97-keeper-neutral-test' then
+if not getgenv().KaliRecoveredKeeper or getgenv().KaliRecoveredKeeper.Version~='2026-12-04-r100-keeper-native-contact-timing-test' then
 (function()
 local createKeeper=(function()
 local construct=(function()
@@ -1699,12 +1699,10 @@ end)()
                 return Ny;end;
         end;
         local Yy=keeperHelper63(Dy,Ny,My);
-        if(Dy.intercept or Dy.loose)and Ny.contact.time>Constants.WaitForecastSeconds then elseif Ny.contact.time>Constants.LateCommitSeconds then elseif Yy then 
-            if Yy>=Ny.contact.time-Constants.WaitContactOrderMarginSeconds then 
-                return Ny;end;
-        else 
-            return Ny;
-        end;
+        -- Even a verified contact at the tail of a Dive is not a reason to
+        -- launch now. Search delayed native contacts for shots as well as passes.
+        -- If none remains safe, Hy below preserves the immediate plan.
+
         local Qy=math.min(0.12,Ny.contact.clearance);
         local function Hy(yy)
             local Ly=keeperHelper55(Dy,"DIVE",yy,Ny.name,My);
@@ -1771,6 +1769,7 @@ return function(frame,plan,now,urgentSeconds,reserve)
  -- This only removes optional waiting from an already verified immediate dive.
  -- Native reach, receiver order, obstruction and cooldown gates remain intact.
  return remaining>0 and remaining<=urgentSeconds+reserve
+  and type(plan.contact.time)=='number'and plan.contact.time-elapsed<=Constants.WaitLaunchReserveSeconds
 end
 
 end)()
@@ -2240,6 +2239,11 @@ end)()
         if not keeperHelper64(gy,k,jy)then
             noteSave('native Dive contact is blocked or too late',gy,k);return false;
         end;
+        local timed=keeperHelper68(gy,k,jy)
+        if timed.delay>0 then
+            State.lastFrame=gy;State.nextPlanAt=math.min(keeperHelper34(gy),gy.readClock+timed.delay)
+            State.allowPositioning=true;noteSave('waiting for verified native Dive launch',gy,timed);return false
+        end
         if not commitWindowOpen(gy,os.clock())then
             State.nextPlanAt=0;noteSave('native save window expired during solve',gy);return false;
         end;
@@ -2560,6 +2564,14 @@ end)()
         -- Keep the native depth chosen for this goal and ball situation.
         return goal+forward*offset:Dot(forward)+right*math.clamp(side*.35,-limit,limit)
     end
+    local function quickPositionCommand(delta,stop,speed,dt)
+        local distance=delta.Magnitude
+        if distance<=stop or speed<=0 or dt<=0 or dt>.25 then return Vector3.zero end
+        -- Use normal running input until the final short stopping approach.
+        -- The per-frame movement bound below prevents crossing the stop radius.
+        local approach=math.max(.3,speed*.05)
+        return delta.Unit*math.min(1,(distance-stop)/approach)
+    end
     local function keeperHelper86(V,U)
         if State.allowPositioning then 
             if not((context.Settings).KeeperAutoPosition)then 
@@ -2643,14 +2655,14 @@ end)()
             State.positionFlight=V.flightKey;
             State.positionMode=wy;State.positionTracking=tracking;
             State.positionTarget=gy;elseif keeperHelper1(gy-State.positionTarget).Magnitude>Constants.TargetChangeDeadzone then 
-            my=K and E<0.35 and 1 or 1-math.exp(-math.clamp(U,0,0.1)/Constants.TargetResponseSeconds);
+            my=K and E<0.35 and 1 or 1-math.exp(-math.clamp(U,0,0.1)/.05);
             State.positionTarget=State.positionTarget:Lerp(gy,my);
         end;
         local positionOffset=State.positionTarget-xy.goal.Position;
         local positionLimit=math.min(3,math.max(0,keeperHelper22(xy)*.22));
         State.positionTarget=xy.goal.Position+xy.forward*positionOffset:Dot(xy.forward)
             +xy.right*math.clamp(positionOffset:Dot(xy.right),-positionLimit,positionLimit);
-        my,qy,wy=keeperHelper1(State.positionTarget-V.root.Position),Ty and Constants.CoverageStartRadius or(K and Constants.PositionStartDeadzone or Constants.HomeRadius),Ty and Constants.CoverageStopRadius or(K and Constants.PositionDeadzone or Constants.HomeStopRadius);
+        my,qy,wy=keeperHelper1(State.positionTarget-V.root.Position),.5,.22;
         qy=math.max(qy,wy+0.05);
         ly=my.Magnitude;
         if State.positionActive then 
@@ -2663,14 +2675,8 @@ end)()
         else 
             State.positionActive=true;
         end;
-        local x,gy=my:Dot(xy.forward),my:Dot(xy.right);
-        qy=if if Ty then not Ty else if K then E>1.3 else not K then if math.abs(x)>1.4 then xy.forward*x+xy.right*gy*0.2 else if math.abs(gy)>wy then xy.right*gy else xy.forward*x else if Ty then my else if E>0.65 then xy.forward*x*0.6+xy.right*gy else my;
-        if qy.Magnitude<0.05 then 
-            keeperHelper9(true);
-            return;end;
-        my,E=qy.Unit*math.clamp((ly-wy)/3,0,1),State.ownedMove;
-        my=if E then(if E.Magnitude>0.001 then if E:Dot(my)<0 then Vector3.zero else E else E):Lerp(my,1-math.exp(-math.clamp(U,0,0.1)/Constants.PositionResponseSeconds))else my;
         local walkSpeed=math.max(V.humanoid.WalkSpeed,keeperHelper1(Modules.Controllers.GetLocomotionVelocity(V.character,V.humanoid)).Magnitude);
+        my=quickPositionCommand(my,wy,walkSpeed,U);
         my=limitWalkCommand(my,keeperHelper1(State.positionTarget-V.root.Position),wy,walkSpeed,U);
         if my.Magnitude<0.005 then
             keeperHelper9(true);
@@ -3318,11 +3324,21 @@ end)()({Dive=setmetatable({},{__index=function(_,k)return Modules.Dive[k]end,__n
         noteSave('TEST earliest verified contact selected',frame,selected)
         return launchAssistedDive85(frame,selected)
     end
+    local function emergencyDiveWindow(frame,now)
+        if not frame or frame.pass or frame.miss or frame.loose or frame.intercept then return false end
+        local age=now-frame.readClock
+        if age<0 or age>.09 then return false end
+        local remaining=frame.eta-age
+        -- An unverified direction cannot justify committing for a distant curl.
+        -- Verified native-contact plans retain their normal timing search.
+        return remaining>0 and remaining<=Constants.WaitLaunchReserveSeconds+2*Constants.SampleStep
+    end
     local function tryUnconfirmedNativeDive(frame)
         if not context.Settings.KeeperUnreachableDiveTest then return false end
         if not frame or frame.miss or frame.pass or frame.loose or frame.intercept then return false end
         if not keeperHelper3(frame.goalPosition)or not keeperHelper2(frame.eta)or frame.eta<=0 then return false end
         if frame.eta>Modules.Dive.Constants.SaveWindowSeconds then return false end
+        if not emergencyDiveWindow(frame,os.clock())then return false end
         if not keeperHelper19(frame.character,frame.humanoid)or keeperHelper20(frame.character,frame.root)then return false end
         if State.controller or State.motionLease or State.jump or os.clock()<State.nextActionAt then return false end
         local current=frame
@@ -3336,6 +3352,7 @@ end)()({Dive=setmetatable({},{__index=function(_,k)return Modules.Dive[k]end,__n
         if not current or current.flightKey~=frame.flightKey or current.context.goal~=frame.context.goal then return false end
         if current.miss or current.pass or current.loose or current.intercept then return false end
         if not flightSaveAllowed(current,false)or not commitWindowOpen(current,os.clock())then return false end
+        if not emergencyDiveWindow(current,os.clock())then return false end
         local at=math.min(current.eta,Modules.Dive.Constants.SaveWindowSeconds)
         local point=Modules.Physics.GetStateAtTime(current.state,current.at+at,current.world,{})
         local target=point and point.Position or current.goalPosition
@@ -3961,7 +3978,7 @@ local inputBridge=createKeeperInputBridge({
 })
 
 settings.KeeperUnreachableDiveTest=true
-local api={Settings=settings,Controller=controller,Errors=errors,Version='2026-12-04-r97-keeper-neutral-test'}
+local api={Settings=settings,Controller=controller,Errors=errors,Version='2026-12-04-r100-keeper-native-contact-timing-test'}
 function api.Status()
  return{decision=nativeState.lastDecision,trajectoryRelocks=nativeState.trajectoryRelocks or 0,latchedCatches=nativeState.latchedCatches or 0,
   runtimeError=nativeState.lastRuntimeError,recoveryError=nativeState.lastRecoveryError,
@@ -12556,8 +12573,8 @@ local LP = Players.LocalPlayer
 local VERSION = "3.0"
 local GUI_NAME = "ForbiddenVikiR80UI"
 local HUD_NAME = "ForbiddenVikiR80HUD"
-local PREF_PATH = "ForbiddenVikiR97/vesper-ui.json"
-local CONFIG_DIR = "ForbiddenVikiR97/configs"
+local PREF_PATH = "ForbiddenVikiR100/vesper-ui.json"
+local CONFIG_DIR = "ForbiddenVikiR100/configs"
 local WHITE = Color3.new(1, 1, 1)
 local BLACK = Color3.new(0, 0, 0)
 
@@ -15227,7 +15244,7 @@ local keeper=assert(env.KaliRecoveredKeeper,'Viki: keeper missing')
 local dribble=assert(env.KaliRecoveredAutoDribble,'Viki: dribble missing')
 local stamina=assert(env.KaliRecoveredStamina,'Viki: stamina missing')
 local dive=assert(env.ForbiddenDiveAim,'Viki: Dive Aimbot missing')
-local settingsPath='ForbiddenVikiR97/settings.json'
+local settingsPath='ForbiddenVikiR100/settings.json'
 local values={['dribble.enabled']=true,['dribble.keeper']=true,['dribble.range']=28,['bind.dribble']='',['bindmode.dribble']='Toggle',['keeper.enabled']=true,['stamina.enabled']=true,['dive.enabled']=true,
  ['dive.coverVolley']=false,['dive.fov']=180,['dive.range']=65,
  ['bind.keeper']='',['bind.dive']='',['bind.stamina']='',
@@ -15254,7 +15271,7 @@ local ui
 local function save()
  if type(writefile)~='function'then return end
  pcall(function()
-  if type(makefolder)=='function'then pcall(makefolder,'ForbiddenVikiR97')end
+  if type(makefolder)=='function'then pcall(makefolder,'ForbiddenVikiR100')end
   writefile(settingsPath,game:GetService('HttpService'):JSONEncode({version=1,settings=values}))
  end)
 end
@@ -15315,7 +15332,7 @@ ui=createModernInterface({Load=function()return{settings=values}end,Defaults=def
 env.ForbiddenUI=ui;env.KaliVesperUI=ui
 function ui.RestoreSettings(snapshot)restore(snapshot)end
 function ui.ApplySetting(key,value)changed(key,value);ui:SetSettings(values);save()end
-env.ForbiddenViki={Version='2026-12-04-viki-r97-test',UI=ui,Keeper=keeper,Dive=dive,Stamina=stamina,Dribble=dribble,Destroy=unload}
+env.ForbiddenViki={Version='2026-12-04-viki-r100-test',UI=ui,Keeper=keeper,Dive=dive,Stamina=stamina,Dribble=dribble,Destroy=unload}
 local originalDestroy=ui.Destroy
 destroyInterface=function()
  if env.ForbiddenUI==ui then env.ForbiddenUI=nil end
