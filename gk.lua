@@ -1,4 +1,4 @@
--- Forbidden Viki CLOSE FIX 9 — ТОЛЬКО ГОЛКИПЕР; updated keeper from CLOSE FIX 9; no shot, pass, stamina or separate Dive Aimbot.
+-- Forbidden Viki CLOSE FIX 11 — ТОЛЬКО ГОЛКИПЕР; updated keeper from CLOSE FIX 11; no shot, pass, stamina or separate Dive Aimbot.
 
 local env=getgenv()
 local function preflight()
@@ -85,7 +85,7 @@ return function(c)
 end
 
 end)()
-return startFamily({Env=env,Variant='VIKI_CLOSE_FIX_9_KEEPER_ONLY',Profile='ForbiddenVikiCloseFix2KeeperOnly',Preflight=preflight,Snapshot=snapshot,
+return startFamily({Env=env,Variant='VIKI_CLOSE_FIX_11_KEEPER_ONLY',Profile='ForbiddenVikiCloseFix2KeeperOnly',Preflight=preflight,Snapshot=snapshot,
 Retire=function(previous)
  if previous and previous.Active then previous.Active.Destroy()end
 -- Repair the retired recovery TEST's known malformed Protect binding before
@@ -156,7 +156,7 @@ if type(vikiPreviousSettings)=='table'then
  end
  if type(vikiPreviousSettings['keeper.enabled'])=='boolean'then vikiPreviousKeeper.AutoGoalkeeper=vikiPreviousSettings['keeper.enabled']end
 end
-if not getgenv().KaliRecoveredKeeper or getgenv().KaliRecoveredKeeper.Version~='2026-12-05-ground-pickup-while-moving-v9' then
+if not getgenv().KaliRecoveredKeeper or getgenv().KaliRecoveredKeeper.Version~='2026-12-05-contact-consistency-v11' then
 (function()
 local createKeeper=(function()
 local construct=(function()
@@ -324,7 +324,7 @@ end)()
      State.lastRecordedDecision=reason;State.nextDecisionRecordAt=now+.1
      local ring=State.decisions or {};State.decisions=ring
      local row={at=now,reason=reason,cooldown=math.max(0,State.nextActionAt-now),
-      phase=State.ballPhase,motion=State.motionLease~=nil,recovery=State.recovery~=nil}
+      phase=State.ballPhase,motion=State.motionLease~=nil,recovery=State.recovery~=nil,frameDt=State.lastStepDt}
      if frame then row.eta=frame.eta;row.flight=frame.flightKey;row.age=frame.readClock and now-frame.readClock;
       row.reserve=saveReserve(frame);row.miss=frame.miss;row.loose=frame.loose;row.intercept=frame.intercept end
      if frame then
@@ -360,7 +360,7 @@ end)()
           and (row.contactGoalLead or 0)>=.025 or false
       row.contactMiss=plan.contact and plan.contact.miss;row.contactClearance=plan.contact and plan.contact.clearance
       row.assist=plan.assist~=nil;row.try=plan.try==true
-      row.contactWindow=plan.contact and plan.contact.window
+      row.contactWindow=plan.contact and plan.contact.window;row.dispatchDelay=plan.dispatchDelay;row.launchServerTime=plan.launchServerTime
       row.assistYaw=plan.assist and plan.assist.YawRadians
       row.assistTravelScale=plan.assist and plan.assist.TravelScale
       if frame then row.carrier=frame.carrierId;row.carrierPosition=xyz(frame.targetPosition)end
@@ -1268,6 +1268,7 @@ end)()
         local Hy;
         local yy,Ly=0;
         local insideSince,contactWindow=nil,0;
+        local contactClosed,contactClearance=false,0;
         for _y=2,wy,1 do 
             local wy,vy=Sy[_y-1],Sy[_y];
             if vy.t>ty then 
@@ -1280,6 +1281,7 @@ end)()
                         local Cy,Dy,ry,Ay=wy.p:Lerp(vy.p,(Sy-wy.t)/Uy),wy.p:Lerp(vy.p,(ey-wy.t)/Uy),ty==Sy and Gy or keeperHelper43(qy,gy,Sy),keeperHelper43(qy,gy,ey);
                         Uy=nil;
                         local Ty=true;
+                        local endpointInside=false;
                         if sy then 
                             if My then 
                                 local wy=Dy-Ay.Position-My;
@@ -1291,11 +1293,15 @@ end)()
                         if Ty and(if Wy then Dy.Y-Ay.Position.Y<=Modules.Dive.Constants.MaximumSaveHeight else not Wy)then 
                             local Ty=Wy and CFrame.lookAt(Ay.Position,Ay.Position+Yy.DiveDirection)or Ay;
                             local wy,gy=Modules.Hitboxes.GetMissVector(Ty*Jy.CFrameOffset,Jy,Dy);
-                            if Wy then
+                            endpointInside=wy.Magnitude<1.0E-4;
+                            if Wy and not contactClosed then
                                 if wy.Magnitude<1.0E-4 then
                                     insideSince=insideSince or ey
-                                    contactWindow=math.max(contactWindow,ey-insideSince)
-                                else insideSince=nil end
+                                    contactWindow=ey-insideSince
+                                    local half=Jy.Size*.5
+                                    local radial=math.sqrt((gy.X/half.X)^2+(gy.Z/half.Z)^2)
+                                    contactClearance=math.max(contactClearance,1-math.max(radial,math.abs(gy.Y/half.Y)))
+                                elseif ay then contactClosed=true end
                             end
                             if wy.Magnitude<fy then 
                                 fy,Vy=wy.Magnitude,ey;
@@ -1305,7 +1311,7 @@ end)()
                                 local wy=math.sqrt((gy.X/Ty.X)^2+(gy.Z/Ty.Z)^2);
                                 Oy=math.max(Oy,1-math.max(wy,math.abs(gy.Y/Ty.Y)));
                             else end;
-                        else insideSince=nil end;
+                        else if Wy and ay then contactClosed=true end end;
                         local Ty;
                         if Wy then 
                             local wy=if ay then Sy<ay else not ay;
@@ -1344,6 +1350,7 @@ end)()
                                 else end;
                             else end;
                         else end;
+                        if Wy and ay and not endpointInside then contactClosed=true end;
                         Sy,ty,Gy=ey,ey,Ay;end;
                     xy,Qy,Ny,Hy,yy,Ly=ty,Gy,fy,Vy,Oy,ay;
                 else end;
@@ -1358,7 +1365,7 @@ end)()
                 return nil;end;elseif Ny==math.huge then 
             return nil;
         end;
-        return{time=Ly,miss=Ny,clearance=math.max(0,yy),window=contactWindow,closest=Ly or Hy};
+        return{time=Ly,miss=Ny,clearance=math.max(0,Wy and contactClearance or yy),window=contactWindow,closest=Ly or Hy};
     end;
     local function keeperHelper49(wy)
         if wy.legit then 
@@ -1802,10 +1809,19 @@ end)()
     end;
     local function keeperHelper65(Cy,Fy,Dy)
         table.sort(Cy,keeperHelper56);
-        for Ny,Ny in Cy,nil,nil do 
-            if keeperHelper64(Fy,Ny,Dy)then 
-                return Ny;end;end;
-        return nil;
+        local best;
+        for _,plan in Cy do
+            if not best then
+                if keeperHelper64(Fy,plan,Dy)then
+                    best=plan;
+                    if Fy.legit or best.kind~="DIVE"or best.delay~=0 then return best end;
+                end;
+            elseif plan.kind=="DIVE"and plan.delay==0 and betterDiveContact(plan,best)
+                and keeperHelper64(Fy,plan,Dy)then
+                best=plan;
+            end;
+        end;
+        return best;
     end;
     local function keeperHelper66(Fy,Dy)
         return Dy and Dy.character==Fy.character and Dy.root==Fy.root and Dy.ballId==Fy.ballId and Dy.flightKey==Fy.flightKey and Dy.world==Fy.world and Dy.goal==Fy.context.goal and Dy.team==Fy.context.team and keeperHelper32(Dy.trajectory,Fy.sourceTrajectory);
@@ -1985,7 +2001,9 @@ end)()
                 plan.contact=contact;plan.try=true;
                 if keeperHelper64(S,plan,k)then
                     plan.score=keeperHelper53(plan,contact);
-                    if not best or plan.score<best.score then best=plan end;
+                    if S.legit then
+                        if not best or plan.score<best.score then best=plan end;
+                    elseif betterDiveContact(plan,best)then best=plan end;
                 end;
             end;
         end;
@@ -2531,6 +2549,17 @@ end)()
         State.pending=nil;
         return true;
     end;
+    local function verifyDispatchContact(frame,plan,samples,elapsed)
+        if not keeperHelper2(elapsed)or elapsed<0 then return nil end
+        local delayed=table.clone(plan)
+        delayed.delay=plan.delay+elapsed
+        delayed.origin=frame.root.CFrame
+        local contact=keeperHelper48(frame,delayed,samples,true)
+        if not contact or contact.time<elapsed then return nil end
+        delayed.contact=contact
+        if not keeperHelper64(frame,delayed,samples)then return nil end
+        return contact
+    end
     local function launchAssistedDive85(wy,gy)
         if wy.legit then 
             return keeperHelper84(wy,gy);end;
@@ -2567,6 +2596,7 @@ end)()
         if Sy<=1.0E-4 then 
             return false;end;
         E=keeperHelper44(jy,Sy);
+        local dispatchSamples=E;
         Sy=keeperHelper48(jy,xy,E,true);
         if Sy then 
         else 
@@ -2614,6 +2644,15 @@ end)()
             or dispatchAge>math.min(.025,math.max(.003,xy.contact.time*.25))then
             State.nextPlanAt=0;State.lastFrame=nil
             noteSave('contact window changed during solve; retry next frame',jy,xy);return false
+        end
+        if dispatchAge>.001 then
+            local verified=verifyDispatchContact(jy,xy,dispatchSamples,dispatchAge)
+            if not verified or os.clock()-jy.readClock-dispatchAge>.005 then
+                State.nextPlanAt=0;State.lastFrame=nil
+                noteSave('actual launch delay lost contact; replan',jy,xy);return false
+            end
+            xy.contact=verified;xy.dispatchDelay=dispatchAge
+            if not currentDivePacket(jy)then return false end
         end
         State.leaseId=State.leaseId+1;
         local c={};
@@ -2704,17 +2743,20 @@ end)()
         Sy=pcall(function()
             c.lockHeld=true;
             Modules.Movement.LockMovement(c.lockName);
+            local launchAt=Modules.Clock.GetSmoothedServerTime();
+            assert(keeperHelper2(launchAt));
+            xy.launchServerTime=launchAt;
             local qy,Wy=Modules.Dive.Constants.DurationSeconds,Modules.Dive.Constants.ServerRagdollBufferSeconds;
-            pcall(Modules.Locks.Set,(context.Player),Modules.Locks.LockNames.GoalkeeperDive,jy.at+qy);
-            pcall(Modules.Movement.SuppressServerRagdoll,c.lockName,qy+Wy,jy.at+qy+Wy);
-            E=Modules.Dive.Run(jy.root,jy.humanoid,xy.choice,ly,{Assist=xy.assist,StartedAt=jy.at,OnCurveUpdated=my,Finish=wy});
+            pcall(Modules.Locks.Set,(context.Player),Modules.Locks.LockNames.GoalkeeperDive,launchAt+qy);
+            pcall(Modules.Movement.SuppressServerRagdoll,c.lockName,qy+Wy,launchAt+qy+Wy);
+            E=Modules.Dive.Run(jy.root,jy.humanoid,xy.choice,ly,{Assist=xy.assist,StartedAt=launchAt,OnCurveUpdated=my,Finish=wy});
             assert(E and State.motionLease==c and not c.closed);
             Wy=E;
             c.controller,State.controller=Wy,Wy;
             assert(keeperHelper19(jy.character,jy.humanoid));
             qy=assert(Modules.Dive.GetMotionSample(jy.root));
             Wy=Modules.Dive.GetDirectionChoice(qy.Direction,jy.cameraCF,jy.look).Name;
-            local ly=Modules.Actions.GoalkeeperDive({AimDirection=xy.direction,DirectionName=Wy,DiveMotion=qy,ShotTime=jy.at});
+            local ly=Modules.Actions.GoalkeeperDive({AimDirection=xy.direction,DirectionName=Wy,DiveMotion=qy,ShotTime=launchAt});
             K={command=ly,ballId=jy.ballId,lease=c};
             State.pending=K;
             local wy,xy=pcall(Modules.Protocol.Send,ly);
@@ -2732,7 +2774,7 @@ end)()
             K.id=xy;
             if State.motionLease==c then 
                 if not(c.closed)then 
-                    pcall(Modules.Presentation.Play,jy.character,Wy,jy.at);end;end;
+                    pcall(Modules.Presentation.Play,jy.character,Wy,launchAt);end;end;
         end);
         State.nextActionAt=math.max(State.nextActionAt,os.clock()+((Sy or Ty)and Modules.Dive.Constants.RepeatDelaySeconds or 0.4));
         if not Sy then 
@@ -2836,6 +2878,15 @@ end)()
         local approach=math.max(.3,speed*.05)
         return delta.Unit*math.min(1,(distance-stop)/approach)
     end
+    local function goalCoverageSide(lateral,ballDepth,keeperDepth,halfWidth)
+        if ballDepth<=.001 then return lateral end
+        local left=Vector2.new(-halfWidth-lateral,-ballDepth).Unit
+        local right=Vector2.new(halfWidth-lateral,-ballDepth).Unit
+        local bisector=left+right
+        if bisector.Y>=-.0001 then return lateral end
+        local travel=math.max(0,(keeperDepth-ballDepth)/bisector.Y)
+        return lateral+bisector.X*travel
+    end
     local function stablePositionTarget(frame)
         local goal=frame.context
         local front=keeperHelper22(goal,goal.forward)
@@ -2893,6 +2944,9 @@ end)()
                         if keeperHelper3(velocity)then offset+=keeperHelper1(velocity)*.08 end
                         local weight=math.clamp((65-forward)/35,0,1)
                         local projected=offset:Dot(goal.right)*depth/math.max(depth,forward)*.65
+                        if anticipation then
+                            projected=goalCoverageSide(offset:Dot(goal.right),forward-front,depth-front,keeperHelper22(goal)-1)
+                        end
                         side=math.clamp(homeSide+(projected-homeSide)*weight,left,right)
                         if math.abs(side-homeSide)<.35 then side=homeSide end
                     end
@@ -4005,6 +4059,7 @@ end)()({Dive=setmetatable({},{__index=function(_,k)return Modules.Dive[k]end,__n
         return false;
     end;
     packetStep=function(l)
+        if keeperHelper2(l)and l>0 then State.lastStepDt=l end
         if State.busy then
             return;elseif os.clock()<State.retryAt then
             return;elseif not(keeperHelper106())then
@@ -4341,7 +4396,7 @@ local inputBridge=createKeeperInputBridge({
 nativeState.releasePositionInput=function()inputBridge.Stop('keeper released movement')end
 settings.KeeperUnreachableDiveTest=true
 settings.KeeperRushOut=false
-local api={Settings=settings,Controller=controller,Errors=errors,Version='2026-12-05-ground-pickup-while-moving-v9'}
+local api={Settings=settings,Controller=controller,Errors=errors,Version='2026-12-05-contact-consistency-v11'}
 function api.Status()
  return{decision=nativeState.lastDecision,trajectoryRelocks=nativeState.trajectoryRelocks or 0,latchedCatches=nativeState.latchedCatches or 0,
   runtimeError=nativeState.lastRuntimeError,recoveryError=nativeState.lastRecoveryError,
@@ -5793,7 +5848,7 @@ local logoGlow = new("UIStroke", { Thickness = 0, Transparency = 0.5, Parent = l
 paint(logoGlow, "Color", "accent")
 local brand = text(side, "Forbidden Viki", 15, FONT.black, "white", { Position = UDim2.fromOffset(56, 15), Size = UDim2.new(1, -60, 0, 22) })
 paint(brand, "TextColor3", "text")
-local brandSub=text(side, "Вики / CLOSE FIX 9", 11, FONT.semi, "muted", { Position = UDim2.fromOffset(56, 36), Size = UDim2.new(1, -74, 0, 16) })
+local brandSub=text(side, "Вики / CLOSE FIX 11", 11, FONT.semi, "muted", { Position = UDim2.fromOffset(56, 36), Size = UDim2.new(1, -74, 0, 16) })
 
 local nav = new("ScrollingFrame", { Parent = side, Position = UDim2.fromOffset(10, 72), Size = UDim2.new(1, -20, 1, -144),
 	BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 0, CanvasSize = UDim2.new(), ScrollingDirection = Enum.ScrollingDirection.Y })
@@ -7206,7 +7261,7 @@ ui=createModernInterface({Load=function()return{settings=values}end,Defaults=def
 env.ForbiddenUI=ui;env.KaliVesperUI=ui
 function ui.RestoreSettings(snapshot)restore(snapshot)end
 function ui.ApplySetting(key,value)changed(key,value);ui:SetSettings(values);save()end
-env.ForbiddenViki={Version='2026-12-05-viki-close9-keeper-only',UI=ui,Keeper=keeper,Destroy=unload}
+env.ForbiddenViki={Version='2026-12-05-viki-close11-keeper-only',UI=ui,Keeper=keeper,Destroy=unload}
 local originalDestroy=ui.Destroy
 destroyInterface=function()
  if env.ForbiddenUI==ui then env.ForbiddenUI=nil end
@@ -7222,7 +7277,7 @@ task.spawn(function()
  end
 end)
 save()
-print('FORBIDDEN_VIKI_CLOSE_FIX_9_KEEPER_ONLY_READY; Insert menu')
+print('FORBIDDEN_VIKI_CLOSE_FIX_11_KEEPER_ONLY_READY; Insert menu')
 return env.ForbiddenViki
 
 end,
