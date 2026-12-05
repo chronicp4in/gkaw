@@ -1,9 +1,9 @@
--- Forbidden Viki R84 — ближний Dive по владельцу; R84 checked offline; native Q handoff / character-relative spin context.
+-- Forbidden Viki CLOSE FIX 9 — ТОЛЬКО ГОЛКИПЕР; updated keeper from CLOSE FIX 9; no shot, pass, stamina or separate Dive Aimbot.
 
 local env=getgenv()
 local function preflight()
  local rep=game:GetService('ReplicatedStorage')
- for _,path in {'Modules.Actions.Sprint','Modules.Actions.GoalkeeperDive','Modules.Gameplay.MatchSettings',
+ for _,path in {'Modules.Actions.GoalkeeperDive','Modules.Gameplay.MatchSettings',
   'Client.Gameplay.Ball.Renderer','Client.Gameplay.Player.GoalkeeperRole','Client.Gameplay.Player.Movement'}do
   local node=rep
   for key in path:gmatch('[^.]+')do node=node and node:FindFirstChild(key)end
@@ -32,9 +32,9 @@ local function stopKnown()
 end
 
 local function snapshot()
- local saved=env.ForbiddenUI and env.ForbiddenUI.GetSettings and env.ForbiddenUI.GetSettings()
- if type(readfile)=='function'and type(isfile)=='function'and isfile('ForbiddenVikiR60/settings.json')then
-  local ok,data=pcall(function()return game:GetService('HttpService'):JSONDecode(readfile('ForbiddenVikiR60/settings.json'))end)
+ local saved
+ if type(readfile)=='function'and type(isfile)=='function'and isfile('ForbiddenVikiCloseFix2KeeperOnly/settings.json')then
+  local ok,data=pcall(function()return game:GetService('HttpService'):JSONDecode(readfile('ForbiddenVikiCloseFix2KeeperOnly/settings.json'))end)
   if ok and type(data)=='table'then saved=data.settings or data end
  end
  return type(saved)=='table'and table.clone(saved)or nil
@@ -85,7 +85,7 @@ return function(c)
 end
 
 end)()
-return startFamily({Env=env,Variant='R60',Profile='ForbiddenVikiR60',Preflight=preflight,Snapshot=snapshot,
+return startFamily({Env=env,Variant='VIKI_CLOSE_FIX_9_KEEPER_ONLY',Profile='ForbiddenVikiCloseFix2KeeperOnly',Preflight=preflight,Snapshot=snapshot,
 Retire=function(previous)
  if previous and previous.Active then previous.Active.Destroy()end
 -- Repair the retired recovery TEST's known malformed Protect binding before
@@ -156,71 +156,7 @@ if type(vikiPreviousSettings)=='table'then
  end
  if type(vikiPreviousSettings['keeper.enabled'])=='boolean'then vikiPreviousKeeper.AutoGoalkeeper=vikiPreviousSettings['keeper.enabled']end
 end
-if not getgenv().KaliRecoveredStamina or getgenv().KaliRecoveredStamina.Version~='2026-11-23-stamina-rebind-v2' then
-(function()
--- Port of preserved InfiniteStamina behavior, using the actual game Sprint module.
--- A separate source name makes unloading reversible without clearing game Warmup.
-local env=getgenv()
-local players=game:GetService('Players')
-local player=players.LocalPlayer
-local sprint=require(game:GetService('ReplicatedStorage').Modules.Actions.Sprint)
-assert(type(sprint.SetUnlimitedStamina)=='function' and type(sprint.HasUnlimitedStamina)=='function','Sprint API changed')
-local previous=env.KaliRecoveredStamina
-if previous then previous.Destroy() end
-local source='KaliRecovered.InfiniteStamina'
-local enabled=true
-local destroyed=false
-local connections={}
-local function apply()
-    sprint.ClearUnlimitedStaminaSource(source)
-    if enabled and not destroyed then
-        sprint.SetUnlimitedStamina(player,source,true)
-        if player.Character then sprint.SetUnlimitedStamina(player.Character,source,true) end
-    end
-end
-local api={Version='2026-11-23-stamina-rebind-v2'}
-local repairs=0
-function api.SetEnabled(value)
-    assert(not destroyed,'Stamina controller unloaded')
-    enabled=value==true;apply()
-    print('[recovered-stamina] '..(enabled and 'ON' or 'OFF'))
-end
-function api.Status()
-    return {enabled=enabled,destroyed=destroyed,repairs=repairs,playerUnlimited=sprint.HasUnlimitedStamina(player),
-        characterUnlimited=player.Character~=nil and sprint.HasUnlimitedStamina(player.Character)}
-end
-function api.Destroy()
-    if destroyed then return end
-    destroyed=true;enabled=false;apply()
-    for _,connection in connections do connection:Disconnect() end
-    if env.KaliRecoveredStamina==api then env.KaliRecoveredStamina=nil end
-end
-connections[#connections+1]=player.CharacterAdded:Connect(function(character)
-    if enabled and not destroyed then sprint.SetUnlimitedStamina(character,source,true)end
-end)
-local elapsed=0
-connections[#connections+1]=game:GetService('RunService').Heartbeat:Connect(function(dt)
-    elapsed+=dt
-    if elapsed<.5 then return end
-    elapsed=0
-    if not enabled or destroyed then return end
-    if not sprint.HasUnlimitedStamina(player)then sprint.SetUnlimitedStamina(player,source,true);repairs+=1 end
-    local character=player.Character
-    if character and not sprint.HasUnlimitedStamina(character)then sprint.SetUnlimitedStamina(character,source,true);repairs+=1 end
-end)
-connections[#connections+1]=game:GetService('UserInputService').InputBegan:Connect(function(input,processed)
-    if env.ForbiddenUI then return end
-    if not processed and input.KeyCode==Enum.KeyCode.F4 then api.SetEnabled(not enabled) end
-end)
-env.KaliRecoveredStamina=api
-apply()
-print('KALI_STAMINA_STATUS '..game:GetService('HttpService'):JSONEncode(api.Status()))
-return api
-
-end)()
-end
-
-if not getgenv().KaliRecoveredKeeper or getgenv().KaliRecoveredKeeper.Version~='2026-12-03-r83-keeper-confirmed-contact-r84-carrier-range' then
+if not getgenv().KaliRecoveredKeeper or getgenv().KaliRecoveredKeeper.Version~='2026-12-05-ground-pickup-while-moving-v9' then
 (function()
 local createKeeper=(function()
 local construct=(function()
@@ -249,7 +185,7 @@ return function()
         Input=l;end;
     local l,x={Dive="Modules.Actions.GoalkeeperDive",Dash="Modules.Actions.ActionMotion",Assist="Modules.Actions.GoalkeeperDiveAssist",Actions="Modules.Actions.ActionCommands",Protocol="Modules.Actions.ActionRemoteProtocol",Locks="Modules.Actions.ActionLocks",Contacts="Modules.Actions.GoalkeeperActions",Physics="Modules.Ball.Physics",Carry="Modules.Ball.Carry",Hitboxes="Modules.Gameplay.HitboxSettings",Prediction="Modules.Gameplay.GoalkeeperPrediction",Match="Modules.Gameplay.MatchSettings",Controllers="Modules.Characters.CharacterControllers",Grounding="Modules.Characters.Grounding",Ragdoll="Modules.Characters.Ragdoll",Renderer="Client.Gameplay.Ball.Renderer",Teams="Client.Gameplay.ActorTeams",Practice="Client.Gameplay.PracticeSession",Movement="Client.Gameplay.Player.Movement",Presentation="Client.Gameplay.Actions.GoalkeeperDivePresentation",Slide="Client.Gameplay.Actions.SlideTackleInput",Dodge="Client.Gameplay.Actions.Dodge",Freeze="Client.Gameplay.KickoffFreeze",Replay="Client.Gameplay.Replay.GoalReplay",Clock="Client.Player.CharacterMotionSmoothing",Keybinds="Modules.Gameplay.Keybinds",Role="Client.Gameplay.Player.GoalkeeperRole",Actors="Modules.Characters.Actors",Motion="Modules.Characters.CharacterMotion",Combat="Modules.Characters.CombatHitboxes",Dribble="Modules.Actions.Dodge",Flick="Modules.Actions.RainbowFlick",VolleyLock="Modules.Ball.VolleyLockOn"},{};
     appendPacked(x,0,Enum.KeyCode.W,Enum.KeyCode.A,Enum.KeyCode.S,Enum.KeyCode.D,Enum.KeyCode.Up,Enum.KeyCode.Down,Enum.KeyCode.Left,Enum.KeyCode.Right);
-    local m,q,g,S,j,W,t,c,Constants,Modules,State={"Dive","Tackle","Dribble","Jump","RainbowFlick"},{"F","L","R","LF","RF"},{"F","L","R","LF","RF","B","LB","RB"},{Forward={"F"},Left={"L","LF"},Right={"R","RF"},["Left + Right"]={"L","R","LF","RF"}},{"F","LF","L","LB","RF","R","RB","B"},{0.05,0.1,0.2,0.3},{0.1,0.18,0.26},{0.05,0.1,0.15,0.2,0.25,0.3,0.4,0.5,0.6,0.7},{CoverageRange=65,CoverageMinimumDepth=3,CoverageLeadSeconds=0.1,CoverageMaximumLead=2,CoverageStartRadius=0.9,CoverageStopRadius=0.45,CoverageUpdateHz=20,UrgentShotSeconds=0.55,PlannerHz=12,CloseShotPlannerHz=30,SampleStep=0.01,PredictionHorizon=1.6,DetectionRange=100,GoalMarginSeconds=0.045,JumpQueueEstimate=0.05,JumpQueueTimeout=0.45,JumpDiveMinimumAge=0.07,JumpRetrySeconds=0.65,HomeDepth=8,HomeRadius=2.5,PositionDeadzone=0.65,SafeLateralReach=14,PositionResponseSeconds=0.14,PositionStartDeadzone=1.15,HomeStopRadius=1.25,TargetChangeDeadzone=0.2,TargetResponseSeconds=0.16,ManualReleaseGrace=0.18,CachedFrameMaxAge=0.12,MaxFinalCandidates=6,PlannerCostRatio=2,RuntimeErrorRetrySeconds=0.25,RuntimeErrorLimit=3,WaitForecastSeconds=0.35,WaitLaunchReserveSeconds=0.1,WaitContactOrderMarginSeconds=0.035,WaitMinimumSeconds=0.015,WaitUrgentGoalSeconds=0.25,LateCommitSeconds=0.35,LockContactMarginSeconds=0.15,CatchWindowSeconds=0.15,FlickContactLimit=0.18,InterceptMinimumClearance=0.1,TryDiveSeconds=0.4,MissMinimumSpeed=25,MissFrontStuds=3,LegitCommitSeconds=0.14,LegitCommitSpread=0.06,LegitReachSlack=2,LegitTravelMargin=0.055,LegitBounceGap=0.15,LegitWoodworkWide=6,LegitWoodworkHigh=4.5,LegitReboundSeconds=0.6,LegitReadSeconds=0.12,LegitReadFreshSeconds=0.3,LegitReadFloor=0,LegitReadFloorSpread=0.025,LegitBlindFloor=0.06,LegitBlindFloorSpread=0.05,LegitFloorSlider=0.22,LegitJumpLead=0.2,AssistReachLimit=9,RushRange=12,RushGoalDepth=28,RushStep=0.02,RushContactLimit=0.35,RushOutDepth=36,RushOutGap=7,RushOutLane=4,RushOutRetreat=6,RushOutZoneMargin=3,ClaimRange=17,ClaimSettleSeconds=0.5,ClaimDrift=7,ClaimHoldSeconds=0.3,ClaimSideReach=4,ClaimYawReach=0.25},{},{nextActionAt=0,nextJumpAt=0,nextPlanAt=0,coverageNextAt=0,manualActionUntil=0,manualUntil=0};
+    local m,q,g,S,j,W,t,c,Constants,Modules,State={"Dive","Tackle","Dribble","Jump","RainbowFlick"},{"F","L","R","LF","RF"},{"F","L","R","LF","RF","B","LB","RB"},{Forward={"F"},Left={"L","LF"},Right={"R","RF"},["Left + Right"]={"L","R","LF","RF"}},{"F","LF","L","LB","RF","R","RB","B"},{0.05,0.1,0.2,0.3},{0.1,0.18,0.26},{0.05,0.1,0.15,0.2,0.25,0.3,0.4,0.5,0.6,0.7},{CoverageRange=65,CoverageMinimumDepth=3,CoverageLeadSeconds=0.1,CoverageMaximumLead=2,CoverageStartRadius=0.9,CoverageStopRadius=0.45,CoverageUpdateHz=20,UrgentShotSeconds=0.55,PlannerHz=20,CloseShotPlannerHz=60,SampleStep=0.01,PredictionHorizon=1.6,DetectionRange=100,GoalMarginSeconds=0.045,JumpQueueEstimate=0.05,JumpQueueTimeout=0.45,JumpDiveMinimumAge=0.07,JumpRetrySeconds=0.65,HomeDepth=8,HomeRadius=2.5,PositionDeadzone=0.65,SafeLateralReach=14,PositionResponseSeconds=0.14,PositionStartDeadzone=1.15,HomeStopRadius=1.25,TargetChangeDeadzone=0.2,TargetResponseSeconds=0.16,ManualReleaseGrace=0.18,CachedFrameMaxAge=0.12,MaxFinalCandidates=6,PlannerCostRatio=2,RuntimeErrorRetrySeconds=0.25,RuntimeErrorLimit=3,WaitForecastSeconds=0.35,WaitLaunchReserveSeconds=0.1,WaitContactOrderMarginSeconds=0.035,WaitMinimumSeconds=0.015,WaitUrgentGoalSeconds=0.25,LateCommitSeconds=0.35,LockContactMarginSeconds=0.15,CatchWindowSeconds=0.15,FlickContactLimit=0.18,InterceptMinimumClearance=0.1,TryDiveSeconds=0.4,MissMinimumSpeed=25,MissFrontStuds=3,LegitCommitSeconds=0.14,LegitCommitSpread=0.06,LegitReachSlack=2,LegitTravelMargin=0.055,LegitBounceGap=0.15,LegitWoodworkWide=6,LegitWoodworkHigh=4.5,LegitReboundSeconds=0.6,LegitReadSeconds=0.12,LegitReadFreshSeconds=0.3,LegitReadFloor=0,LegitReadFloorSpread=0.025,LegitBlindFloor=0.06,LegitBlindFloorSpread=0.05,LegitFloorSlider=0.22,LegitJumpLead=0.2,AssistReachLimit=9,RushRange=12,RushGoalDepth=28,RushStep=0.02,RushContactLimit=0.25,RushOutDepth=36,RushOutGap=7,RushOutLane=4,RushOutRetreat=6,RushOutZoneMargin=3,ClaimRange=17,ClaimSettleSeconds=0.5,ClaimDrift=7,ClaimHoldSeconds=0.3,ClaimSideReach=4,ClaimYawReach=0.25},{},{nextActionAt=0,nextJumpAt=0,nextPlanAt=0,coverageNextAt=0,manualActionUntil=0,manualUntil=0};
     State.queueEstimate=Constants.JumpQueueEstimate;
     State.failures=0;
     State.retryAt=0;
@@ -276,6 +212,12 @@ return function(frame,reserve,sampleStep)
   and frame.goalPosition and type(frame.eta)=='number'and frame.eta>0
   and frame.eta<=reserve+sampleStep*2 then
   return 0
+ end
+ -- Shrink only the optional lead margin for a close, confirmed scoring shot.
+ -- Contact still has to occur before the actual goal crossing.
+ if not frame.legit and not frame.miss and not frame.loose and not frame.intercept
+  and frame.goalPosition and type(frame.eta)=='number'and frame.eta>0 and frame.eta<=.35 then
+  return math.min(reserve,math.max(0,frame.eta*.1-sampleStep))
  end
  return reserve
 end
@@ -335,7 +277,7 @@ return function(c)
     else
      changed=(expected.Position-sample.Position).Magnitude>.5
       or(expected.Velocity-sample.Velocity).Magnitude>3
-      or vector(expected.Spin)and vector(sample.Spin)and(expected.Spin-sample.Spin).Magnitude>3
+      or ((expected.Spin or Vector3.zero)-(sample.Spin or Vector3.zero)).Magnitude>3
     end
    end
   end
@@ -383,7 +325,7 @@ end)()
      local ring=State.decisions or {};State.decisions=ring
      local row={at=now,reason=reason,cooldown=math.max(0,State.nextActionAt-now),
       phase=State.ballPhase,motion=State.motionLease~=nil,recovery=State.recovery~=nil}
-     if frame then row.eta=frame.eta;row.flight=frame.flightKey;row.age=now-frame.readClock;
+     if frame then row.eta=frame.eta;row.flight=frame.flightKey;row.age=frame.readClock and now-frame.readClock;
       row.reserve=saveReserve(frame);row.miss=frame.miss;row.loose=frame.loose;row.intercept=frame.intercept end
      if frame then
       local function finite(v)return type(v)=='number'and v==v and math.abs(v)<math.huge and v or nil end
@@ -398,9 +340,31 @@ end)()
       row.receiverHorizon=finite(frame.receiverHorizon);row.lockTime=finite(frame.lockTime);
       row.passReceiveBeforeGoal=frame.passReceiveBeforeGoal;row.passLockBeforeGoal=frame.passLockBeforeGoal;
       row.keeperPosition=frame.rootCF and xyz(frame.rootCF.Position);row.style=frame.legit and 'Legit'or 'Blatant';
+      row.pickup=frame.pickup==true;row.pickupHorizon=frame.pickupHorizon
+      row.pickupReject=frame.pickupReject;row.sourceAge=finite(frame.at and source.UpdatedAt and frame.at-source.UpdatedAt);
       row.blockedGoalTeam=source.BlockedGoalTeamName;
+      row.carrier=frame.carrierId;row.carrierPosition=xyz(frame.targetPosition)
+      row.carrierVelocity=xyz(frame.targetVelocity);row.carrierBallPosition=xyz(frame.carrierBallPosition)
+      row.carrierReject=frame.carrierReject;
+      row.carrierGoalEta=finite(frame.carrierGoalEta);row.carrierContactLimit=finite(frame.carrierContactLimit)
+      row.carrierDistance=frame.targetPosition and frame.rootCF and finite((frame.targetPosition-frame.rootCF.Position).Magnitude)
+
      end
-     if plan then row.kind=plan.kind;row.delay=plan.delay;row.contact=plan.contact and plan.contact.time end
+     if plan then
+      local function xyz(v)if typeof(v)=='Vector3'then return {v.X,v.Y,v.Z}end end
+      row.kind=plan.kind;row.delay=plan.delay;row.contact=plan.contact and plan.contact.time
+      row.directionName=plan.name;row.direction=xyz(plan.direction);row.carrierSafeSide=plan.carrierSafeSide==true
+      local function finite(v)return type(v)=='number'and v==v and math.abs(v)<math.huge and v or nil end
+      row.contactGoalLead=plan.contact and finite((plan.remaining or frame and frame.eta or 0)-plan.contact.time)
+      row.contactStable=plan.contact and (plan.contact.window or 0)>=.03 and (plan.contact.clearance or 0)>=.08
+          and (row.contactGoalLead or 0)>=.025 or false
+      row.contactMiss=plan.contact and plan.contact.miss;row.contactClearance=plan.contact and plan.contact.clearance
+      row.assist=plan.assist~=nil;row.try=plan.try==true
+      row.contactWindow=plan.contact and plan.contact.window
+      row.assistYaw=plan.assist and plan.assist.YawRadians
+      row.assistTravelScale=plan.assist and plan.assist.TravelScale
+      if frame then row.carrier=frame.carrierId;row.carrierPosition=xyz(frame.targetPosition)end
+     end
      State.decisionSequence=(State.decisionSequence or 0)+1;row.sequence=State.decisionSequence
      ring[(row.sequence-1)%2048+1]=row
     end
@@ -459,6 +423,7 @@ end)()
         State.positionGoal=nil;
     end;
     local function keeperHelper9(G)
+        if State.releasePositionInput then State.releasePositionInput()end
         local f,V=State.moveCharacter,State.ownedMove;
         keeperHelper8();
         local O=false;
@@ -487,6 +452,7 @@ end)()
         return O;
     end;
     local function keeperHelper10(f)
+        State.highJumpWait=nil;
         State.lastFrame=nil;
         State.keeperWait=nil;
         State.coverageFrame=nil;
@@ -606,8 +572,9 @@ end)()({Clock=os.clock,Movement={
         pcall(Modules.Movement.SetMultiplier,e.lockName,{WalkSpeed=J,JumpHeight=J});
         if not(e.jumpFreed)then 
             if A*U.MovementRestoreSeconds>=U.MovementRestoreSeconds-Modules.Dash.Constants.JumpRestoreLeadSeconds then 
-                e.jumpFreed=true;
-                pcall(Modules.Movement.SetJumpStateBlocked,e.lockName,false);end;end;
+                local released,message=pcall(Modules.Movement.SetJumpStateBlocked,e.lockName,false);
+                e.jumpFreed=released;
+                if not released then State.lastRecoveryError=tostring(message):sub(1,240)end;end;end;
     end;
     local function finishMotionLease15(J,U)
         local A=State.motionLease;
@@ -622,6 +589,8 @@ end)()({Clock=os.clock,Movement={
         if State.controller==U then 
             State.controller=nil;end;
         A.closed=true;
+        -- An unacknowledged ended Dive must not block all later positioning.
+        if State.pending and State.pending.lease==A then State.pending=nil end
         if J then 
             if U then 
                 pcall(U.Cancel);end;
@@ -841,7 +810,7 @@ end)()({Clock=os.clock,Movement={
                 return nil;end;
         else 
             return nil;end;
-        return{movementSequence=keeperHelper2(I.MovementSequence)and I.MovementSequence or nil,actionId=keeperHelper2(I.ActionId)and I.ActionId or nil,flightStartedAt=keeperHelper2(I.FlightStartedAt)and I.FlightStartedAt or nil,radius=keeperHelper2(I.Radius)and I.Radius or nil,blockedGoalTeam=I.BlockedGoalTeamName,lastKickerUserId=I.LastKickerUserId,lastPassType=I.LastPassType,lastKickerTeam=I.LastKickerTeamName,lastKickKind=I.LastKickKind};
+        return{mode=I.Mode,startedAt=keeperHelper2(I.StartedAt)and I.StartedAt or nil,movementSequence=keeperHelper2(I.MovementSequence)and I.MovementSequence or nil,actionId=keeperHelper2(I.ActionId)and I.ActionId or nil,flightStartedAt=keeperHelper2(I.FlightStartedAt)and I.FlightStartedAt or nil,radius=keeperHelper2(I.Radius)and I.Radius or nil,blockedGoalTeam=I.BlockedGoalTeamName,lastKickerUserId=I.LastKickerUserId,lastPassType=I.LastPassType,lastKickerTeam=I.LastKickerTeamName,lastKickKind=I.LastKickKind};
     end;
     local function keeperHelper32(o,b)
         if o==b then 
@@ -851,27 +820,31 @@ end)()({Clock=os.clock,Movement={
                 return false;end;
         else 
             return false;end;
-        return o.movementSequence==b.movementSequence and o.actionId==b.actionId and o.flightStartedAt==b.flightStartedAt and o.radius==b.radius and o.blockedGoalTeam==b.blockedGoalTeam and o.lastKickerUserId==b.lastKickerUserId and o.lastPassType==b.lastPassType and o.lastKickerTeam==b.lastKickerTeam and o.lastKickKind==b.lastKickKind;
+        return o.mode==b.mode and o.startedAt==b.startedAt and o.movementSequence==b.movementSequence and o.actionId==b.actionId and o.flightStartedAt==b.flightStartedAt and o.radius==b.radius and o.blockedGoalTeam==b.blockedGoalTeam and o.lastKickerUserId==b.lastKickerUserId and o.lastPassType==b.lastPassType and o.lastKickerTeam==b.lastKickerTeam and o.lastKickKind==b.lastKickKind;
     end;
     local flightPacketChanged=(function()
 -- Compare packets at the same physical time; include spin revisions in both the
 -- early equality gate and memoization. An unchanged timestamp is not identity.
-return function(frame,packet,predict)
+return function(frame,packet,predict,strict)
  local old,new=frame.source,packet.state
  if not old or not new then return false end
  if packet.world~=frame.world then return true end
  local stamp,previous=new.UpdatedAt,old.UpdatedAt
  if type(stamp)~='number'or type(previous)~='number'or stamp~=stamp or previous~=previous then return true end
- if stamp<previous then return false end
+ if stamp<previous then return strict==true end
+ if old.Mode~=new.Mode or old.StartedAt~=new.StartedAt or old.Radius~=new.Radius then return true end
  if stamp==previous and new.Position==old.Position and new.Velocity==old.Velocity and new.Spin==old.Spin then return false end
+ if strict then return true end -- A changed physical sample needs a fresh contact solve.
  local checked=frame.checkedPacket
  if checked and checked.at==stamp and checked.position==new.Position and checked.velocity==new.Velocity and checked.spin==new.Spin then return checked.changed end
  local changed=stamp-previous>.5
  if not changed then
   local ok,expected=pcall(predict,table.clone(old),stamp,packet.world,{})
   if ok and expected and keeperHelper3(expected.Position)and keeperHelper3(expected.Velocity)then
-   changed=(expected.Position-new.Position).Magnitude>.5 or(expected.Velocity-new.Velocity).Magnitude>3
-    or typeof(expected.Spin)=='Vector3'and typeof(new.Spin)=='Vector3'and(expected.Spin-new.Spin).Magnitude>3
+   local close=frame.goalPosition~=nil and type(frame.eta)=='number'and frame.eta<=.55
+   changed=(expected.Position-new.Position).Magnitude>(close and .05 or .5)
+    or(expected.Velocity-new.Velocity).Magnitude>(close and .5 or 3)
+    or ((expected.Spin or Vector3.zero)-(new.Spin or Vector3.zero)).Magnitude>(close and .5 or 3)
   else
    changed=true -- Unknown prediction cannot validate the cached contact plan.
   end
@@ -895,8 +868,18 @@ end)()
             return true;end;
         if flightPacketChanged(b,h,Modules.Physics.GetStateAtTime)then return true end;
         local b,h,iy,Ty=keeperHelper2(d.MovementSequence)and d.MovementSequence or nil,keeperHelper2(d.ActionId)and d.ActionId or nil,keeperHelper2(d.FlightStartedAt)and d.FlightStartedAt or nil,keeperHelper2(d.Radius)and d.Radius or nil;
-        return k.movementSequence~=b or k.actionId~=h or k.flightStartedAt~=iy or k.radius~=Ty or k.blockedGoalTeam~=d.BlockedGoalTeamName or k.lastKickerUserId~=d.LastKickerUserId or k.lastPassType~=d.LastPassType or k.lastKickerTeam~=d.LastKickerTeamName or k.lastKickKind~=d.LastKickKind;
+        return k.mode~=d.Mode or k.startedAt~=(keeperHelper2(d.StartedAt)and d.StartedAt or nil)or k.movementSequence~=b or k.actionId~=h or k.flightStartedAt~=iy or k.radius~=Ty or k.blockedGoalTeam~=d.BlockedGoalTeamName or k.lastKickerUserId~=d.LastKickerUserId or k.lastPassType~=d.LastPassType or k.lastKickerTeam~=d.LastKickerTeamName or k.lastKickKind~=d.LastKickKind;
     end;
+    local function saveContextMatches(frame,packet,world)
+        if not packet or world~=frame.world
+            or Modules.Renderer.GetMatchBallId()~=frame.ballId
+            or Modules.Renderer.GetOwnedUserId()~=nil
+            or packet.VolleyUserId~=nil
+            or Modules.Renderer.GetVolleyLockUserId()~=nil then return false end
+        local goal=keeperHelper21(frame.root,packet)
+        return goal~=nil and goal.goal==frame.context.goal and goal.team==frame.context.team
+            and goal.goal.CFrame==frame.goalFrame and goal.goal.Size==frame.goalSize
+    end
     local planDeadline=(function()
 return function(frame,scheduled,now,costRatio,sampleStep)
  local deadline=math.max(scheduled,now+math.max(0,now-frame.readClock)*costRatio)
@@ -916,6 +899,7 @@ end)()
         return if keeperHelper2(h.launchAt)then math.min(d,h.launchAt)else d;
     end;
     local function keeperHelper35(k,d)
+        k.positionSavePlan=d~=nil and d.contact~=nil;
         k.launchAt=d and d.kind=="DIVE"and keeperHelper2(d.delay)and d.delay>0 and k.readClock+d.delay or nil;
     end;
     local function keeperHelper36(d)
@@ -939,6 +923,98 @@ end)()
             return false;end;
         return d==true;
     end;
+    local function confirmedGoalThreat(state,world,goal,forward,now)
+        local radius=state.Radius or Modules.Physics.BallRadius
+        if not keeperHelper2(radius)or radius<=0 then return nil end
+        local size=goal.Size
+        local volume=goal
+        local position,at=Modules.Physics.GetFirstBoxEntry(state,world,volume,now,
+            Modules.Prediction.Constants.GoalCrossingMaximumPredictionSeconds)
+        if not keeperHelper3(position)or not keeperHelper2(at)or at<=now then return nil end
+        -- Touching the external goal descriptor or entering its side/back
+        -- after hitting the frame is not a front-mouth scoring trajectory.
+        local depth=math.abs(forward:Dot(goal.CFrame.LookVector))*size.Z*.5
+            +math.abs(forward:Dot(goal.CFrame.RightVector))*size.X*.5
+        if(position-goal.Position):Dot(forward)<depth-.15 then return nil end
+        local arrival=Modules.Physics.GetStateAtTime(state,at,world,{})
+        if not arrival or not keeperHelper3(arrival.Velocity)or arrival.Velocity:Dot(forward)>=0 then return nil end
+        return position,at
+    end
+    local function validFlightSource(source,now)
+        if type(source)~="table"or not keeperHelper2(source.UpdatedAt)or not keeperHelper2(now)
+            or not keeperHelper3(source.Position)or not keeperHelper3(source.Velocity)then return false end
+        -- UpdatedAt is a physics/render sample time, not packet receipt time.
+        -- The current renderer owns validity/lifetime of this trajectory.
+        -- Advance it through native physics, then verify a future goal/contact.
+        -- Never expire an otherwise valid flight solely because this timestamp is old.
+        return source.UpdatedAt<=now+.1
+    end
+    local function cachedGoalThreat(source,state,world,goal,forward,now)
+        local previous=State.threatForecast
+        local clock=os.clock()
+        if previous and clock>=previous.clock and clock-previous.clock<=.006
+            and now>=previous.at and now-previous.at<=.006
+            and previous.world==world and previous.goal==goal
+            and previous.goalFrame==goal.CFrame and previous.goalSize==goal.Size
+            and previous.forward==forward
+            and previous.source.UpdatedAt==source.UpdatedAt
+            and previous.source.Position==source.Position and previous.source.Velocity==source.Velocity
+            and previous.source.Spin==source.Spin and previous.source.Mode==source.Mode
+            and previous.source.Radius==source.Radius
+            and keeperHelper32(previous.trajectory,keeperHelper31(source))then
+            if not previous.time or previous.time>now then
+                State.threatCacheHits=(State.threatCacheHits or 0)+1
+                return previous.position,previous.time
+            end
+        end
+        -- Cache only the native goal forecast, never a receiver, ownership,
+        -- collision-path check or permission to launch. Final dispatch always
+        -- re-reads the authoritative packet independently.
+        local position,time=confirmedGoalThreat(state,world,goal,forward,now)
+        State.threatForecast={clock=clock,at=now,source=table.clone(source),world=world,goal=goal,
+            goalFrame=goal.CFrame,goalSize=goal.Size,forward=forward,
+            trajectory=keeperHelper31(source),position=position,time=time}
+        State.threatForecasts=(State.threatForecasts or 0)+1
+        return position,time
+    end
+
+    local function nearBallPickupAllowed(frame,settings,owner,volleyOwner,now)
+        if not settings.KeeperNearBallPickup
+            or not frame or frame.goalPosition or frame.legit then return false end
+        if owner~=nil or volleyOwner~=nil or not frame.landed then return false end
+        local source=frame.source or {}
+        if source.VolleyUserId~=nil then return false end
+        local mode=frame.state and frame.state.Mode
+        if mode~='Resting'and mode~='Rolling'then frame.pickupReject='ground pickup: ball airborne';return false end
+        -- A free ground ball is collectible regardless of its last kicker.
+        -- Current ownership and receiver/Volley claims are checked separately.
+        if frame.flickControlUntil and frame.at<frame.flickControlUntil then return false end
+        local age=now-frame.readClock
+        if age<0 or age>.09 then return false end
+        local ball=frame.state and frame.state.Position
+        local velocity=frame.state and frame.state.Velocity
+        if not keeperHelper3(ball)or not keeperHelper3(velocity)then return false end
+        -- Pickup is for controllable loose balls, not fast shots already
+        -- classified as misses. Real scoring shots use the save path above.
+        if keeperHelper1(velocity).Magnitude>18 or math.abs(velocity.Y)>12 then
+            frame.pickupReject='fast non-scoring flight';return false
+        end
+        local range=tonumber(settings.KeeperPickupRange)or 8
+        if not keeperHelper2(range)then range=8 end
+        range=math.clamp(range,3,12)
+        if keeperHelper1(ball-frame.rootCF.Position).Magnitude>range then frame.pickupReject='ground pickup: outside configured radius';return false end
+        local goal=frame.context
+        local offset=ball-goal.goal.Position
+        local rootOffset=frame.rootCF.Position-goal.goal.Position
+        local front=keeperHelper22(goal,goal.forward)
+        -- Pickup is local to the keeper, not restricted to the narrow goal mouth.
+        -- Keep the front-plane rule: do not chase an already conceded ball into the net.
+        if offset:Dot(goal.forward)<front or rootOffset:Dot(goal.forward)<0 then
+            frame.pickupReject='ground pickup: ball or keeper behind goal';return false
+        end
+        return true
+    end
+
     local function readFlightFrame37(iy,Ty,ly)
         local wy,xy=os.clock(),keeperHelper30();
         if xy.phase~="MOVEMENT"then 
@@ -955,6 +1031,9 @@ end)()
                 return nil;end;
             Sy=math.max(Sy,my.UpdatedAt);
         else end;
+        if not validFlightSource(my,Sy)then
+            State.threatForecast=nil;noteSave('invalid ball trajectory; waiting for valid state');return nil
+        end
         local jy,Wy=(context.Settings).KeeperStyle=="Legit",0;
         if jy then 
             local ty,cy=pcall((context.Player).GetNetworkPing,(context.Player));
@@ -986,7 +1065,7 @@ end)()
         -- with an earlier near-post "miss" and losing the real crossing.
         if not Cy and not(gy.team and my.BlockedGoalTeamName==gy.team
             and type(Modules.Match.AreOwnGoalsEnabled)=="function"and not Modules.Match.AreOwnGoalsEnabled())then
-            My,sy=Modules.Prediction.GetGoalCrossing(ty,qy,gy.goal,Sy,Modules.Prediction.Constants.GoalCrossingMaximumPredictionSeconds);
+            My,sy=cachedGoalThreat(my,ty,qy,gy.goal,gy.forward,Sy);
         end;
         if My~=nil then 
             if keeperHelper3(My)then 
@@ -994,22 +1073,19 @@ end)()
                     return nil;end;
             else 
                 return nil;end;end;
-        -- A projected pass after another wall/player contact is not yet a shot.
-        -- Keep walking coverage, but wait for the new authoritative flight before
-        -- spending Dive. A direct pass into our goal is still a real save threat.
-        if Ny and My and keeperHelper2(sy)and sy>Sy then
-            local ok,clear=pcall(function()
-                local endState=Modules.Physics.GetStateUntilBoundaryHits(table.clone(ty),sy,qy,1);
-                return endState and (not endState.BoundaryHits or #endState.BoundaryHits==0);
-            end);
-            if not ok or not clear then My,sy,Yy,Qy=nil,nil,nil,nil end;
-        end;
         local K,k=My and sy-Sy or nil,not jy;
         local Hy=(if jy then k else not Cy)and(if K then K>Constants.PredictionHorizon else not K)and keeperHelper26(gy,Ty,ty,qy,Sy)or nil;
         local z,yy,Ly=(if jy then k else not Cy)and not Fy and not Hy and(if K then K>Constants.PredictionHorizon else not K)and(buildThreatBounds27(gy,Ty,ty,qy,Sy)),Modules.Controllers.GetHumanoidState(iy,ly),Modules.Grounding.GetStandingY(ly,Ty);
         Ly=if keeperHelper2(Ly)then Ly else Ty.Position.Y;
         Fy=(context.World).CurrentCamera;
         k={character=iy,root=Ty,humanoid=ly,rootCF=Ty.CFrame,legit=jy,lead=Wy,cameraCF=Fy and Fy.CFrame or Ty.CFrame,look=keeperHelper4(Ty.CFrame.LookVector),velocity=Ty.AssemblyLinearVelocity,movementVelocity=keeperHelper1(Modules.Controllers.GetLocomotionVelocity(iy,ly)),floorY=Ly,landed=Modules.Controllers.IsLanded(iy,ly),receiveAirborne=yy==Enum.HumanoidStateType.Jumping or yy==Enum.HumanoidStateType.Freefall,jumpSpeed=ly.UseJumpPower and ly.JumpPower or math.sqrt(math.max(0,2*(context.World).Gravity*ly.JumpHeight)),gravity=(context.World).Gravity,state=ty,source=my,world=qy,at=Sy,readClock=wy,sourceTrajectory=keeperHelper31(my),lastKickerUserId=my.LastKickerUserId,flick=Dy,flickControlUntil=Dy and(keeperHelper2(my.FlightStartedAt)and my.FlightStartedAt or Sy)+Modules.Flick.Constants.SelfDeliveryControlSeconds or nil,pass=Ny,ownThrow=my.LastKickerUserId==(context.Player).UserId and my.LastPassType==Modules.Actions.PassTypes.Throw,context=gy,ballId=xy.ballId,flightKey=xy.flightKey,goalPosition=My,goalTime=sy,miss=Yy,woodwork=Qy,eta=K or(Hy or z)and math.huge or nil,loose=Hy~=nil,settle=Hy,intercept=z,near=keeperHelper1(ty.Position-Ty.Position).Magnitude<=Constants.CoverageRange,radius=cy};
+        k.goalFrame=gy.goal.CFrame;k.goalSize=gy.goal.Size;
+        if nearBallPickupAllowed(k,context.Settings,Modules.Renderer.GetOwnedUserId(),Modules.Renderer.GetVolleyLockUserId(),os.clock())then
+            -- eta is the local action deadline here, never a forecast goal.
+            -- goalPosition/goalTime remain nil and diagnostics label pickup.
+            k.pickup=true;k.pickupHorizon=.25;k.eta=k.pickupHorizon
+            k.loose=true;k.intercept=nil
+        end
         return k;
     end;
     local flightSaveAllowed=(function()
@@ -1023,6 +1099,11 @@ return function(frame,allowMisses)
 end
 
 end)()
+    local function flightActionAllowed(frame,allowMisses)
+        if flightSaveAllowed(frame,allowMisses)then return true end
+        return frame and frame.pickup==true and nearBallPickupAllowed(frame,context.Settings,
+            Modules.Renderer.GetOwnedUserId(),Modules.Renderer.GetVolleyLockUserId(),os.clock())or false
+    end
     local keeperModeAllows=(function()
 return function(settings,frame,kind)
  local mode=settings.KeeperDecisionMode
@@ -1186,6 +1267,7 @@ end)()
         local wy,xy,Qy=#Sy;
         local Hy;
         local yy,Ly=0;
+        local insideSince,contactWindow=nil,0;
         for _y=2,wy,1 do 
             local wy,vy=Sy[_y-1],Sy[_y];
             if vy.t>ty then 
@@ -1209,6 +1291,12 @@ end)()
                         if Ty and(if Wy then Dy.Y-Ay.Position.Y<=Modules.Dive.Constants.MaximumSaveHeight else not Wy)then 
                             local Ty=Wy and CFrame.lookAt(Ay.Position,Ay.Position+Yy.DiveDirection)or Ay;
                             local wy,gy=Modules.Hitboxes.GetMissVector(Ty*Jy.CFrameOffset,Jy,Dy);
+                            if Wy then
+                                if wy.Magnitude<1.0E-4 then
+                                    insideSince=insideSince or ey
+                                    contactWindow=math.max(contactWindow,ey-insideSince)
+                                else insideSince=nil end
+                            end
                             if wy.Magnitude<fy then 
                                 fy,Vy=wy.Magnitude,ey;
                             else end;
@@ -1217,7 +1305,7 @@ end)()
                                 local wy=math.sqrt((gy.X/Ty.X)^2+(gy.Z/Ty.Z)^2);
                                 Oy=math.max(Oy,1-math.max(wy,math.abs(gy.Y/Ty.Y)));
                             else end;
-                        else end;
+                        else insideSince=nil end;
                         local Ty;
                         if Wy then 
                             local wy=if ay then Sy<ay else not ay;
@@ -1270,7 +1358,7 @@ end)()
                 return nil;end;elseif Ny==math.huge then 
             return nil;
         end;
-        return{time=Ly,miss=Ny,clearance=math.max(0,yy),closest=Ly or Hy};
+        return{time=Ly,miss=Ny,clearance=math.max(0,yy),window=contactWindow,closest=Ly or Hy};
     end;
     local function keeperHelper49(wy)
         if wy.legit then 
@@ -1306,7 +1394,7 @@ end)()
                 if(gy-Sy):Dot(qy.context.forward)<-1 then 
                     return g;elseif gy.Y-Sy.Y>Modules.Hitboxes.AirReceive.Size.Y*0.5 then 
                     return g;elseif qy.eta then 
-                    if qy.eta<=Constants.UrgentShotSeconds then 
+                    if qy.eta<=Modules.Dive.Constants.SaveWindowSeconds then 
                         return g;end;
                 end;end;end;
         return q;
@@ -1314,8 +1402,42 @@ end)()
     local function selectDiveDirection52(gy,Sy,jy,Wy)
         local ty,cy=keeperHelper49(gy);
         local Cy=Modules.Dive.GetDirectionChoiceByName(Wy);
-        return{kind=Sy,delay=jy,name=Wy,choice=Cy,direction=Modules.Dive.GetWorldDirection(Cy,ty,cy),origin=Sy=="JUMP_DIVE"and keeperHelper40(gy,jy,State.queueEstimate)or keeperHelper38(gy,jy),basis=ty,queueDelay=State.queueEstimate};
+        return{kind=Sy,delay=jy,name=Wy,choice=Cy,legit=gy.legit,remaining=gy.eta,direction=Modules.Dive.GetWorldDirection(Cy,ty,cy),origin=Sy=="JUMP_DIVE"and keeperHelper40(gy,jy,State.queueEstimate)or keeperHelper38(gy,jy),basis=ty,queueDelay=State.queueEstimate};
     end;
+    local function stableDiveContact(plan)
+        local c=plan and plan.contact
+        return c~=nil and (c.window or 0)>=.03 and (c.clearance or 0)>=.08
+            and (plan.remaining or math.huge)-c.time>=.025
+    end
+    local function betterDiveContact(plan,best)
+        if not best then return true end
+        local a,b=plan.contact,best.contact
+        local stableA,stableB=stableDiveContact(plan),stableDiveContact(best)
+        if stableA~=stableB then return stableA end
+        if stableA then
+            -- Prefer sustained ordinary native contact to an assisted graze.
+            local assistA,assistB=plan.assist~=nil,best.assist~=nil
+            if assistA~=assistB then return not assistA end
+            local windowA,windowB=math.min(a.window or 0,.08),math.min(b.window or 0,.08)
+            local forwardA=plan.direction and plan.basis and math.abs(plan.direction:Dot(plan.basis.LookVector))or 0
+            local forwardB=best.direction and best.basis and math.abs(best.direction:Dot(best.basis.LookVector))or 0
+            -- One numeric rank keeps table.sort's ordering transitive.
+            local rankA=windowA+math.min(a.clearance or 0,.6)*.04-forwardA*.02
+            local rankB=windowB+math.min(b.clearance or 0,.6)*.04-forwardB*.02
+            if rankA~=rankB then return rankA>rankB end
+        end
+        if not stableA then
+            local leadA=math.max(0,(plan.remaining or math.huge)-a.time)
+            local leadB=math.max(0,(best.remaining or math.huge)-b.time)
+            local marginA=math.min(a.window or 0,leadA,.08)
+            local marginB=math.min(b.window or 0,leadB,.08)
+            if marginA~=marginB then return marginA>marginB end
+            if (a.clearance or 0)~=(b.clearance or 0)then return (a.clearance or 0)>(b.clearance or 0)end
+        end
+        if a.time~=b.time then return a.time<b.time end
+        return (a.clearance or 0)>(b.clearance or 0)
+    end
+
     local function keeperHelper53(K,gy)
         if K.kind=="HOLD"then 
             return-10;end;
@@ -1363,7 +1485,11 @@ end)()
             if ty then 
                 jy.contact=ty;
                 jy.score=keeperHelper53(jy,ty);
-                Wy=if Wy then if Sy.legit then jy else if jy.score<Wy.score-0.001 then jy else Wy else jy;
+                if not Sy.legit and jy.kind=="DIVE"and jy.delay==0 then
+                    Wy=betterDiveContact(jy,Wy)and jy or Wy
+                else
+                    Wy=if Wy then if Sy.legit then jy else if jy.score<Wy.score-0.001 then jy else Wy else jy
+                end;
             else 
                 Wy=if Sy.legit then nil else Wy;end;
         else end;
@@ -1666,9 +1792,9 @@ end)()
                 if Cy.contact.time>Constants.WaitForecastSeconds then 
                     return false;end;end;
             Dy,Fy=Modules.Physics.GetStateAtTime(cy.state,cy.at+Cy.contact.time,cy.world,{}),keeperHelper24(cy.context);
-            if Dy.Velocity:Dot(cy.context.forward)>2 then 
+            if not cy.pickup and Dy.Velocity:Dot(cy.context.forward)>2 then 
                 return false;elseif(Dy.Position-cy.context.goal.Position):Dot(cy.context.forward)<keeperHelper22(cy.context,cy.context.forward)then 
-                return false;elseif Fy then 
+                return false;elseif Fy and not cy.pickup then 
                 if not(keeperHelper25(Fy,Dy.Position))then 
                     return false;end;
             end;end;
@@ -1699,12 +1825,10 @@ end)()
                 return Ny;end;
         end;
         local Yy=keeperHelper63(Dy,Ny,My);
-        if(Dy.intercept or Dy.loose)and Ny.contact.time>Constants.WaitForecastSeconds then elseif Ny.contact.time>Constants.LateCommitSeconds then elseif Yy then 
-            if Yy>=Ny.contact.time-Constants.WaitContactOrderMarginSeconds then 
-                return Ny;end;
-        else 
-            return Ny;
-        end;
+        -- Even a verified contact at the tail of a Dive is not a reason to
+        -- launch now. Search delayed native contacts for shots as well as passes.
+        -- If none remains safe, Hy below preserves the immediate plan.
+
         local Qy=math.min(0.12,Ny.contact.clearance);
         local function Hy(yy)
             local Ly=keeperHelper55(Dy,"DIVE",yy,Ny.name,My);
@@ -1771,6 +1895,7 @@ return function(frame,plan,now,urgentSeconds,reserve)
  -- This only removes optional waiting from an already verified immediate dive.
  -- Native reach, receiver order, obstruction and cooldown gates remain intact.
  return remaining>0 and remaining<=urgentSeconds+reserve
+  and type(plan.contact.time)=='number'and plan.contact.time-elapsed<=Constants.WaitLaunchReserveSeconds
 end
 
 end)()
@@ -1780,9 +1905,12 @@ end)()
             return Dy;
         end;
         local My,sy=pcall(keeperHelper67,Cy,Dy,Ny);
-        if My then 
-            return sy;end;
-        return Dy;
+        if My then return sy end;
+        State.lastTimingError=tostring(sy)
+        State.nextPlanAt=0
+        noteSave('Dive timing calculation failed; replanning',Cy,Dy)
+        local retry=table.clone(Dy);retry.delay=Constants.SampleStep
+        return retry;
     end;
     local function keeperHelper69(Fy,Dy)
         local Ny,My={kind="HOLD",delay=0};
@@ -1963,7 +2091,17 @@ end)()
                     return nil;end;end;end;
         return keeperHelper73(W,s);
     end;
+    local function jumpLaunchWait(plan,queue,minimumAirAge)
+        if plan.kind~="JUMP_DIVE"then return 0 end
+        return math.max(0,(plan.delay or 0)-math.max(0,queue)-minimumAirAge)
+    end
     local function requestJump76(S,W)
+        local wait=jumpLaunchWait(W,State.queueEstimate or Constants.JumpQueueEstimate,Constants.JumpDiveMinimumAge)
+        if wait>Constants.SampleStep then
+            State.nextPlanAt=math.min(State.nextPlanAt,S.readClock+wait)
+            State.allowPositioning=true;noteSave('waiting for planned jump takeoff',S,W);return false
+        end
+
         local t=(context.Settings).KeeperHighBallJumps;
         local s=if t then W.kind=="JUMP_DIVE"and not (context.Settings).KeeperJumpThenDive else not t;
         if s then 
@@ -1978,7 +2116,7 @@ end)()
             State.nextPlanAt=0;
             return false;end;
         t=readFlightFrame37(S.character,S.root,S.humanoid);
-        if not flightSaveAllowed(t,(context.Settings).KeeperReactToMisses)or not keeperModeAllows(context.Settings,t,'flight')then
+        if not flightActionAllowed(t,(context.Settings).KeeperReactToMisses)or not keeperModeAllows(context.Settings,t,'flight')then
             State.lastFrame=nil;State.nextPlanAt=0;noteSave('goal threat disappeared before jump',t);return false;
         end;
         if t then 
@@ -2019,6 +2157,37 @@ end)()
                 return false;end;
         else 
             return false;end;
+        local jumpWait=State.highJumpWait
+        if jumpWait and(jumpWait.flight~=t.flightKey or jumpWait.ball~=t.ballId
+            or jumpWait.character~=t.character or jumpWait.world~=t.world
+            or not keeperHelper32(jumpWait.trajectory,t.sourceTrajectory))then
+            State.highJumpWait=nil;jumpWait=nil
+        end
+        -- A scheduled takeoff is absolute. Replanning must not push it away
+        -- by another .18 seconds on every packet/frame.
+        local jumpDue=jumpWait and os.clock()>=jumpWait.deadline-Constants.SampleStep
+        if not jumpDue and S.kind=="JUMP"and S.contact.time>Constants.WaitLaunchReserveSeconds then
+            -- A future contact on the descending half of a jump can be caught
+            -- by a later takeoff. Validate that alternative in native physics.
+            for _,wait in {.18,.1,.05}do
+                if wait<S.contact.time-Constants.WaitLaunchReserveSeconds then
+                    local later={kind="JUMP",delay=0,queueDelay=(State.queueEstimate or Constants.JumpQueueEstimate)+wait}
+                    later.contact=keeperHelper48(t,later,W,true)
+                    if later.contact and keeperHelper64(t,later,W)then
+                        local deadline=math.min(t.readClock+wait,jumpWait and jumpWait.deadline or math.huge)
+                        State.highJumpWait={deadline=deadline,flight=t.flightKey,ball=t.ballId,
+                            character=t.character,world=t.world,trajectory=t.sourceTrajectory}
+                        if os.clock()<deadline-Constants.SampleStep then
+                            State.nextPlanAt=math.min(State.nextPlanAt,deadline)
+                            State.allowPositioning=true
+                            noteSave('later high-ball jump has verified contact',t,later)
+                            return false
+                        end
+                        break
+                    end
+                end
+            end
+        end
         W=Modules.Controllers.CreateNativeJumpImpulseReader(t.character);
         if keeperHelper19(t.character,t.humanoid)then 
             if keeperHelper20(t.character,t.root)then 
@@ -2030,16 +2199,41 @@ end)()
             end;
         else 
             return false;end;
+        local latest,latestWorld=Modules.Renderer.GetAuthoritativeMovementState()
+        if not saveContextMatches(t,latest,latestWorld)
+            or not keeperHelper32(t.sourceTrajectory,keeperHelper31(latest))
+            or flightPacketChanged(t,{state=latest,world=latestWorld},Modules.Physics.GetStateAtTime,true)then
+            State.lastFrame=nil;State.nextPlanAt=0;State.highJumpWait=nil
+            noteSave('trajectory changed before jump: discard old plan',t,S)
+            return false
+        end
+        State.highJumpWait=nil
         local s,z=pcall(Modules.Movement.Jump);
         State.nextJumpAt=os.clock()+Constants.JumpRetrySeconds;
         if if s then not z else not s then 
             if not(keeperHelper7())then 
                 pcall(Modules.Movement.ReleaseJump);end;
             return false;end;
-        State.jump={phase="QUEUED",requested=os.clock(),reader=W,character=t.character,root=t.root,initialY=t.root.Position.Y,flightKey=t.flightKey,latch=true,planned=S.kind,validationFrame=t};
+        State.jump={phase="QUEUED",requested=os.clock(),reader=W,character=t.character,root=t.root,initialY=t.root.Position.Y,flightKey=t.flightKey,latch=true,planned=S.kind,queueDelay=S.queueDelay,diveDelay=S.delay,validationFrame=t};
         State.pending=nil;
         return true;
     end;
+    local function readQueuedJumpImpulse(z)
+        if z.reader then
+            local ok,result=pcall(z.reader)
+            if ok then return result end
+            State.lastJumpReaderError=tostring(result):sub(1,240)
+        end
+        -- Fall back only to observed native motion. A failed reader is not
+        -- evidence of takeoff and must not strand the queued state forever.
+        local root=z.root
+        local humanoid=z.character and z.character:FindFirstChildOfClass("Humanoid")
+        if not root or not root.Parent or not humanoid or not keeperHelper2(z.initialY)
+            or not keeperHelper3(root.Position)or not keeperHelper3(root.AssemblyLinearVelocity)then return nil end
+        local ok,landed=pcall(Modules.Controllers.IsLanded,z.character,humanoid)
+        if not ok then State.lastJumpReaderError=tostring(landed):sub(1,240);return nil end
+        return root.AssemblyLinearVelocity.Y>1 and root.Position.Y>z.initialY+0.035 and landed==false
+    end
     local function keeperHelper77(W,t,s)
         local z=State.jump;
         if not(z)then 
@@ -2049,7 +2243,7 @@ end)()
             State.jump=nil;
             return false;end;
         if z.phase=="QUEUED"then 
-            local E=if z.reader then z.reader()else t.AssemblyLinearVelocity.Y>1 and t.Position.Y>z.initialY+0.035 and not Modules.Controllers.IsLanded(W,s);
+            local E=readQueuedJumpImpulse(z);
             if E then 
                 z.phase,z.launched="AIRBORNE",os.clock();
                 State.queueEstimate=State.queueEstimate*0.7+math.clamp(z.launched-z.requested,0.015,0.2)*0.3;
@@ -2065,33 +2259,84 @@ end)()
     end;
     local function keeperHelper78(t)
         if not(keeperHelper19(t.character,t.humanoid))then 
-            return;end;
+            return false;end;
         State.allowPositioning=false;
         if State.ownedMove then 
             local s=keeperHelper9(true);
             State.lastFrame=nil;
             State.nextPlanAt=0;
             if s then 
-                return;end;end;
+                return false;end;end;
         local s=readFlightFrame37(t.character,t.root,t.humanoid);
-        if(if s then not s.eta else not s)or s.eta<=0 or s.flightKey~=t.flightKey or s.root~=t.root or s.context.goal~=t.context.goal then 
+        if not flightActionAllowed(s,(context.Settings).KeeperReactToMisses)or not keeperModeAllows(context.Settings,s,'flight')or s.eta<=0 or s.flightKey~=t.flightKey or s.root~=t.root or s.context.goal~=t.context.goal then 
             State.lastFrame=nil;
             State.nextPlanAt=0;
-            return;end;
+            return false;end;
         if keeperHelper19(s.character,s.humanoid)then 
             if keeperHelper20(s.character,s.root)then 
-                return;end;
+                return false;end;
         else 
-            return;end;
+            return false;end;
         t=math.min(Constants.PredictionHorizon,s.eta-saveReserve(s));
         if t<=1.0E-4 or not keeperHelper69(s,keeperHelper44(s,t))then 
             State.lastFrame=nil;
             State.nextPlanAt=0;
-            return;end;
+            return false;end;
+        local packet,world=Modules.Renderer.GetAuthoritativeMovementState()
+        if not saveContextMatches(s,packet,world)
+            or not keeperHelper32(s.sourceTrajectory,keeperHelper31(packet))
+            or flightPacketChanged(s,{state=packet,world=world},Modules.Physics.GetStateAtTime)then
+            State.lastFrame=nil;State.nextPlanAt=0
+            noteSave('standing receive changed during validation; replan',s)
+            return false
+        end
         s.plannerAnchor=os.clock();
         State.lastFrame=s;
         State.nextPlanAt=math.min(State.nextPlanAt,keeperHelper34(s));
+        return true;
     end;
+    local function queuedJumpContact(current,pending)
+        local elapsed=math.max(0,os.clock()-pending.requested)
+        local queue=math.max(0,(pending.queueDelay or State.queueEstimate or Constants.JumpQueueEstimate)-elapsed)
+        local horizon=math.min(Constants.PredictionHorizon,current.eta-saveReserve(current))
+        if horizon<=1.0E-4 then return nil end
+        local samples=keeperHelper44(current,horizon)
+        local jump={kind="JUMP",delay=0,queueDelay=queue}
+        jump.contact=keeperHelper48(current,jump,samples,true)
+        if jump.contact and keeperHelper64(current,jump,samples)then return jump end
+        if pending.planned~="JUMP_DIVE"then return nil end
+
+        -- Use the same discrete timings and native contact/assist solver as
+        -- the main planner. Elapsed queue time is not a second full jump queue.
+        local delays={}
+        local function addDelay(delay)
+            if delay>=horizon-0.005 then return end
+            for _,value in delays do if math.abs(value-delay)<1.0E-4 then return end end
+            table.insert(delays,delay)
+        end
+        addDelay(math.max(queue+Constants.JumpDiveMinimumAge,(pending.diveDelay or 0)-elapsed))
+        for _,airAge in t do addDelay(queue+airAge)end
+        local candidates={}
+        for _,name in keeperHelper51(current)do
+            for _,delay in delays do
+                local plan=selectDiveDirection52(current,"JUMP_DIVE",delay,name)
+                plan.queueDelay=queue
+                plan.origin=keeperHelper40(current,delay,queue)
+                local contact=keeperHelper48(current,plan,samples,false)
+                if contact then
+                    plan.rawMiss=contact.miss;plan.rawContact=contact
+                    table.insert(candidates,plan)
+                end
+            end
+        end
+        table.sort(candidates,keeperHelper57)
+        for index,plan in candidates do
+            if index>Constants.MaxFinalCandidates then break end
+            local verified=keeperHelper55(current,plan.kind,plan.delay,plan.name,samples,plan)
+            if verified and keeperHelper64(current,verified,samples)then return verified end
+        end
+        return nil
+    end
     local function keeperHelper79(s)
         local z=State.jump;
         if z then 
@@ -2102,21 +2347,28 @@ end)()
         local E=(context.Settings).KeeperHighBallJumps;
         local k=if E then z.planned=="JUMP_DIVE"and not (context.Settings).KeeperJumpThenDive else not E;
         if k or Input:GetFocusedTextBox()~=nil or os.clock()<State.manualActionUntil or s~=nil and(s.phase~="MOVEMENT"or z.flightKey~=s.flightKey)then return true end;
+        if s and z.validationFrame and not saveContextMatches(z.validationFrame,s.state,s.world)then
+            noteSave('queued jump context changed; cancel before takeoff',z.validationFrame)
+            return true
+        end
         if s and z.validationFrame and(s.world~=z.validationFrame.world or keeperHelper33(z.validationFrame,s))then
             local humanoid=z.character and z.character:FindFirstChildOfClass("Humanoid");
             local current=humanoid and readFlightFrame37(z.character,z.root,humanoid);
-            if not flightSaveAllowed(current,(context.Settings).KeeperReactToMisses)or not keeperModeAllows(context.Settings,current,'flight')then return true end;
+            if not flightActionAllowed(current,(context.Settings).KeeperReactToMisses)or not keeperModeAllows(context.Settings,current,'flight')then return true end;
+            local contactPlan=queuedJumpContact(current,z)
+            if not contactPlan then
+                State.nextPlanAt=0;State.highJumpWait=nil
+                noteSave('queued jump lost reachable contact after deflection; replan',current)
+                return true
+            end
+            -- Keep delays relative to the original request for the next revision.
+            z.diveDelay=contactPlan.delay+math.max(0,os.clock()-z.requested)
             z.validationFrame=current;
         end;
         return false;
     end;
     local function keeperHelper80(z)
-        local E;
-        if z.reader then 
-            E=z.reader();
-        else 
-            local k=z.character and z.character:FindFirstChildOfClass("Humanoid");
-            E=z.root and z.root.Parent and k and keeperHelper2(z.initialY)and z.root.AssemblyLinearVelocity.Y>1 and z.root.Position.Y>z.initialY+0.035 and not Modules.Controllers.IsLanded(z.character,k);end;
+        local E=readQueuedJumpImpulse(z);
         if State.jump~=z then 
             return;end;
         if E then 
@@ -2145,6 +2397,24 @@ end)()
     local function keeperHelper82()
         return State.wasKeeper or State.motionLease~=nil or State.jump~=nil or State.ownedMove~=nil or State.recovery~=nil or State.jumpBlockOwned;
     end;
+    local function samePhysicalPacket(a,b)
+        return a~=nil and b~=nil and a.UpdatedAt==b.UpdatedAt
+            and a.Position==b.Position and a.Velocity==b.Velocity and a.Spin==b.Spin
+    end
+    local function currentDivePacket(frame)
+        local packet,world=Modules.Renderer.GetAuthoritativeMovementState()
+        local valid=(not frame.pickup or flightActionAllowed(frame,false))and saveContextMatches(frame,packet,world)
+            and keeperHelper32(frame.sourceTrajectory,keeperHelper31(packet))
+        if valid and not samePhysicalPacket(frame.source,packet)then
+            valid=not flightPacketChanged(frame,{state=packet,world=world},Modules.Physics.GetStateAtTime,true)
+        end
+        if not valid then
+            State.lastFrame=nil;State.nextPlanAt=0;State.pending=nil
+            State.keeperWait=nil;State.highJumpWait=nil
+            noteSave('trajectory changed before Dive: discard old plan',frame)
+        end
+        return valid
+    end
     local function keeperHelper83(E,k,wy,gy)
         local Sy=Modules.Controllers.GetMoveCommand(E);
         if not(keeperHelper3(Sy))then 
@@ -2182,7 +2452,7 @@ return function(frame,now)
  local age=now-frame.readClock
  if age~=age or age<0 or age>.09 then return false end
  -- ETA already includes any Legit look-ahead; do not extend it again here.
- if frame.goalPosition and type(frame.eta)=='number'and frame.eta<math.huge then
+ if (frame.goalPosition or frame.pickup==true)and type(frame.eta)=='number'and frame.eta<math.huge then
   return frame.eta==frame.eta and frame.eta>age
  end
  return false
@@ -2204,7 +2474,7 @@ end)()
             return false;end;
         keeperHelper9(true);
         local gy=readFlightFrame37(k.character,k.root,k.humanoid);
-        if not flightSaveAllowed(gy,(context.Settings).KeeperReactToMisses)or not keeperModeAllows(context.Settings,gy,'flight')then
+        if not flightActionAllowed(gy,(context.Settings).KeeperReactToMisses)or not keeperModeAllows(context.Settings,gy,'flight')then
             State.nextPlanAt=0;noteSave('goal threat disappeared before native dive',gy);return false;
         end;
         if gy then 
@@ -2240,9 +2510,15 @@ end)()
         if not keeperHelper64(gy,k,jy)then
             noteSave('native Dive contact is blocked or too late',gy,k);return false;
         end;
+        local timed=keeperHelper68(gy,k,jy)
+        if timed.delay>0 then
+            gy.launchAt=gy.readClock+timed.delay;State.lastFrame=gy;State.nextPlanAt=math.min(keeperHelper34(gy),gy.launchAt)
+            State.allowPositioning=true;noteSave('waiting for verified native Dive launch',gy,timed);return false
+        end
         if not commitWindowOpen(gy,os.clock())then
             State.nextPlanAt=0;noteSave('native save window expired during solve',gy);return false;
         end;
+        if not currentDivePacket(gy)then return false end
         Sy,wy=keeperHelper83(gy.character,k,gy.cameraCF,gy.look);
         if not Sy then 
             pcall(Modules.Role.Cleanup);
@@ -2267,7 +2543,7 @@ end)()
         end;
         keeperHelper9(true);
         local jy=readFlightFrame37(wy.character,wy.root,wy.humanoid);
-        if not flightSaveAllowed(jy,(context.Settings).KeeperReactToMisses)or not keeperModeAllows(context.Settings,jy,'flight')then
+        if not flightActionAllowed(jy,(context.Settings).KeeperReactToMisses)or not keeperModeAllows(context.Settings,jy,'flight')then
             State.nextPlanAt=0;noteSave('goal threat disappeared before assisted dive',jy);return false;
         end;
         if jy and not keeperHelper32(wy.sourceTrajectory,jy.sourceTrajectory)then 
@@ -2301,12 +2577,12 @@ end)()
         if not Sy then
             noteSave('assisted Dive has no confirmed contact',jy,xy);return false;
         end;
-        xy.contact=Sy;
+        xy.contact=Sy;xy.useAssist=xy.assist~=nil;
         if not keeperHelper64(jy,xy,E)then
             noteSave('assisted Dive contact is blocked or too late',jy,xy);return false;
         end;
         -- Extra search is not permission to skip safe commit timing.
-        wy=keeperHelper68(jy,xy,E);
+        wy=jy.pickup and xy or keeperHelper68(jy,xy,E);
         if wy.delay>0 then 
             State.lastFrame=jy;
             keeperHelper35(jy,wy);
@@ -2332,6 +2608,13 @@ end)()
         else 
             return false;
         end;
+        if not currentDivePacket(jy)then return false end
+        local dispatchAge=math.max(0,os.clock()-jy.readClock)
+        if not xy.contact or not keeperHelper2(xy.contact.time)
+            or dispatchAge>math.min(.025,math.max(.003,xy.contact.time*.25))then
+            State.nextPlanAt=0;State.lastFrame=nil
+            noteSave('contact window changed during solve; retry next frame',jy,xy);return false
+        end
         State.leaseId=State.leaseId+1;
         local c={};
         c.character=jy.character;
@@ -2342,7 +2625,8 @@ end)()
         c.deadline=os.clock()+Modules.Dive.Constants.DurationSeconds+2;
         c.diveAt=os.clock();c.ballId=jy.ballId;
         State.motionLease=c;
-        State.nextActionAt=os.clock()+Modules.Dive.Constants.RepeatDelaySeconds;
+        -- The lease blocks duplicate starts while local setup is running.
+        -- Do not charge a native repeat cooldown before any command is sent.
         local E,K;
         local Ty=false;
         local relockStopped=false;
@@ -2355,6 +2639,7 @@ end)()
                 and Modules.Match.IsGoalkeeperCharacter(c.character)
                 and Modules.Renderer.GetMatchBallId()==c.ballId
                 and Modules.Renderer.GetOwnedUserId()==nil
+                and Modules.Renderer.GetVolleyLockUserId()==nil
                 and not(state and state.VolleyUserId);
             if valid then
                 local goal=keeperHelper21(c.root);
@@ -2381,21 +2666,12 @@ end)()
    or state.LastPassType~=nil and state.LastPassType~=Modules.Actions.PassTypes.Shot;
   local ok,position,at=pcall(function()
    local current=Modules.Physics.GetStateAtTime(table.clone(state),now,world,{});
-   return Modules.Prediction.GetGoalCrossing(current,world,jy.context.goal,now,Modules.Prediction.Constants.GoalCrossingMaximumPredictionSeconds);
+   return confirmedGoalThreat(current,world,jy.context.goal,jy.context.forward,now);
   end);
   -- Let the protected relock retry this same packet after a native error.
   -- A failed calculation must not be cached as a harmless flight.
   if not ok then error(position)end;
   local threat=keeperHelper3(position)and keeperHelper2(at)and at>now;
-  if threat and isPass then
-   local ready,clear=pcall(function()
-    local current=Modules.Physics.GetStateAtTime(table.clone(state),now,world,{});
-    local future=Modules.Physics.GetStateUntilBoundaryHits(current,at,world,1);
-    return future and (not future.BoundaryHits or #future.BoundaryHits==0);
-   end);
-   if not ready then error(clear)end;
-   threat=clear;
-  end;
   if not threat then noteSave('deflection no longer threatens goal: no extra correction')end;
   return threat;
  end,
@@ -2458,7 +2734,7 @@ end)()
                 if not(c.closed)then 
                     pcall(Modules.Presentation.Play,jy.character,Wy,jy.at);end;end;
         end);
-        State.nextActionAt=math.max(State.nextActionAt,os.clock()+(Sy and Modules.Dive.Constants.RepeatDelaySeconds or 0.4));
+        State.nextActionAt=math.max(State.nextActionAt,os.clock()+((Sy or Ty)and Modules.Dive.Constants.RepeatDelaySeconds or 0.4));
         if not Sy then 
             gy=c.controller~=nil;
             finishMotionLease15(true,c);
@@ -2552,130 +2828,188 @@ return function(move,delta,stop,speed,dt)
 end
 
 end)()
-    local function keeperHelper86(V,U)
-        if State.allowPositioning then 
-            if not((context.Settings).KeeperAutoPosition)then 
-                keeperHelper9(true);
-                return;end;
-        else 
-            keeperHelper9(true);
-            return;end;
-        if State.jump then 
-            keeperHelper9(false);
-            return;elseif State.controller then 
-            keeperHelper9(false);
-            return;
-        end;
-        if (context.Settings).KeeperManualFirst then 
-            if hasManualMovement5()then 
-                State.manualUntil=os.clock()+Constants.ManualReleaseGrace;
-                keeperHelper9(false);
-                return;end;end;
-        if os.clock()<State.manualUntil or os.clock()-V.readClock>=Constants.CachedFrameMaxAge then 
-            keeperHelper9(true);
-            return;end;
-        if keeperHelper20(V.character,V.root)or not Modules.Controllers.IsLanded(V.character,V.humanoid)then 
-            keeperHelper9(false);
-            return;end;
-        local E=V.eta and V.eta-math.max(0,os.clock()-V.readClock)or nil;
-        local K,Ty,ly=E~=nil and E>0 and V.goalPosition~=nil,V.isCoverage==true,(context.Settings).KeeperStyle=="Legit";
-        local tracking=(context.Settings).KeeperTrackBall==true;
-        local trackingFree=tracking and (context.Settings).KeeperFollowFreeBall==true and not Ty
-            and V.state and keeperHelper3(V.state.Position)and V.world~=nil;
-        local wy=ly and"Legit"or (context.Settings).KeeperPositionMode;
-        if ly then 
-            if K then 
-                if (V.pass or V.flick)and not tracking then 
-                    keeperHelper9(true);
-                    return;elseif not tracking and not(V.legitCommit and V.legitCommit>0)then 
-                    keeperHelper9(true);
-                    return;
-                end;end;
-        else 
-            local xy=Ty and(State.coverageFailed or not((context.Settings).KeeperPreShotCoverage or V.rushOut));
-            if xy or not trackingFree and(if Ty then not Ty else not K)and wy=="Incoming Shots"then 
-                keeperHelper9(true);
-                return;elseif V.eta and not trackingFree then 
-                if not(K)then 
-                    if not(V.loose)then 
-                        keeperHelper9(true);
-                        return;end;end;
-            end;end;
-        local xy=V.context;
-        local my,qy,gy=xy.goal.Position,Constants.HomeDepth;
-        if ly then 
-            local Sy=0;
-            if K then 
-                if V.miss then 
-                else 
-                    local jy,Wy,ty=math.max(0.5,keeperHelper22(xy)-2),V.state.Position-my,V.goalPosition-my;
-                    local cy,Cy=Wy:Dot(xy.forward),ty:Dot(xy.forward);
-                    local Fy=cy-Cy>0.001 and math.clamp((cy-qy)/(cy-Cy),0,1)or 1;
-                    Sy=math.clamp(Wy:Lerp(ty,Fy):Dot(xy.right),-jy,jy);end;
-            else end;
-            gy=my+xy.forward*qy+xy.right*Sy;
-        else 
-            local Sy,jy=V.state.Position-my,math.max(0.5,keeperHelper22(xy)-2);
-            local Wy=Sy:Dot(xy.right)*qy/math.max(qy,Sy:Dot(xy.forward));
-            if K then 
-                Sy=(V.goalPosition-my):Dot(xy.right);
-                Wy=math.clamp((V.root.Position-my):Dot(xy.right),Sy-Constants.SafeLateralReach,Sy+Constants.SafeLateralReach);
-                qy=if V.state.Position.Y-V.root.Position.Y>5 then math.max(3.5,qy-2.5)else qy;
-            else end;
-            Wy=math.clamp(Wy,-jy,jy);
-            gy=Ty and V.coverageTarget or my+xy.forward*qy+xy.right*Wy;end;
-        local trackedTarget=tracking and trajectoryWalkTarget(V,qy,trackingFree);
-        if trackedTarget then gy=trackedTarget end;
-        if trackingFree and not trackedTarget and not K then keeperHelper9(true);return end;
-        if State.positionGoal~=xy.goal or State.positionCoverage~=Ty or State.positionFlight~=V.flightKey or State.positionMode~=wy or State.positionTracking~=tracking then 
-            keeperHelper8();
-            State.positionGoal=xy.goal;
-            State.positionCoverage=Ty;
-            State.positionFlight=V.flightKey;
-            State.positionMode=wy;State.positionTracking=tracking;
-            State.positionTarget=gy;elseif keeperHelper1(gy-State.positionTarget).Magnitude>Constants.TargetChangeDeadzone then 
-            my=K and E<0.35 and 1 or 1-math.exp(-math.clamp(U,0,0.1)/Constants.TargetResponseSeconds);
-            State.positionTarget=State.positionTarget:Lerp(gy,my);
-        end;
-        my,qy,wy=keeperHelper1(State.positionTarget-V.root.Position),Ty and Constants.CoverageStartRadius or(K and Constants.PositionStartDeadzone or Constants.HomeRadius),Ty and Constants.CoverageStopRadius or(K and Constants.PositionDeadzone or Constants.HomeStopRadius);
-        qy=math.max(qy,wy+0.05);
-        ly=my.Magnitude;
-        if State.positionActive then 
-            if ly<=(Ty and wy+math.min(0.15,(qy-wy)*0.5)or wy)then 
-                keeperHelper9(true);
-                return;end;elseif ly<qy then 
-            if State.ownedMove then 
-                keeperHelper9(true);end;
-            return;
-        else 
-            State.positionActive=true;
-        end;
-        local x,gy=my:Dot(xy.forward),my:Dot(xy.right);
-        qy=if if Ty then not Ty else if K then E>1.3 else not K then if math.abs(x)>1.4 then xy.forward*x+xy.right*gy*0.2 else if math.abs(gy)>wy then xy.right*gy else xy.forward*x else if Ty then my else if E>0.65 then xy.forward*x*0.6+xy.right*gy else my;
-        if qy.Magnitude<0.05 then 
-            keeperHelper9(true);
-            return;end;
-        my,E=qy.Unit*math.clamp((ly-wy)/3,0,1),State.ownedMove;
-        my=if E then(if E.Magnitude>0.001 then if E:Dot(my)<0 then Vector3.zero else E else E):Lerp(my,1-math.exp(-math.clamp(U,0,0.1)/Constants.PositionResponseSeconds))else my;
-        local walkSpeed=math.max(V.humanoid.WalkSpeed,keeperHelper1(Modules.Controllers.GetLocomotionVelocity(V.character,V.humanoid)).Magnitude);
-        my=limitWalkCommand(my,keeperHelper1(State.positionTarget-V.root.Position),wy,walkSpeed,U);
-        if my.Magnitude<0.005 then
-            keeperHelper9(true);
-            return;end;
-        if Ty or trackedTarget then 
-            if State.walkFiltered~=V.character then 
-                State.walkFiltered=V.character;
-                Y.FilterDescendantsInstances={V.character};end;
-            Y.CollisionGroup=V.root.CollisionGroup;
-            qy,E,gy=V.root.Position,my.Unit*math.min(ly,3),xy.right*math.max(0.5,V.root.Size.X*0.4);
-            if (context.World):Raycast(qy,E,Y)or (context.World):Raycast(qy+gy,E,Y)or (context.World):Raycast(qy-gy,E,Y)then 
-                keeperHelper9(true);
-                State.allowPositioning=false;
-                return;end;end;
-        Modules.Controllers.SetMoveCommand(V.character,my);
-        State.ownedMove,State.moveCharacter=my,V.character;
-        (context.Automation).keeperWalking=my;
-    end;
+    local function quickPositionCommand(delta,stop,speed,dt)
+        local distance=delta.Magnitude
+        if distance<=stop or speed<=0 or dt<=0 or dt>.25 then return Vector3.zero end
+        -- Use normal running input until the final short stopping approach.
+        -- The per-frame movement bound below prevents crossing the stop radius.
+        local approach=math.max(.3,speed*.05)
+        return delta.Unit*math.min(1,(distance-stop)/approach)
+    end
+    local function stablePositionTarget(frame)
+        local goal=frame.context
+        local front=keeperHelper22(goal,goal.forward)
+        local depth,homeSide=front+2.5,0
+        local home=State.positionHome
+        if home and home.goal==goal.goal and home.character==frame.character
+            and home.goalFrame==goal.goal.CFrame and home.goalSize==goal.goal.Size then
+            local offset=home.point-goal.goal.Position
+            depth=math.clamp(offset:Dot(goal.forward),front+1.5,front+2.5);homeSide=0
+        end
+        local half=math.max(0,keeperHelper22(goal)-3)
+        local left,right=math.max(-half,homeSide-2.4),math.min(half,homeSide+2.4)
+        local side=homeSide
+        local remaining=frame.eta and frame.eta-math.max(0,os.clock()-frame.readClock)
+        local incoming=keeperHelper3(frame.goalPosition)and not frame.miss and remaining and remaining>0
+        local carrierThreat=false
+        local ball=frame.state and frame.state.Position
+        local velocity=frame.state and frame.state.Velocity
+        local anticipation=false
+        if context.Settings.KeeperTrackBall and keeperHelper3(ball)
+            and (not frame.isCoverage or context.Settings.KeeperPreShotCoverage)then
+            local offset=ball-goal.goal.Position
+            local forward=offset:Dot(goal.forward)
+            anticipation=forward>front and forward<45 and math.abs(offset:Dot(goal.right))<=half+12
+                and (not keeperHelper3(velocity)or velocity:Dot(goal.forward)<=2)
+        end
+        if incoming or anticipation then
+            -- Bound coverage around the goal centre, not the last manual side.
+            homeSide=0;left=math.max(-half,-6);right=math.min(half,6)
+        end
+        if incoming then
+            -- Curled/bounced balls must be met at the keeper's depth, rather
+            -- than walking towards their later crossing at the back of goal.
+            local point=trajectoryWalkTarget(frame,depth,false)
+            if keeperHelper3(point)then side=math.clamp((point-goal.goal.Position):Dot(goal.right),left,right)end
+        elseif context.Settings.KeeperTrackBall and (frame.isCoverage and context.Settings.KeeperPreShotCoverage
+            or not frame.isCoverage and context.Settings.KeeperFollowFreeBall~=false)then
+            local ball=frame.state and frame.state.Position
+            if keeperHelper3(ball)then
+                local offset=ball-goal.goal.Position
+                local forward=offset:Dot(goal.forward)
+                local velocity=frame.state.Velocity
+                if frame.carrierOwned and keeperHelper3(velocity)and forward>front and forward<28
+                    and velocity:Dot(goal.forward)<-1 then
+                    local eta=(forward-front)/-velocity:Dot(goal.forward)
+                    carrierThreat=math.abs((offset+keeperHelper1(velocity)*eta):Dot(goal.right))<=keeperHelper22(goal)+1
+                    if carrierThreat then
+                        local lead=math.clamp((forward-depth)/-velocity:Dot(goal.forward),0,.25)
+                        side=math.clamp((offset+keeperHelper1(velocity)*lead):Dot(goal.right),math.max(-half,homeSide-4.5),math.min(half,homeSide+4.5))
+                    end
+                end
+                if not carrierThreat and forward>depth and forward<65 then
+                    local departing=keeperHelper3(velocity)and velocity:Dot(goal.forward)>2
+                    if not departing then
+                        if keeperHelper3(velocity)then offset+=keeperHelper1(velocity)*.08 end
+                        local weight=math.clamp((65-forward)/35,0,1)
+                        local projected=offset:Dot(goal.right)*depth/math.max(depth,forward)*.65
+                        side=math.clamp(homeSide+(projected-homeSide)*weight,left,right)
+                        if math.abs(side-homeSide)<.35 then side=homeSide end
+                    end
+                end
+            end
+        end
+        return goal.goal.Position+goal.forward*depth+goal.right*side,incoming==true or carrierThreat,carrierThreat,anticipation
+    end
+    local function keeperHelper86(frame,dt)
+        local now=os.clock()
+        local function pause(reason,manual)
+            local target,goal=State.positionTarget,State.positionGoal
+            local hadMove=State.ownedMove~=nil
+            keeperHelper9(not manual)
+            State.positionTarget,State.positionGoal=target,goal
+            State.positionReason=reason
+            if hadMove then State.nextPlanAt=0 end
+        end
+        if not context.Settings.KeeperAutoPosition then
+            State.positionHome=nil;State.positionManualSeen=nil;pause('disabled');return
+        end
+        if not State.allowPositioning or not State.focused then pause('unavailable');return end
+        if Input:GetFocusedTextBox()then pause('typing');return end
+        if hasManualMovement5()then
+            State.positionManualUntil=now+.65;State.positionManualSeen=true
+            pause('manual movement',true);return
+        end
+        if now<(State.positionManualUntil or 0)or now<(State.manualUntil or 0)then
+            local goal=frame.context
+            local offset=frame.root.Position-goal.goal.Position
+            local front=keeperHelper22(goal,goal.forward)
+            local depth=offset:Dot(goal.forward)
+            if State.positionManualSeen and depth>=front+1 and depth<=front+12
+                and math.abs(offset:Dot(goal.right))<=math.max(0,keeperHelper22(goal)-3)then
+                State.positionHome={goal=goal.goal,character=frame.character,point=frame.root.Position,
+                    goalFrame=goal.goal.CFrame,goalSize=goal.goal.Size}
+                State.positionTarget=nil;State.positionGoal=nil
+            end
+            pause('manual release grace',true);return
+        end
+        State.positionManualSeen=nil
+        if context.HasOwnedBall()then pause('own ball');return end
+        if State.jump or State.controller or State.motionLease or State.pending
+            or now<(State.manualActionUntil or 0)then State.positionResumeAt=now+.2;pause('action priority');return end
+        if keeperHelper20(frame.character,frame.root)or not Modules.Controllers.IsLanded(frame.character,frame.humanoid)then
+            State.positionResumeAt=now+.2;pause('native movement block');return
+        end
+        if now<(State.positionResumeAt or 0)then pause('landing settle');return end
+        local age=now-frame.readClock
+        if age<0 or age>=Constants.CachedFrameMaxAge then pause('stale position frame');return end
+        -- HOLD/delayed Dive/jump were solved at a particular pose. Walking
+        -- during this wait changes that pose and can erase the catch window.
+        if frame.pickup or frame.launchAt or frame.positionSavePlan or State.keeperWait or State.highJumpWait then
+            pause(frame.pickup and 'near ball pickup priority'or'verified save preparation');return
+        end
+        local goal=frame.context
+        local relative=frame.root.Position-goal.goal.Position
+        if relative:Dot(goal.forward)<0 or relative:Dot(goal.forward)>keeperHelper22(goal,goal.forward)+20
+            or math.abs(relative:Dot(goal.right))>keeperHelper22(goal)+1 then
+            pause('outside positioning area');return
+        end
+        local target,urgent,carrierThreat,anticipation=stablePositionTarget(frame)
+        local mode=carrierThreat and 'carrier intercept alignment'or urgent and 'trajectory alignment'or anticipation and 'near-goal coverage'or'quiet coverage'
+        local reset=State.positionGoal~=goal.goal or State.positionCharacter~=frame.character
+            or State.positionGoalFrame~=goal.goal.CFrame or State.positionGoalSize~=goal.goal.Size
+        if reset then
+            State.positionTarget=nil;State.positionActive=false;State.positionBlockedUntil=nil
+            State.positionGoal=goal.goal;State.positionCharacter=frame.character
+            State.positionGoalFrame=goal.goal.CFrame;State.positionGoalSize=goal.goal.Size
+        end
+        State.positionMode=mode
+        if dt==0 then return end -- Packet wakes may stop input, never start it.
+        if dt<0 or dt>.25 then pause('invalid movement timestep');return end
+        if not State.positionTarget then State.positionTarget=target
+        else
+            local change=keeperHelper1(target-State.positionTarget)
+            if change.Magnitude>.3 then
+                State.positionTarget+=change.Unit*math.min(change.Magnitude,(urgent and 8 or anticipation and 6 or 3)*math.min(dt,.1))
+            end
+        end
+        local delta=keeperHelper1(State.positionTarget-frame.root.Position)
+        local distance=delta.Magnitude
+        local start,stop=(urgent or anticipation)and .45 or .9,(urgent or anticipation)and .2 or .35
+        if distance<=stop or not State.positionActive and distance<start then pause('settled');return end
+        if now<(State.positionBlockedUntil or 0)then pause('obstacle pause');return end
+        if not State.positionActive then
+            State.positionActive=true;State.positionProgressAt=now;State.positionProgressPoint=frame.root.Position
+        elseif now-(State.positionProgressAt or now)>.4 then
+            local travelled=keeperHelper1(frame.root.Position-State.positionProgressPoint).Magnitude
+            State.positionProgressAt=now;State.positionProgressPoint=frame.root.Position
+            if travelled<.08 then State.positionBlockedUntil=now+.6;pause('no movement progress');return end
+        end
+        local velocity=keeperHelper1(Modules.Controllers.GetLocomotionVelocity(frame.character,frame.humanoid))
+        local speed=frame.humanoid.WalkSpeed
+        if not keeperHelper2(speed)or speed<=0 then pause('no walking speed');return end
+        -- Small corrective steps, with less input as inertia carries us toward
+        -- the target. Never request a reverse command merely to brake.
+        local cap=urgent and 8 or anticipation and 6 or 4
+        local desired=math.min(cap,math.sqrt(math.max(0,24*(distance-stop))))
+        local along=velocity:Dot(delta.Unit)
+        desired=math.clamp(desired-.5*math.max(0,along-desired),0,cap)
+        local move=limitWalkCommand(delta.Unit*(desired/speed),delta,stop,math.max(speed,velocity.Magnitude),dt)
+        if move.Magnitude<.005 then pause('settling inertia');return end
+        Y.FilterDescendantsInstances={frame.character};Y.CollisionGroup=frame.root.CollisionGroup
+        local probe=delta.Unit*math.min(distance,.75+math.max(desired,along)*dt)
+        local side=goal.right*math.max(.5,frame.root.Size.X*.4)
+        if context.World:Raycast(frame.root.Position,probe,Y)
+            or context.World:Raycast(frame.root.Position+side,probe,Y)
+            or context.World:Raycast(frame.root.Position-side,probe,Y)then
+            State.positionBlockedUntil=now+.4;pause('obstacle');return
+        end
+        State.positionReason='bounded correction'
+        Modules.Controllers.SetMoveCommand(frame.character,move)
+        State.ownedMove,State.moveCharacter=move,frame.character
+        context.Automation.keeperWalking=move
+    end
+
     local function keeperHelper87(Y)
         if type(Y)~="table"then 
             return;end;
@@ -2739,19 +3073,19 @@ end)()
     local function readCarrierFrame89(U,E,K,n)
         if (context.Settings).KeeperCloseRush then 
             if State.rushFailed then
-                if os.clock()<(State.rushRetryAt or 0)then return nil end
+                if os.clock()<(State.rushRetryAt or 0)then noteSave('carrier rejected: retry after previous native failure');return nil end
                 State.rushFailed=nil
             end
             if keeperHelper2(n.owner)then 
                 if n.owner==(context.Player).UserId then 
-                    return nil;elseif os.clock()<State.nextActionAt then 
-                    return nil;
+                    noteSave('carrier rejected: local player owns ball');return nil;elseif os.clock()<State.nextActionAt then 
+                    noteSave('carrier rejected: native repeat cooldown');return nil;
                 end;
             else 
-                return nil;
+                noteSave('carrier rejected: no identified owner');return nil;
             end;
         else 
-            return nil;end;
+            noteSave('carrier rejected: close rush disabled');return nil;end;
         local carrierId,carrierBallId=n.owner,n.ballId;
         local I=Modules.Actors.GetByUserId(n.owner);
         n=I and Modules.Actors.GetCharacter(I);
@@ -2760,56 +3094,71 @@ end)()
         local wy=ly and Modules.Motion.GetVelocity(n);
         if keeperHelper3(ly)then 
             if not(keeperHelper3(wy))then 
-                return nil;end;
+                noteSave('carrier rejected: invalid carrier velocity');return nil;end;
         else 
-            return nil;end;
+            noteSave('carrier rejected: carrier position unavailable');return nil;end;
         local xy=Modules.Motion.GetDisplayDelaySeconds(n)*(context.Settings).AutoTackleLead/100;
         local my=ly+keeperHelper1(wy)*(keeperHelper2(xy)and xy or 0);
         if math.min(keeperHelper1(ly-E.Position).Magnitude,keeperHelper1(my-E.Position).Magnitude)>Constants.RushRange then 
-            return nil;end;
+            noteSave('carrier rejected: owner outside configured rush radius');return nil;end;
         if Ty.Health<=0 then 
-            return nil;elseif State.jump then 
-            return nil;elseif State.motionLease then 
-            return nil;elseif keeperHelper19(U,K)then 
+            noteSave('carrier rejected: carrier is dead');return nil;elseif State.jump then 
+            noteSave('carrier rejected: keeper jump active');return nil;elseif State.motionLease then 
+            noteSave('carrier rejected: keeper dive active');return nil;elseif keeperHelper19(U,K)then 
             if keeperHelper7()then 
-                return nil;elseif Modules.Role.IsGoalkeeper()then 
+                noteSave('carrier rejected: manual input override');return nil;elseif Modules.Role.IsGoalkeeper()then 
                 if Modules.Controllers.IsLanded(U,K)then 
                     if keeperHelper23(I,n)then 
                         if Modules.Dribble.IsDribbling(n)then 
-                            return nil;end;
+                            noteSave('carrier rejected: carrier protected by dribble');return nil;end;
                     else 
-                        return nil;end;
+                        noteSave('carrier rejected: carrier excluded by team policy');return nil;end;
                 else 
-                    return nil;end;
+                    noteSave('carrier rejected: keeper not landed');return nil;end;
             else 
-                return nil;
+                noteSave('carrier rejected: native goalkeeper role unavailable');return nil;
             end;
         else 
-            return nil;
+            noteSave('carrier rejected: keeper inactive or role changed');return nil;
         end;
         I,xy=Modules.Carry.GetOwnedPosition(n),keeperHelper21(E);
         if keeperHelper3(I)then 
             if(I-ly).Magnitude>7 then 
-                return nil;elseif xy then 
+                noteSave('carrier rejected: owned ball too far from owner');return nil;elseif xy then 
                 if(my-xy.goal.Position):Dot(xy.forward)<0 then 
-                    return nil;end;
+                    noteSave('carrier rejected: carrier behind defended goal');return nil;end;
             else 
-                return nil;
+                noteSave('carrier rejected: defended goal unavailable');return nil;
             end;
         else 
-            return nil;end;
+            noteSave('carrier rejected: owned ball position unavailable');return nil;end;
         I=Modules.Grounding.GetStandingY(K,E);
         if not(keeperHelper2(I))then 
-            return nil;end;
+            noteSave('carrier rejected: keeper standing height unavailable');return nil;end;
+        local carrierBallPosition=Modules.Carry.GetOwnedPosition(n);
         local observedCarrier=ly;
         ly=(context.World).CurrentCamera;
-        local v={character=U,root=E,humanoid=K,rootCF=E.CFrame,floorY=I,context=xy,target=n,carrierId=carrierId,carrierBallId=carrierBallId,carrierObservedPosition=observedCarrier,targetPosition=my,targetVelocity=keeperHelper1(wy),targetRise=wy.Y,targetAirborne=not Modules.Controllers.IsLanded(n,Ty),gravity=(context.World).Gravity,cameraCF=ly and ly.CFrame or E.CFrame,halfWidth=keeperHelper22(xy),zone=keeperHelper24(xy)};
+        local v={readClock=os.clock(),character=U,root=E,humanoid=K,rootCF=E.CFrame,floorY=I,context=xy,target=n,carrierId=carrierId,carrierBallId=carrierBallId,carrierObservedPosition=observedCarrier,carrierBallPosition=carrierBallPosition,targetPosition=my,targetVelocity=keeperHelper1(wy),targetRise=wy.Y,targetAirborne=not Modules.Controllers.IsLanded(n,Ty),gravity=(context.World).Gravity,cameraCF=ly and ly.CFrame or E.CFrame,halfWidth=keeperHelper22(xy),zone=keeperHelper24(xy)};
+        local offset=my-E.Position
+        local closing=keeperHelper1(offset):Dot(v.targetVelocity)<-1
+        v.carrierContactLimit=closing and Constants.RushContactLimit or .10
+        local goalOffset=carrierBallPosition-xy.goal.Position
+        local forwardSpeed=v.targetVelocity:Dot(xy.forward)
+        local depth=goalOffset:Dot(xy.forward)-keeperHelper22(xy,xy.forward)
+        if forwardSpeed<-1 then
+            local eta=depth/-forwardSpeed
+            local crossSide=(goalOffset+v.targetVelocity*math.max(0,eta)):Dot(xy.right)
+            if math.abs(crossSide)<=v.halfWidth+Modules.Physics.BallRadius then
+                v.carrierGoalEta=eta
+                v.carrierContactLimit=math.min(v.carrierContactLimit,math.max(0,eta-.015))
+                if eta<=0 then noteSave('carrier ball already crossed goal face',v);return nil end
+            end
+        end
         return v;
     end;
     local function keeperHelper90(U,R)
         local E,K=U:Dot(R.forward),U:Dot(R.right);
-        if E<-0.2 then 
-            return false;end;
+        -- Side/rear contacts still require keeperHelper93 own-goal safety.
         R=(context.Settings).KeeperDiveFilter;
         if R=="Forward"then 
             return E>0.9;end;
@@ -2836,7 +3185,7 @@ end)()
     local function keeperHelper92(E,K)
         local box,bodyHeight=keeperHelper91();
         local goal,zone=E.context,E.zone;
-        local limit=math.min(Constants.RushContactLimit,Modules.Dive.Constants.HitboxCurveSeconds);
+        local limit=math.min(E.carrierContactLimit or Constants.RushContactLimit,Modules.Dive.Constants.HitboxCurveSeconds);
         local function targetAt(t)
             local p=E.targetPosition+E.targetVelocity*t;
             local y=E.targetAirborne and math.max(E.targetPosition.Y+E.targetRise*t-.5*E.gravity*t*t,E.rootCF.Position.Y)or E.targetPosition.Y;
@@ -2862,13 +3211,16 @@ end)()
         end;
         return nil;
     end;
-    local function keeperHelper93(E,K,n)
+    local function keeperHelper93(E,K,n,contactTime)
         local I=E.context;
         local Ty=K:Dot(I.forward);
         if Ty>=0 then 
             return true;end;
+        if keeperHelper2(contactTime)and keeperHelper3(E.carrierBallPosition)then
+            n=E.carrierBallPosition+E.targetVelocity*contactTime
+        end
         local ly=n-I.goal.Position;
-        n=ly:Dot(I.forward);
+        n=ly:Dot(I.forward)-keeperHelper22(I,I.forward);
         if n<=0 then 
             return false;end;
         local wy=ly:Dot(I.right)+K:Dot(I.right)*n/-Ty;
@@ -2897,7 +3249,7 @@ end)()
     local function selectDiveDirection95(K)
         local n,I=keeperHelper4(K.targetPosition-K.root.Position,K.context.forward),keeperHelper4(K.rootCF.LookVector);
         if (context.Settings).KeeperCarrierSilentAim~=false and (context.Settings).KeeperStyle~="Legit"then
-            local function aimAt(direction)
+            local function aimAt(direction,fixed)
                 for attempt=1,3 do
                     if not keeperHelper90(direction,K.context)then return nil end;
                     local choice,name,best=nil,nil,-math.huge;
@@ -2912,9 +3264,14 @@ end)()
                     local basis=CFrame.lookAt(K.cameraCF.Position,K.cameraCF.Position+forward);
                     local plan={kind="DIVE",name=name,choice=choice,direction=direction,origin=K.rootCF,delay=0,basis=basis};
                     local contact,point=keeperHelper92(K,plan);
-                    if not contact or not keeperHelper93(K,direction,point)or not keeperHelper94(K,plan,contact)then return nil end;
+                    if not contact then K.carrierReject='no native contact';return nil end;
+                    if not keeperHelper93(K,direction,point,contact)then K.carrierReject='knock path enters own goal';return nil end;
+                    if not keeperHelper94(K,plan,contact)then K.carrierReject='obstructed tackle path';return nil end;
+                    if fixed then
+                        plan.score=contact;plan.contact={time=contact};plan.carrierSafeSide=true;return plan
+                    end
                     local nextDirection=keeperHelper4(K.targetPosition+K.targetVelocity*contact-K.root.Position,direction);
-                    if nextDirection:Dot(direction)>.999999 then plan.score=contact;return plan end;
+                    if nextDirection:Dot(direction)>.999999 then plan.score=contact;plan.contact={time=contact};return plan end;
                     direction=nextDirection;
                 end;
                 -- A broad-phase edge contact alone is not a converged aim.
@@ -2922,11 +3279,19 @@ end)()
             end;
             local aimed=aimAt(n);
             if aimed then return aimed end;
+            if K.carrierReject=='knock path enters own goal'then
+                local sign=n:Dot(K.context.right)>=0 and 1 or -1
+                for _,forward in {0,.25}do
+                    local safe=keeperHelper4(K.context.right*sign+K.context.forward*forward)
+                    local alternative=aimAt(safe,true)
+                    if alternative then K.carrierReject=nil;return alternative end
+                end
+            end
             local box,bodyHeight=keeperHelper91();
             local offset=K.targetPosition-K.root.Position;
             offset=Vector3.new(offset.X,0,offset.Z);
             local distance=Modules.Dive.GetDistance(K.character);
-            local limit=math.min(Constants.RushContactLimit,Modules.Dive.Constants.HitboxCurveSeconds);
+            local limit=math.min(K.carrierContactLimit or Constants.RushContactLimit,Modules.Dive.Constants.HitboxCurveSeconds);
             local front=box.Size.Z*.5-box.CFrameOffset.Position.Z;
             local function gap(t)
                 local radial=(offset+K.targetVelocity*t).Magnitude-Modules.Dive.GetTravel(t,distance);
@@ -2964,8 +3329,8 @@ end)()
                     local v={kind="DIVE",name=ly,choice=Ty,direction=j,origin=K.rootCF,delay=0};
                     local I,Ty=keeperHelper92(K,v);
                     if I then 
-                        if keeperHelper93(K,j,Ty)then 
-                            v.score=I+0.08*(1-j:Dot(n));
+                        if keeperHelper93(K,j,Ty,I)then 
+                            v.contact={time=I};v.score=I+0.08*(1-j:Dot(n));
                             iy=if iy then if v.score<iy.score then if keeperHelper94(K,v,I)then v else iy else iy else if keeperHelper94(K,v,I)then v else iy;
                         else end;
                     else end;
@@ -3016,6 +3381,7 @@ end
 end)()({Dive=setmetatable({},{__index=function(_,k)return Modules.Dive[k]end,__newindex=function(_,k,v)Modules.Dive[k]=v end}),
  NativeCall=keeperHelper83,
  Current=function(frame)
+  if not frame.readClock or os.clock()-frame.readClock>.04 then return false end
   if context.Player.Character~=frame.character or not frame.character.Parent
    or frame.character:FindFirstChild('HumanoidRootPart')~=frame.root
    or frame.character:FindFirstChildOfClass('Humanoid')~=frame.humanoid
@@ -3028,21 +3394,29 @@ end)()({Dive=setmetatable({},{__index=function(_,k)return Modules.Dive[k]end,__n
    and not Modules.Dribble.IsDribbling(target)
  end})
     local function keeperHelper96(v,U,R,E)
+        local carrierPacket=E;
         local K=readCarrierFrame89(v,U,R,E);
-        if not K then noteSave((context.Settings).KeeperCloseRush and'carrier outside valid native contact context'or'close carrier Dive disabled')end;
+        
         if K and not keeperModeAllows(context.Settings,K,'carrier')then
             noteSave('carrier excluded by Dive mode');return false;
         end;
         E=K and(selectDiveDirection95(K));
-        if K and not E then noteSave('carrier has no clear reachable contact')end;
+        if K and not E then noteSave('carrier has no clear reachable contact',K)end;
         if not E then 
             return false;end;
         if Modules.Renderer.GetOwnedUserId()~=K.carrierId or Modules.Renderer.GetMatchBallId()~=K.carrierBallId then
             State.nextPlanAt=0;noteSave('carrier released ball before dive');return false;end;
         if Modules.Dribble.IsDribbling(K.target)then noteSave('carrier started dribble');return false;end;
-        R=keeperHelper4(U.CFrame.LookVector);
         if State.ownedMove then 
             keeperHelper9(true);end;
+        -- Ownership may survive one frame while the carrier moves or shoots.
+        -- Re-read the actor and verify short contact using the stopped keeper.
+        local fresh=readCarrierFrame89(v,U,R,carrierPacket)
+        local refreshed=fresh and selectDiveDirection95(fresh)
+        if not refreshed or not refreshed.contact or refreshed.contact.time>fresh.carrierContactLimit then
+            State.nextPlanAt=0;noteSave('carrier moved: no immediate contact');return false
+        end
+        K,E=fresh,refreshed
         local Q,L=commitCarrierDive(v,E,K);
         if not(Q)then 
             State.rushFailed=true;State.rushRetryAt=os.clock()+1;
@@ -3050,7 +3424,7 @@ end)()({Dive=setmetatable({},{__index=function(_,k)return Modules.Dive[k]end,__n
             return false;end;
         if not(L)then 
             noteSave('native carrier dive rejected');return false;end;
-        noteSave('native carrier dive accepted');
+        noteSave('native carrier dive accepted',K,E);
         State.nextActionAt=math.max(State.nextActionAt,os.clock()+Modules.Dive.Constants.RepeatDelaySeconds);
         State.nextPlanAt=0;
         State.allowPositioning=false;
@@ -3141,27 +3515,18 @@ end)()({Dive=setmetatable({},{__index=function(_,k)return Modules.Dive[k]end,__n
             return nil;elseif math.abs(H:Dot(R.right))>keeperHelper22(R)+22 then 
             return nil;
         end;
-        y=(context.Settings).KeeperRushOut and not u and keeperHelper98(R,E,p,n)or nil;
+        y=nil; -- Stable home positioning never runs toward a carrier.
         H=y or((context.Settings).KeeperPreShotCoverage and keeperHelper97(R,p,n)or nil);
         if not H then 
             return nil;end;
-        return{isCoverage=true,character=v,root=V,humanoid=O,context=R,target=E,targetHumanoid=K,owner=Z,ballId=U.ballId,phase=U.phase,coverageTarget=H,rushOut=y~=nil,state={Position=p},flightKey=u and U.flightKey or Z,readClock=os.clock(),goalFrame=R.goal.CFrame};
+        return{isCoverage=true,character=v,root=V,humanoid=O,context=R,target=E,targetHumanoid=K,owner=Z,ballId=U.ballId,phase=U.phase,coverageTarget=H,rushOut=y~=nil,state={Position=p,Velocity=n},carrierOwned=not u,flightKey=u and U.flightKey or Z,readClock=os.clock(),goalFrame=R.goal.CFrame};
     end;
     local function updateCoverage100(H,y,L,v,V,O)
         if State.coverageFailed and os.clock()>=(State.coverageRetryAt or 0)then State.coverageFailed=nil end;
         local U=(context.Settings).KeeperPreShotCoverage or (context.Settings).KeeperRushOut;
         if(if U then State.coverageFailed else not U)or not (context.Settings).KeeperAutoPosition or State.jump or State.controller or not Modules.Controllers.IsLanded(H,L)then 
             State.coverageFrame=nil;
-            State.allowPositioning=false;
-            keeperHelper9(true);
             return false;end;
-        if (context.Settings).KeeperManualFirst then 
-            if hasManualMovement5()then 
-                State.manualUntil=os.clock()+Constants.ManualReleaseGrace;
-                State.coverageFrame=nil;
-                State.allowPositioning=false;
-                keeperHelper9(false);
-                return false;end;end;
         local _,U,R,P=State.coverageFrame,os.clock(),v.phase=="VOLLEY"and v.state.VolleyUserId or v.owner,v.flightKey or v.owner;
         if(if _ then U>=State.coverageNextAt else not _)or _.owner~=R or _.phase~=v.phase or P~=_.flightKey or _.root~=y or _.context.goal~=V.goal or _.goalFrame~=V.goal.CFrame then 
             _=keeperHelper99(H,y,L,v,V);
@@ -3169,8 +3534,6 @@ end)()({Dive=setmetatable({},{__index=function(_,k)return Modules.Dive[k]end,__n
             State.coverageNextAt=U+1/Constants.CoverageUpdateHz;
         else end;
         if(if _ then U-_.readClock>Constants.CachedFrameMaxAge else not _)or not _.target.Parent or _.targetHumanoid.Health<=0 then 
-            State.allowPositioning=false;
-            keeperHelper9(true);
             return false;end;
         L=keeperHelper30();
         y=L.phase=="VOLLEY"and L.state.VolleyUserId or L.owner;
@@ -3198,6 +3561,7 @@ end)()({Dive=setmetatable({},{__index=function(_,k)return Modules.Dive[k]end,__n
         V.root=y;
         V.humanoid=L;
         V.context=_;
+        V.state.Position=_.goal.Position+_.forward*100;
         V.readClock=os.clock();
         State.allowPositioning=true;
         keeperHelper86(V,v);
@@ -3254,6 +3618,120 @@ end)()({Dive=setmetatable({},{__index=function(_,k)return Modules.Dive[k]end,__n
         State.nextPlanAt=math.min(State.nextPlanAt,_.urgentAt);
         return false;
     end;
+    local function chooseImmediateContact(c)
+        local best
+        local names=c.Names()
+        for _,assisted in {false,true}do
+            if assisted and stableDiveContact(best)then return best end
+            for _,name in names do
+                if c.Clock()>=c.deadline then return best end
+                local plan=c.Plan(name)
+                if assisted then plan.assist=c.Assist(plan)end
+                plan.useAssist=plan.assist~=nil
+                if not assisted or plan.useAssist then
+                    local contact=c.Contact(plan)
+                    if contact and type(contact.time)=='number'and contact.time==contact.time
+                        and contact.time>=0 and contact.time<c.horizon then
+                        plan.contact=contact
+                        if c.Clear(plan)and betterDiveContact(plan,best)then best=plan end
+                    end
+                end
+            end
+        end
+        return best
+    end
+    local function tryCalculatedCloseDive(frame)
+        if not context.Settings.KeeperUnreachableDiveTest or frame.legit then return false end
+        if frame.miss or frame.pass or frame.loose or frame.intercept then return false end
+        if not keeperHelper3(frame.goalPosition)or not keeperHelper2(frame.eta)or frame.eta<=0
+            or frame.eta>Modules.Dive.Constants.SaveWindowSeconds then return false end
+        if not keeperHelper19(frame.character,frame.humanoid)or keeperHelper20(frame.character,frame.root)
+            or State.controller or State.motionLease or State.jump or os.clock()<State.nextActionAt then return false end
+        local started=os.clock()
+        local horizon=math.min(frame.eta,Modules.Dive.Constants.SaveWindowSeconds)
+        local samples=keeperHelper44(frame,horizon)
+        -- The normal planner prefers any safe standing catch before goal.
+        -- The close fast path must not override it just to touch the ball sooner.
+        local hold=keeperHelper69(frame,samples)
+        if hold then
+            if keeperHelper78(frame)then
+                noteSave('verified standing receive; no close Dive needed',frame,hold)
+                return true
+            end
+            -- Re-read/re-plan in the main chain; a stale HOLD is not a save.
+            State.lastFrame=nil;State.nextPlanAt=0
+            return false
+        end
+        local names=keeperHelper51(frame)
+        local closest,minimum=nil,math.huge
+        for _,sample in samples do
+            local offset=keeperHelper1(sample.p-frame.rootCF.Position)
+            if offset.Magnitude<minimum then closest,minimum=offset,offset.Magnitude end
+        end
+        if closest and closest.Magnitude>.001 then
+            local ranked={}
+            for index,name in names do
+                local plan=selectDiveDirection52(frame,"DIVE",0,name)
+                ranked[#ranked+1]={name=name,score=plan.direction:Dot(closest.Unit),index=index}
+            end
+            table.sort(ranked,function(a,b)return a.score>b.score or a.score==b.score and a.index<b.index end)
+            names={};for _,entry in ranked do names[#names+1]=entry.name end
+        end
+        local selected=chooseImmediateContact({Clock=os.clock,deadline=started+.004,horizon=horizon,
+            Names=function()return names end,
+            Plan=function(name)return selectDiveDirection52(frame,"DIVE",0,name)end,
+            Assist=function(plan)return keeperHelper54(frame,plan)end,
+            Contact=function(plan)return keeperHelper48(frame,plan,samples,true)end,
+            Clear=function(plan)return keeperHelper64(frame,plan,samples)end})
+        State.lastContactSearch={at=started,ms=(os.clock()-started)*1000,
+            contact=selected and selected.contact.time,assist=selected and selected.useAssist,
+            direction=selected and selected.name,eta=frame.eta}
+        if not selected then return false end
+        noteSave(stableDiveContact(selected)and 'verified sustained contact selected'or 'verified marginal contact: best available fallback',frame,selected)
+        return launchAssistedDive85(frame,selected)
+    end
+    local function emergencyDiveWindow(frame,now)
+        if not frame or frame.pass or frame.miss or frame.loose or frame.intercept then return false end
+        local age=now-frame.readClock
+        if age<0 or age>.09 then return false end
+        local remaining=frame.eta-age
+        -- An unverified direction cannot justify committing for a distant curl.
+        -- Verified native-contact plans retain their normal timing search.
+        return remaining>0 and remaining<=Constants.WaitLaunchReserveSeconds+2*Constants.SampleStep
+    end
+    local function tryUnconfirmedNativeDive(frame)
+        return false -- A goal forecast alone is not a reachable native save.
+    end
+    local function tryNearBallPickup(frame)
+        if not frame.pickup or not flightActionAllowed(frame,false)then return false end
+        if keeperHelper7()
+            or not keeperHelper19(frame.character,frame.humanoid)or keeperHelper20(frame.character,frame.root)
+            or State.jump or State.controller or State.motionLease or os.clock()<State.nextActionAt then return false end
+        if State.ownedMove then
+            -- Release only the script's positioning command; held movement keys
+            -- are not a veto on the user's enabled automatic pickup.
+            keeperHelper9(true);State.lastFrame=nil;State.nextPlanAt=0
+            noteSave('near ball: stop walking before contact solve',frame);return true
+        end
+        local horizon=math.max(0,frame.pickupHorizon-saveReserve(frame))
+        local samples=keeperHelper44(frame,horizon)
+        local hold=keeperHelper69(frame,samples)
+        if hold and keeperHelper78(frame)then noteSave('near ball: verified standing receive',frame,hold);return true end
+        local best
+        local toward=keeperHelper1(frame.state.Position-frame.rootCF.Position)
+        if toward.Magnitude<.1 then return false end
+        for _,name in keeperHelper51(frame)do
+            local plan=selectDiveDirection52(frame,'DIVE',0,name)
+            if plan.direction:Dot(toward.Unit)>=.25 then
+                plan.contact=keeperHelper48(frame,plan,samples,true)
+                if plan.contact and keeperHelper64(frame,plan,samples)
+                    and betterDiveContact(plan,best)then best=plan end
+            end
+        end
+        if not best then noteSave('near ball: no reachable safe contact',frame);return false end
+        noteSave('near ball: verified pickup Dive selected',frame,best)
+        return launchAssistedDive85(frame,best)
+    end
     local function keeperHelper104(_)
         State.lastDecision='checking';
         keeperHelper16();
@@ -3272,14 +3750,18 @@ end)()({Dive=setmetatable({},{__index=function(_,k)return Modules.Dive[k]end,__n
             State.jump=nil;
             State.pending=nil;
             State.currentContext=nil;
+            State.positionHome=nil;State.positionManualSeen=nil;State.positionManualUntil=nil;
             State.lastChar=v;
             State.ballPhase=nil;end;
         if not(Modules.Match.IsGoalkeeperCharacter(v))then 
-            noteSave('not goalkeeper');
+            noteSave('not goalkeeper');keeperHelper9(true);State.positionHome=nil;
             if keeperHelper82()then 
                 releaseQueuedJump81(true);end;
             return;end;
         State.wasKeeper=true;
+        if hasManualMovement5()and not Input:GetFocusedTextBox()then
+            State.positionManualUntil=os.clock()+.65;State.positionManualSeen=true
+        end
         local a=keeperHelper11();
         if a then 
             State.nextActionAt=math.max(State.nextActionAt,a+Modules.Dive.Constants.RepeatDelaySeconds);end;
@@ -3312,10 +3794,10 @@ end)()({Dive=setmetatable({},{__index=function(_,k)return Modules.Dive[k]end,__n
                 State.allowPositioning=false;
                 return;end;end;
         if State.controller then
-            noteSave('dive already active');State.allowPositioning=false;
+            State.positionResumeAt=os.clock()+.2;noteSave('dive already active');State.allowPositioning=false;
             keeperHelper9(false);return;end;
         if keeperHelper20(v,O)then 
-            noteSave('native movement or action block');keeperHelper10(false);
+            State.positionResumeAt=os.clock()+.2;noteSave('native movement or action block');keeperHelper10(false);
             return;end;
         if Input:GetFocusedTextBox()then 
             keeperHelper10(true);
@@ -3351,9 +3833,10 @@ end)()({Dive=setmetatable({},{__index=function(_,k)return Modules.Dive[k]end,__n
                     State.coverageFailed=true;State.coverageRetryAt=os.clock()+.25;
                     keeperHelper10(true);end;
             else 
-                keeperHelper10(true);end;
-            State.allowPositioning=false;
-            keeperHelper9(true);
+                State.coverageFrame=nil;State.lastFrame=nil;end;
+            if S.owner~=(context.Player).UserId and not context.HasOwnedBall()then
+                keeperHelper101(v,O,V,N,_)
+            else State.allowPositioning=false;keeperHelper9(true)end
             return;end;
         a=State.lastFrame;
         if a and(a.flightKey~=S.flightKey or a.world~=S.world or a.root~=O)then 
@@ -3361,8 +3844,10 @@ end)()({Dive=setmetatable({},{__index=function(_,k)return Modules.Dive[k]end,__n
             a=nil;
         else end;
         if a then 
-            if keeperHelper33(a,S)then 
-                State.nextPlanAt=0;end;end;
+            if keeperHelper33(a,S)then
+                State.nextPlanAt=0;State.keeperWait=nil;State.highJumpWait=nil
+                State.legitShot=nil
+            end;end;
         if os.clock()<State.nextPlanAt then 
             if State.allowPositioning and a then 
                 keeperHelper86(a,_);elseif State.ownedMove then 
@@ -3378,14 +3863,20 @@ end)()({Dive=setmetatable({},{__index=function(_,k)return Modules.Dive[k]end,__n
         S.plannerAnchor=os.clock();
         State.nextPlanAt=keeperHelper34(S);
         v=S.eta;
-        if not flightSaveAllowed(S,(context.Settings).KeeperReactToMisses)or not keeperModeAllows(context.Settings,S,'flight')then
-            noteSave('free flight is not a goal threat',S);
-            State.allowPositioning=S.legit or (context.Settings).KeeperTrackBall and (context.Settings).KeeperFollowFreeBall or (context.Settings).KeeperPositionMode~="Incoming Shots";
+        if not flightActionAllowed(S,(context.Settings).KeeperReactToMisses)or not keeperModeAllows(context.Settings,S,'flight')then
+            State.keeperWait=nil;State.highJumpWait=nil;S.positionSavePlan=nil;S.launchAt=nil
+            noteSave(S.pickupReject or 'free flight is not a goal threat',S);
+            State.allowPositioning=true;
             keeperHelper86(S,_);return;
         end;
+        if S.pickup then
+            if tryNearBallPickup(S)then return end
+            State.allowPositioning=false;keeperHelper9(true);return
+        end
+        if tryCalculatedCloseDive(S)or tryUnconfirmedNativeDive(S)then return end;
         if if v then S.eta<=0 else not v then 
             noteSave('no current goal crossing',S);
-            State.allowPositioning=S.legit or (context.Settings).KeeperTrackBall and (context.Settings).KeeperFollowFreeBall or (context.Settings).KeeperPositionMode~="Incoming Shots";
+            State.allowPositioning=true;
             keeperHelper86(S,_);
             return;end;
         if S.eta>Constants.PredictionHorizon then 
@@ -3403,17 +3894,17 @@ end)()({Dive=setmetatable({},{__index=function(_,k)return Modules.Dive[k]end,__n
         O=if S.loose then(selectDiveDirection71(S))else(keeperHelper75(S));
         keeperHelper35(S,O);
         noteSave(O and 'contact plan selected' or 'no reachable safe contact',S,O);
+        if not O and tryUnconfirmedNativeDive(S)then return end;
         a=os.clock();
         State.nextPlanAt=planDeadline(S,keeperHelper34(S),a,Constants.PlannerCostRatio,Constants.SampleStep);
         if O and O.kind=="HOLD"then 
             keeperHelper78(S);elseif if O then os.clock()<State.nextActionAt else not O then 
             State.allowPositioning=true;
-            keeperHelper86(S,_);elseif O.kind=="JUMP"then 
-            requestJump76(S,O);elseif O.kind=="JUMP_DIVE"then 
-            requestJump76(S,O);elseif O.delay>0 then 
+            keeperHelper86(S,_);elseif O.kind~="JUMP_DIVE"and O.delay>0 then
             State.nextPlanAt=math.min(State.nextPlanAt,S.readClock+O.delay);
-            State.allowPositioning=true;
-            keeperHelper86(S,_);elseif not(launchAssistedDive85(S,O))then 
+            State.allowPositioning=true;keeperHelper86(S,_);
+            elseif O.kind=="JUMP"or O.kind=="JUMP_DIVE"then
+            requestJump76(S,O);elseif not(launchAssistedDive85(S,O))then 
             if not(State.allowPositioning)then 
                 keeperHelper9(true);end;
         end;
@@ -3434,6 +3925,24 @@ end)()({Dive=setmetatable({},{__index=function(_,k)return Modules.Dive[k]end,__n
                     keeperHelper9(false);
                     return;end;end;end;
     end;
+    local packetStep
+    local packetQueued=false
+    local function queuePacketStep(packet)
+        if type(packet)~='table'or(packet.Kind~='Movement'and packet.Kind~='Owned')then return end
+        if packet.BallId~=Modules.Renderer.GetMatchBallId()or packetQueued then return end
+        packetQueued=true
+        local receivedAt=os.clock()
+        local generation=State.packetGeneration or 0
+        task.defer(function()
+            if generation~=(State.packetGeneration or 0)then return end
+            packetQueued=false
+            if not context.Runtime.Running or not context.Settings.AutoGoalkeeper or not State.connected or not packetStep then return end
+            State.lastPacketWake={receivedAt=receivedAt,runAt=os.clock(),kind=packet.Kind}
+            State.packetWakes=(State.packetWakes or 0)+1
+            State.nextPlanAt=0
+            packetStep(0)
+        end)
+    end
     local function keeperHelper106()
         if State.connected then return true end;
         if State.connecting or os.clock()<(State.nextConnectAt or 0)then return false end;
@@ -3467,12 +3976,15 @@ end)()({Dive=setmetatable({},{__index=function(_,k)return Modules.Dive[k]end,__n
                 if input.KeyCode==Enum.KeyCode.Thumbstick1 then State.stick=Vector2.zero end;
             end);
             attach(Input.WindowFocusReleased,function()
-                State.focused,State.stick=false,Vector2.zero;table.clear(State.touches);
+                State.focused,State.stick=false,Vector2.zero;table.clear(State.touches);keeperHelper9(true);
             end);
             attach(Input.WindowFocused,function()
                 State.focused=true;State.manualUntil=os.clock()+Constants.ManualReleaseGrace;State.nextPlanAt=0;
             end);
-            attach(stateEvent.OnClientEvent,function(packet)(context.Protect)(keeperHelper87,packet)end);
+            attach(stateEvent.OnClientEvent,function(packet)
+                (context.Protect)(keeperHelper87,packet)
+                queuePacketStep(packet)
+            end);
             attach(tackleEvent.OnClientEvent,function(packet)(context.Protect)(keeperHelper88,packet)end);
             return true;
         end);
@@ -3492,7 +4004,7 @@ end)()({Dive=setmetatable({},{__index=function(_,k)return Modules.Dive[k]end,__n
         end;
         return false;
     end;
-    local function stepProtected107(l)
+    packetStep=function(l)
         if State.busy then
             return;elseif os.clock()<State.retryAt then
             return;elseif not(keeperHelper106())then
@@ -3540,7 +4052,9 @@ end)()({Dive=setmetatable({},{__index=function(_,k)return Modules.Dive[k]end,__n
             State.failed=true;
         end;
     end;
+    local stepProtected107=packetStep
     local function keeperHelper108()
+        State.threatForecast=nil;State.packetGeneration=(State.packetGeneration or 0)+1;packetQueued=false
         State.connecting=nil;State.unavailable=nil;State.initReason=nil;State.nextConnectAt=0;
         for w,w in State.connections,nil,nil do 
             w:Disconnect();end;
@@ -3654,7 +4168,7 @@ for _,key in {'ForbiddenKeeperRestored','OrdinaryAssembledKeeper'}do
  if retiredTests[oldTest]then env[key]=nil end
 end
 local previous=env.KaliRecoveredKeeper
-local savedKeeperSettings=previous and table.clone(previous.Settings)or vikiPreviousKeeper
+local savedKeeperSettings=previous and table.clone(previous.Settings)
 if previous and type(previous.Destroy)=='function' then previous.Destroy() end
 -- These are adapter defaults, not a claim to recover the original UI preset.
 local settings={
@@ -3665,6 +4179,7 @@ local settings={
     KeeperJumpThenDive=true,KeeperAutoPosition=true,KeeperTrackBall=true,KeeperFollowFreeBall=true,KeeperManualFirst=true,
     KeeperPreShotCoverage=true,KeeperCloseRush=true,KeeperRushOut=false,KeeperCloseRange=12,KeeperCarrierSilentAim=true,
     KeeperSaveReserveMs=45,KeeperLeadUnitsV9=false,KeeperPassPolicyR73=false,
+    KeeperNearBallPickup=true,KeeperPickupRange=8,
 }
 if savedKeeperSettings then for k,v in savedKeeperSettings do if type(settings[k])==type(v)then settings[k]=v end end end
 -- The old hidden adapter default was in seconds despite a percent formula.
@@ -3777,9 +4292,15 @@ local inputBridge=createKeeperInputBridge({
   if now<(nativeState.manualActionUntil or 0)then return nil,nil,'manual action'end
   local uis=game:GetService('UserInputService')
   if uis:GetFocusedTextBox()then return nil,nil,'typing'end
-  if settings.KeeperManualFirst then
-   if now<(nativeState.manualUntil or 0)or controller.HasManualMovement()then return nil,nil,'manual movement'end
+  if controller.HasManualMovement()then
+   nativeState.positionManualUntil=now+.65;nativeState.positionManualSeen=true
+   return nil,nil,'manual movement'
   end
+  if now<(nativeState.positionManualUntil or 0)or now<(nativeState.manualUntil or 0)then return nil,nil,'manual release grace'end
+  if now<(nativeState.positionResumeAt or 0)then return nil,nil,'landing settle'end
+  local frame=nativeState.lastFrame
+  if nativeState.pending or nativeState.keeperWait or nativeState.highJumpWait
+   or frame and(frame.pickup or frame.launchAt or frame.positionSavePlan)then return nil,nil,'save preparation'end
   local cc=resolve('Modules.Characters.CharacterControllers')
   local movement=resolve('Client.Gameplay.Player.Movement')
   if cc.IsSuspended(model)or not cc.IsLanded(model,humanoid)or #movement.GetZeroWalkSpeedSources()>0 then return nil,nil,'movement blocked'end
@@ -3817,14 +4338,22 @@ local inputBridge=createKeeperInputBridge({
  end,
 })
 
-local api={Settings=settings,Controller=controller,Errors=errors,Version='2026-12-03-r83-keeper-confirmed-contact-r84-carrier-range'}
+nativeState.releasePositionInput=function()inputBridge.Stop('keeper released movement')end
+settings.KeeperUnreachableDiveTest=true
+settings.KeeperRushOut=false
+local api={Settings=settings,Controller=controller,Errors=errors,Version='2026-12-05-ground-pickup-while-moving-v9'}
 function api.Status()
  return{decision=nativeState.lastDecision,trajectoryRelocks=nativeState.trajectoryRelocks or 0,latchedCatches=nativeState.latchedCatches or 0,
   runtimeError=nativeState.lastRuntimeError,recoveryError=nativeState.lastRecoveryError,
   trajectoryRelockErrors=nativeState.trajectoryRelockErrors or 0,trajectoryRelockError=nativeState.lastTrajectoryRelockError,
   waitingForDependencies=nativeState.unavailable==true,initializationError=nativeState.initReason,
+  testDive=nativeState.lastTestDive,contactSearch=nativeState.lastContactSearch,
+  packetWakes=nativeState.packetWakes,lastPacketWake=nativeState.lastPacketWake,
   cooldown=math.max(0,nativeState.nextActionAt-os.clock()),
  enabled=lifecycle.Running and settings.AutoGoalkeeper,destroyed=destroyed,steps=steps,
+  threatForecasts=nativeState.threatForecasts or 0,threatCacheHits=nativeState.threatCacheHits or 0,
+  nearBallPickup=settings.KeeperNearBallPickup,pickupRange=settings.KeeperPickupRange,
+  positionReason=nativeState.positionReason,positionMode=nativeState.positionMode,manualPosition=nativeState.positionHome~=nil,
   movementInput=inputBridge.Status(),isKeeper=player.Character~=nil and match.IsGoalkeeperCharacter(player.Character),
   connected=nativeState.connected==true,failed=nativeState.failed==true,failures=nativeState.failures or 0,
   errors=#errors+(nativeState.failures or 0),phase=nativeState.ballPhase,walking=automation.keeperWalking~=nil,
@@ -3890,8485 +4419,15 @@ return api
 end)()
 end
 
-if not getgenv().ForbiddenDiveAim or getgenv().ForbiddenDiveAim.Version~='2026-12-03-r64-fresh-dive-flight' then
-(function()
-local createRecoveredDive=(function()
-local DiveFactories=(function()
--- Recovered fresh ordinary KaliHub Dive dependencies; not a standalone feature.
--- Original initialization / plan creation are still being recovered.
--- Bindings must be supplied explicitly; loading this file performs no game actions.
-local Factories={}
-Factories.Finite=function(__ordinaryBindings)
-return function(r29)
-local r2 = __ordinaryBindings[1][109]
-local r1 = type(r29) == r2
-if r1 then
-	r1 = r29 == r29
-	if r1 then
-		local r3 = math.huge
-		return math.abs(r29) < r3
-	end
-end
-return r1
-end
-end
-Factories.Clock=function(__ordinaryBindings)
-return function()
-local r9 = __ordinaryBindings[1]("Client.Player.CharacterMotionSmoothing")
-local r2, r3 = pcall(r9 and r9.GetSmoothedServerTime)
-if r2 then
-	if __ordinaryBindings[2](r3) then
-		return r3
-	end
-end
-return __ordinaryBindings[3]:GetServerTimeNow()
-end
-end
-Factories.StopAfterCatch=function(__ordinaryBindings)
-return function(r16)
-local r7 = __ordinaryBindings[1]("Client.Gameplay.Ball.Renderer")
-if r7 then
-	local r1, r2 = pcall(r7.GetOwnedUserId)
-	if r1 then
-		if r2 ~= nil then
-			return r2 == __ordinaryBindings[3].UserId
-		end
-	end
-	local r1_1, r2_1 = pcall(r7.GetAuthoritativeMovementState)
-	if r1_1 then
-		local r5 = __ordinaryBindings[2][44]
-		r1_1 = type(r2_1) == r5
-		if r1_1 then
-			r1_1 = r2_1.LastKickerUserId == __ordinaryBindings[3].UserId
-			if r1_1 then
-				r1_1 = __ordinaryBindings[4](r2_1.FlightStartedAt)
-				if r1_1 then
-					return r2_1.FlightStartedAt >= r16.pressedAt
-				end
-			end
-		end
-	end
-	return r1_1
-end
-return __ordinaryBindings[2][168]
-end
-end
-Factories.StopInvalidContact=function(__ordinaryBindings)
-return function(r30, r31)
-local r6 = __ordinaryBindings[1]("Client.Gameplay.Ball.Renderer")
-if r6 then
-	local r1, r2 = pcall(r6.GetOwnedUserId)
-	if r1 then
-		if r2 ~= nil then
-			return false
-		end
-		local r1_1, r2_1 = pcall(r6.GetAuthoritativeMovementState)
-		local r4 = r2_1
-		if r1_1 then
-			if type(r4) ~= "table" then
-				return __ordinaryBindings[3][168]
-			end
-			if __ordinaryBindings[2](r4.FlightStartedAt) then
-				if r4.FlightStartedAt < r30.pressedAt then
-					return __ordinaryBindings[3][168]
-				end
-				if __ordinaryBindings[2](r4.StartedAt) then
-					if math.abs(r4.StartedAt - r4.FlightStartedAt) > 0.05 then
-						return __ordinaryBindings[3][168]
-					end
-					if typeof(r4.InitialPosition) ~= "Vector3" then
-						return __ordinaryBindings[3][168]
-					end
-					local r5 = r4.InitialPosition
-					if ((r5 - r31.Position) * __ordinaryBindings[4]).Magnitude > 12 then
-						return false
-					end
-					local r2_2 = r4.LastKickerUserId
-					if r2_2 then
-						r2_2 = __ordinaryBindings[5]:GetPlayerByUserId(r4.LastKickerUserId)
-						local r4_1, r1_2
-						if r2_2 then
-							r4_1 = r2_2 ~= __ordinaryBindings[6]
-							if r4_1 then
-								r4_1 = r2_2.Character
-								if r4_1 then
-									local r4_2 = r2_2.Character:FindFirstChild(__ordinaryBindings[3][113])
-									r1_2 = not r4_2
-									if r4_2 then
-										return ((r4_2.Position - r5) * __ordinaryBindings[4]).Magnitude > 5
-									end
-								else
-									r1_2 = not r4_1
-								end
-								return r1_2
-							end
-						else
-							r4_1 = r2_2
-						end
-						r1_2 = not r4_1
-						return r1_2
-					end
-					return not r2_2
-				end
-				return __ordinaryBindings[3][168]
-			end
-			return __ordinaryBindings[3][168]
-		end
-		return __ordinaryBindings[3][168]
-	end
-	return false
-end
-return false
-end
-end
-Factories.ReadPhase=function(__ordinaryBindings)
-return function()
-local r10 = __ordinaryBindings[1]("Client.Gameplay.Ball.Renderer")
-if r10 then
-	local r2, r3 = pcall(r10.GetOwnedUserId)
-	if r2 then
-		if r3 ~= nil then
-			if r3 ~= __ordinaryBindings[2].UserId then
-				local r2_1 = __ordinaryBindings[3](r3)
-				if r2_1 then
-					if __ordinaryBindings[4](r2_1) then
-						return "carrier", r2_1
-					end
-					return nil
-				end
-			end
-			return nil
-		end
-	end
-	local r3_1, r4, r5 = pcall(r10.GetAuthoritativeMovementState)
-	if r3_1 then
-		if type(r4) ~= "table" then
-			return nil
-		end
-		if r5 ~= nil then
-			if r4.VolleyUserId ~= nil then
-				if r4.VolleyUserId ~= __ordinaryBindings[2].UserId then
-					local r3_2 = __ordinaryBindings[3](r4.VolleyUserId)
-					if r3_2 then
-						if __ordinaryBindings[4](r3_2) then
-							return "locked", r3_2, r4, r5
-						end
-						return nil
-					end
-				end
-				return nil
-			end
-			return __ordinaryBindings[5][175], nil, r4, r5
-		end
-		return nil
-	end
-	return nil
-end
-return nil
-end
-end
-Factories.SampleFlight=function(__ordinaryBindings)
-return function(r25, r26, r27, r28, r29, r30)
-local r3 = r26.FlightStartedAt or r26.StartedAt
-local r1 = r25.points
-local part = r30 and r30.part
-local goalFrame,goalSize = part and part.CFrame,part and part.Size
-local unchanged = r25.state == r26 and r25.snapshot ~= nil
-if unchanged then
- for key,value in r26 do
-  if r25.snapshot[key] ~= value then unchanged=false;break end
- end
- if unchanged then
-  for key,value in r25.snapshot do
-   if r26[key] ~= value then unchanged=false;break end
-  end
- end
-end
-if unchanged and r25.world == r27 and r25.goalPart == part
- and r25.goalFrame == goalFrame and r25.goalSize == goalSize then
- if r25.key == r3 then
-  if r1 then
-   if r25.from <= r28 then
-    if r25.from + (#r1 - 1) * 0.02 >= r28 + r29 then
-     return r25
-    end
-   end
-  end
- end
-end
-local r6 = __ordinaryBindings[2][27]
-r25.points = __ordinaryBindings[1]("Modules.Ball.FlightSampling").Sample(r26, r27, r28 - 0.02, (math.ceil(r29 / 0.02) + r6) * 0.02, 0.02)
-local r9 = math.huge
-r25.state = r26
-r25.snapshot = table.clone(r26)
-r25.world = r27
-r25.goalPart,r25.goalFrame,r25.goalSize = part,goalFrame,goalSize
-r25.key = r3
-r25.from = r28
-r25.crossing = r9
-local r3_1 = __ordinaryBindings[1](__ordinaryBindings[2][80])
-if r30 then
- if r3_1 then
-  local r30_1, r31, r32 = pcall(r3_1.GetGoalCrossing, r26, r27, r30.part, r28, r29 + 0.5)
-  if r30_1 then
-   if __ordinaryBindings[3](r32) then
-    r25.crossing = r32
-    return r25
-   end
-  end
- end
-end
-return r25
-end
-end
-Factories.VolleyThreat=function(__ordinaryBindings)
-return function(r19, r20, r21)
-local r2 = __ordinaryBindings[1]
-local r28 = __ordinaryBindings[1]("Modules.Ball.VolleyLockOn")
-local r29 = __ordinaryBindings[1]("Client.Gameplay.ActorTeams")
-if r28 then
-	if type(r28.Evaluate) ~= "function" then
-		return nil
-	end
-	if r29 then
-		local r30 = __ordinaryBindings[2]()
-		local r5, r6, r7 = __ordinaryBindings[3]()
-		local r23 = nil
-		local r25 = nil
-		local r24 = nil
-		local r27 = nil
-		local F_1 = (function(_, iterator, state, control) local resume = coroutine.wrap(function() coroutine.yield(); for key, value in iterator, state, control do coroutine.yield(true, key, value) end end); resume(); return resume end)(nil, r5, r6, r7)
-		while true do
-			local t114_47_1 = table.pack(F_1())
-			if t114_47_1[1] then
-				local r6_1 = t114_47_1[3]
-				local exitTo = nil
-				while true do
-					if r6_1 ~= r30 then
-						if __ordinaryBindings[4](r6_1) then
-							local r2_1, r3 = pcall(r29.GetCharacterTeamName, r6_1)
-							local r4 = pcall
-							local r17 = r28.Evaluate
-							if r2_1 then
-								r3 = r3 or nil
-							else
-								r3 = nil
-							end
-							local r9, r10 = r4(r17, r19, r20, r6_1, r21, nil, r3)
-							r9 = r9 and (type(r10) == "table" and r10.ApproachSeconds)
-							if __ordinaryBindings[5](r9) then
-								if r9 >= 0 then
-									if r23 then
-										if r9 < r23 then
-											r25 = r23
-											r27 = r24
-											r23 = r9
-											r24 = r6_1
-											local t89_300_1 = table.pack(F_1())
-											if t89_300_1[1] then
-												r6_1 = t89_300_1[3]
-												continue
-											end
-										elseif r25 then
-											if r9 < r25 then
-												r25 = r9
-												r27 = r6_1
-												local t79_309_1 = table.pack(F_1())
-												if t79_309_1[1] then
-													r6_1 = t79_309_1[3]
-													continue
-												end
-											else
-												exitTo = 1
-												break
-											end
-										else
-											r25 = r9
-											r27 = r6_1
-											local t71_257_1 = table.pack(F_1())
-											if t71_257_1[1] then
-												r6_1 = t71_257_1[3]
-												continue
-											end
-										end
-									else
-										r25 = r23
-										r27 = r24
-										r23 = r9
-										r24 = r6_1
-										local t94_256_1 = table.pack(F_1())
-										if t94_256_1[1] then
-											r6_1 = t94_256_1[3]
-											continue
-										end
-									end
-								else
-									exitTo = 1
-									break
-								end
-							else
-								exitTo = 1
-								break
-							end
-						else
-							exitTo = 1
-							break
-						end
-						break
-					else
-						local t34_64_1 = table.pack(F_1())
-						if t34_64_1[1] then
-							r6_1 = t34_64_1[3]
-							continue
-						end
-						break
-					end
-				end
-				if exitTo == 1 then
-					continue
-				end
-				break
-			else
-				break
-			end
-		end
-		return r23, r24, r25, r27
-	end
-	return nil
-end
-return nil
-end
-end
-Factories.OptimizeDirection=function(__ordinaryBindings)
-return function(r33, r34, r35, r36, r37, r38, r39, r40)
-local r4 = math.huge
-r40 = r40 or r35
-local r1, r1_1
-if r33.wait then
-	r1 = __ordinaryBindings[2](r33, r34.Position)
-	if r1 then
-		r1_1 = (r1 - r34.Position) * __ordinaryBindings[3]
-		local r2 = r1_1.Magnitude
-		local r5 = r2 > 0.25
-		if r5 then
-			if r38 then
-				return __ordinaryBindings[4](r1_1.Unit, r38, r39), r4, true
-			end
-			return r1_1.Unit, r4, true
-		end
-		if r38 then
-			if r33.wait then
-				r35 = __ordinaryBindings[4](r35, r38, r39)
-			end
-		end
-	elseif r38 then
-		if r33.wait then
-			r35 = __ordinaryBindings[4](r35, r38, r39)
-		end
-	end
-else
-	if r38 then
-		r35, r4 = __ordinaryBindings[1](r33, __ordinaryBindings[1](r33, r38, r39, r36, r40, r37, r38, r39), r36 * 0.5, r36 * 0.25, r40, r37, r38, r39)
-		if not (r4 < 10) then
-			local r1_2 = __ordinaryBindings[2](r33, r34.Position)
-			if r1_2 then
-				r1_1 = (r1_2 - r34.Position) * __ordinaryBindings[3]
-				if r1_1.Magnitude > 0.25 then
-					return __ordinaryBindings[4](r1_1.Unit, r38, r39), r4, true
-				end
-				if r33.wait then
-					r35 = __ordinaryBindings[4](r35, r38, r39)
-				end
-			elseif r33.wait then
-				r35 = __ordinaryBindings[4](r35, r38, r39)
-			end
-			return r35, r4, r33.wait
-		end
-	else
-		local r41_1, r42_1 = __ordinaryBindings[1](r33, __ordinaryBindings[1](r33, r35, 3.1415926535897931, r36, r40, r37), r36 * 0.5, r36 * 0.25, r40, r37, r38, r39)
-		r35 = r41_1
-		r4 = r42_1
-		if not (r4 < 10) then
-			r1 = __ordinaryBindings[2](r33, r34.Position)
-			if r1 then
-				r1_1 = (r1 - r34.Position) * __ordinaryBindings[3]
-				if r1_1.Magnitude > 0.25 then
-					if r38 then
-						return __ordinaryBindings[4](r1_1.Unit, r38, r39), r4, true
-					end
-					return r1_1.Unit, r4, true
-				end
-				if r38 then
-					if r33.wait then
-						r35 = __ordinaryBindings[4](r35, r38, r39)
-					end
-				end
-				return r35, r4, r33.wait
-			end
-			if r38 then
-				if r33.wait then
-					r35 = __ordinaryBindings[4](r35, r38, r39)
-				end
-			end
-			return r35, r4, r33.wait
-		end
-	end
-	return r35, r4, false
-end
-return r35, r4, r33.wait
-end
-end
-Factories.Protect=function(__ordinaryBindings)
-return function(r23, ...)
-local r3 = __ordinaryBindings[1]
-if __ordinaryBindings[1] then
-	r3 = __ordinaryBindings[2]
-	if __ordinaryBindings[2] then
-		r3 = __ordinaryBindings[2]()
-		if r3 then
-			__ordinaryBindings[1](__ordinaryBindings[3][197])
-		end
-	elseif r3 then
-		__ordinaryBindings[1](__ordinaryBindings[3][197])
-	end
-elseif r3 then
-	__ordinaryBindings[1](__ordinaryBindings[3][197])
-end
-local r2 = table.pack
-local r1 = pcall
-local r24 = table.pack(...)
-r24.n = 2 + r24.n - 1
-table.move(r24, 1, r24.n, 2, r24)
-r24[1] = r23
-local r2_1 = r2(r1(table.unpack(r24, 1, r24.n)))
-if r3 then
-	__ordinaryBindings[1](r3)
-end
-return table.unpack(r2_1, __ordinaryBindings[3][27], r2_1.n)
-end
-end
-Factories.DirectionChoiceHook=function(__ordinaryBindings)
-return function(...)
-local r28 = table.pack(...)
-local r25 = __ordinaryBindings[1](...)
-if __ordinaryBindings[2].DiveAimbot then
-	if __ordinaryBindings[3].keeperDiving then
-		return r25
-	end
-	local r23, r24 = pcall(__ordinaryBindings[4], r25, select(2, table.unpack(r28, 1, r28.n)))
-	if r23 then
-		if r24 then
-			return r24
-		end
-		return r25
-	end
-	return r25
-end
-return r25
-end
-end
-Factories.DisplayDelay=function(__ordinaryBindings)
-return function(r27)
-local r5 = __ordinaryBindings[1]("Modules.Characters.CharacterMotion")
-local r1, r2 = pcall(r5 and r5.GetDisplayDelaySeconds, r27)
-if r1 then
-	local r3 = __ordinaryBindings[2][109]
-	if type(r2) == r3 then
-		if r2 then
-			return r2
-		end
-	end
-end
-return 0
-end
-end
-Factories.EligibleActor=function(__ordinaryBindings)
-return function(r23)
-local r5 = __ordinaryBindings[1](__ordinaryBindings[2][171])
-local r1, r2 = pcall(r5 and r5.IsActive)
-if r1 then
-	if r2 then
-		return true
-	end
-end
-local r2_1 = __ordinaryBindings[1](__ordinaryBindings[2][63])
-local r3_1 = __ordinaryBindings[3]()
-local r21, r22 = pcall(r2_1 and r2_1.GetCharacterTeamName, r23)
-local r1_2 = r3_1 ~= nil
-if r1_2 then
-	if r21 then
-		r21 = r22 ~= nil
-		if r21 then
-			return r22 ~= r3_1
-		end
-	end
-	return r21
-end
-return r1_2
-end
-end
-Factories.ReadTuning=function(__ordinaryBindings)
-return function()
-if __ordinaryBindings[1] then
-	return __ordinaryBindings[1]
-end
-local r1 = __ordinaryBindings[2]("Modules.Gameplay.HitboxSettings")
-local r6 = __ordinaryBindings[2](__ordinaryBindings[3][60])
-local r2 = __ordinaryBindings[2](__ordinaryBindings[3][180])
-local r19 = __ordinaryBindings[2]("Modules.Actions.GoalkeeperDiveAssist")
-local r21 = r1.AirReceive
-local r23 = r1.SlideTackle
-local r4 = math.max
-local r1_1
-if r2 then
-	r1_1 = r2.BallRadius or 1
-else
-	r1_1 = 1
-end
-local r4_1 = r4(1.25, r1_1 * 2)
-local r7 = math.huge
-local r12 = -math.huge
-local r15 = math.huge
-local F_1 = (function(_, iterator, state, control) local resume = coroutine.wrap(function() coroutine.yield(); for key, value in iterator, state, control do coroutine.yield(true, key, value) end end); resume(); return resume end)(nil, r6.Parts, nil, nil)
-local t240_143_1 = table.pack(F_1())
-if t240_143_1[1] then
-	local r2_1 = t240_143_1[3]
-	local r6_1 = math.min(r7, r2_1.CFrameOffset.Y - r2_1.Size.Y * __ordinaryBindings[3][119])
-	local r8 = math.max(r12, r2_1.CFrameOffset.Y + r2_1.Size.Y * __ordinaryBindings[3][119])
-	local r14 = math.min(r15, r2_1.Size.X, r2_1.Size.Z)
-	while true do
-		r7 = r6_1
-		r12 = r8
-		r15 = r14
-		local t104_659_1 = table.pack(F_1())
-		if t104_659_1[1] then
-			local r2_3 = t104_659_1[3]
-			r6_1 = math.min(r7, r2_3.CFrameOffset.Y - r2_3.Size.Y * __ordinaryBindings[3][119])
-			r8 = math.max(r12, r2_3.CFrameOffset.Y + r2_3.Size.Y * __ordinaryBindings[3][119])
-			r14 = math.min(r15, r2_3.Size.X, r2_3.Size.Z)
-		else
-			break
-		end
-	end
-end
-local F_0
-F_1 = F_0
-local r1_3
-if r19 then
-	r1_3 = r19.Constants or {}
-else
-	r1_3 = {}
-end
-local r2_2 = {
-	saveX = (r21.Size.X + r4_1) * 0.5,
-	saveY = (r21.Size.Y + r4_1) * 0.5,
-	saveZ = (r21.Size.Z + r4_1) * 0.5 + __ordinaryBindings[4].SaveReachStuds,
-	saveDrop = r21.CFrameOffset.Y,
-	tackleX = (r23.Size.X + r15) * __ordinaryBindings[3][119],
-	tackleY = (r23.Size.Y + r12 - r7) * 0.5,
-	tackleZ = (r23.Size.Z + r15) * __ordinaryBindings[3][119],
-	tackleAhead = -r23.CFrameOffset.Z,
-	tackleDrop = r23.CFrameOffset.Y,
-	body = (r12 + r7) * __ordinaryBindings[3][119],
-}
-r2_2.lift = r1_3.MaximumVerticalVelocityChange or 0
-r2_2.liftGravity = r1_3.LiftGravityPerStud or __ordinaryBindings[3][161]
-__ordinaryBindings[1] = r2_2
-return __ordinaryBindings[1]
-end
-end
-Factories.ReadPingDelay=function(__ordinaryBindings)
-return function()
-local r5, r6 = pcall(__ordinaryBindings[1].GetNetworkPing, __ordinaryBindings[1])
-if r5 then
-	if __ordinaryBindings[2](r6) then
-		return (math.clamp(r6 * 0.5 + 0.015, 0.05, __ordinaryBindings[3][77]))
-	end
-end
-return 0.065
-end
-end
-Factories.StopUpdater=function(__ordinaryBindings)
-return function(r22)
-r22.connection:Disconnect()
-if __ordinaryBindings[1] ~= r22 then
-	return
-end
-__ordinaryBindings[1] = nil
-end
-end
-Factories.AddTrack=function(__ordinaryBindings)
-return function(r27, r28, r29, r30)
-local r1 = r27.count + 1
-local r2 = r27.targets[r1]
-if not r2 then
-	r2 = { points = {} }
-	r27.targets[r1] = r2
-end
-r2.tackle = r28
-r2.weight = r29
-r2.group = r30
-r27.count = r1
-return r2.points
-end
-end
-Factories.PrepareDive=function(__ordinaryBindings)
-return function(r37, r38, r39)
-local r2 = 235260714
-if type(r37) ~= "table" then
-	return nil
-end
-local r12 = __ordinaryBindings[1]()
-local r11 = __ordinaryBindings[2]()
-local r3 = __ordinaryBindings[3].GetFlatUnit(r38.LookVector, r39)
-if r12 then
-	if r11 then
-		if r3 then
-			local r7 = r11.Position
-			local r4, r5 = pcall(__ordinaryBindings[4]("Client.Gameplay.Ball.Renderer").GetTargetPosition, nil, r7)
-			if r4 then
-				if typeof(r5) ~= "Vector3" then
-					return nil
-				end
-				local r2_1 = r2 + 207106676
-				local r9 = math.cos(math.rad(__ordinaryBindings[5].DiveAimFov * 0.5))
-				local r15 = (r5 - r11.Position) * __ordinaryBindings[6]
-				local r10 = (r5 - r38.Position) * __ordinaryBindings[6]
-				if r15.Magnitude < 0.5 then
-					return nil
-				end
-				local r10_2, r4_35, r38_1, r3_50, r39_1
-				if r15.Unit:Dot(r3) < r9 then
-					if r10.Magnitude < __ordinaryBindings[7][119] then
-						return nil
-					end
-					if r10.Unit:Dot(r3) < r9 then
-						return nil
-					end
-					__ordinaryBindings[8]()
-					bit32.band(241040254, r2_1)
-					local r10_3 = __ordinaryBindings[4](__ordinaryBindings[7][84])
-					local r9_2 = pcall
-					if r10_3 then
-						local r4_8, r5_3 = r9_2(r10_3.GetStandingY, r12:FindFirstChildOfClass("Humanoid"), r11)
-						r10_2 = {
-							root = r11,
-							started = os.clock(),
-							frameAt = os.clock(),
-							pressedAt = __ordinaryBindings[9](),
-							lead = __ordinaryBindings[10](),
-							distance = __ordinaryBindings[11].GetDistance(r12),
-						}
-						local r2_9, r13_7, r16_7, r12_15, r4_25, r7_15, r11_15, r3_30, r3_110, r3_111, r3_122, r3_123, r12_16, r4_26, r7_16, r11_16, r3_32, r3_102, r3_103, r3_114, r3_115
-						if r4_8 then
-							r2_1 = r2_1 + 3115868160 + 1179099136
-							if __ordinaryBindings[12](r5_3) then
-								if r5_3 then
-									r10_2.standY = r5_3
-									r10_2.goal = __ordinaryBindings[13](r11)
-									local r2_12 = r2_1 + 4026530688
-									r10_2.plan = {
-										trav = {},
-										ys = {},
-										lift = {},
-										targets = {},
-										held = {},
-										count = __ordinaryBindings[7][161],
-										n = __ordinaryBindings[7][161],
-										step = 0.02,
-										caps = { 3, 1.5, 1.5 },
-										got = { 0, 0, __ordinaryBindings[7][161] },
-									}
-									r10_2.samples = {}
-									r10_2.threatChecked = -math.huge
-									if __ordinaryBindings[14](r10_2, r11, nil, __ordinaryBindings[9](), 0.02) then
-										local r13_9 = r10_2.plan
-										local r16_9 = __ordinaryBindings[7][100]
-										if r10_2.plan.carrier then
-											local r12_19 = __ordinaryBindings[15](r13_9, r11, r3, r16_9, 0.02, nil, nil, r15.Unit)
-											local r4_29 = Vector3.new(-r3.Z, 0, r3.X)
-											local r7_19 = r12_19:Dot(r3)
-											local r11_19 = r12_19:Dot(r4_29)
-											local r3_38 = __ordinaryBindings[3].DirectionChoices[__ordinaryBindings[3].GetDirectionName(r7_19, r11_19)]
-											if r3_38 then
-												r4_35 = {
-													Name = r3_38.Name,
-													Forward = r7_19,
-													Right = r11_19,
-												}
-												r10_2.choice = r4_35
-												r10_2.named = r3_38
-												if __ordinaryBindings[16] then
-													__ordinaryBindings[17](__ordinaryBindings[16])
-													local r3_126 = __ordinaryBindings[18].Heartbeat
-													r38_1 = r3_126
-													r3_50 = r3_126.Connect
-													r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-												else
-													local r3_127 = __ordinaryBindings[18].Heartbeat
-													r38_1 = r3_127
-													r3_50 = r3_127.Connect
-													r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-												end
-											else
-												r4_35 = { Name = r37.Name, Forward = r7_19, Right = r11_19 }
-												r10_2.choice = r4_35
-												r10_2.named = r37
-												if __ordinaryBindings[16] then
-													__ordinaryBindings[17](__ordinaryBindings[16])
-													local r3_136 = __ordinaryBindings[18].Heartbeat
-													r38_1 = r3_136
-													r3_50 = r3_136.Connect
-													r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-												else
-													local r3_137 = __ordinaryBindings[18].Heartbeat
-													r38_1 = r3_137
-													r3_50 = r3_137.Connect
-													r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-												end
-											end
-										else
-											local r12_20 = __ordinaryBindings[15](r13_9, r11, r3, r16_9, __ordinaryBindings[7][161], nil, nil, r15.Unit)
-											local r4_30 = Vector3.new(-r3.Z, 0, r3.X)
-											local r7_20 = r12_20:Dot(r3)
-											local r11_20 = r12_20:Dot(r4_30)
-											local r3_40 = __ordinaryBindings[3].DirectionChoices[__ordinaryBindings[3].GetDirectionName(r7_20, r11_20)]
-											if r3_40 then
-												r4_35 = {
-													Name = r3_40.Name,
-													Forward = r7_20,
-													Right = r11_20,
-												}
-												r10_2.choice = r4_35
-												r10_2.named = r3_40
-												if __ordinaryBindings[16] then
-													__ordinaryBindings[17](__ordinaryBindings[16])
-													local r3_118 = __ordinaryBindings[18].Heartbeat
-													r38_1 = r3_118
-													r3_50 = r3_118.Connect
-													r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-												else
-													local r3_119 = __ordinaryBindings[18].Heartbeat
-													r38_1 = r3_119
-													r3_50 = r3_119.Connect
-													r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-												end
-											else
-												r4_35 = { Name = r37.Name, Forward = r7_20, Right = r11_20 }
-												r10_2.choice = r4_35
-												r10_2.named = r37
-												if __ordinaryBindings[16] then
-													__ordinaryBindings[17](__ordinaryBindings[16])
-													local r3_130 = __ordinaryBindings[18].Heartbeat
-													r38_1 = r3_130
-													r3_50 = r3_130.Connect
-													r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-												else
-													local r3_131 = __ordinaryBindings[18].Heartbeat
-													r38_1 = r3_131
-													r3_50 = r3_131.Connect
-													r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-												end
-											end
-										end
-										r10_2.connection = r3_50(r38_1, r39_1)
-										__ordinaryBindings[16] = r10_2
-										return r4_35
-									end
-								else
-									r10_2.standY = r11.Position.Y
-									r10_2.goal = __ordinaryBindings[13](r11)
-									local r2_13 = r2_1 + 4026530688
-									r10_2.plan = {
-										trav = {},
-										ys = {},
-										lift = {},
-										targets = {},
-										held = {},
-										count = __ordinaryBindings[7][161],
-										n = __ordinaryBindings[7][161],
-										step = 0.02,
-										caps = { 3, 1.5, 1.5 },
-										got = { 0, 0, __ordinaryBindings[7][161] },
-									}
-									r10_2.samples = {}
-									r10_2.threatChecked = -math.huge
-									if __ordinaryBindings[14](r10_2, r11, nil, __ordinaryBindings[9](), 0.02) then
-										local r13_11 = r10_2.plan
-										local r16_11 = __ordinaryBindings[7][100]
-										if r10_2.plan.carrier then
-											local r12_23 = __ordinaryBindings[15](r13_11, r11, r3, r16_11, 0.02, nil, nil, r15.Unit)
-											local r4_33 = Vector3.new(-r3.Z, 0, r3.X)
-											local r7_23 = r12_23:Dot(r3)
-											local r11_23 = r12_23:Dot(r4_33)
-											local r3_46 = __ordinaryBindings[3].DirectionChoices[__ordinaryBindings[3].GetDirectionName(r7_23, r11_23)]
-											if r3_46 then
-												r4_35 = {
-													Name = r3_46.Name,
-													Forward = r7_23,
-													Right = r11_23,
-												}
-												r10_2.choice = r4_35
-												r10_2.named = r3_46
-												if __ordinaryBindings[16] then
-													__ordinaryBindings[17](__ordinaryBindings[16])
-													local r3_140 = __ordinaryBindings[18].Heartbeat
-													r38_1 = r3_140
-													r3_50 = r3_140.Connect
-													r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-												else
-													local r3_141 = __ordinaryBindings[18].Heartbeat
-													r38_1 = r3_141
-													r3_50 = r3_141.Connect
-													r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-												end
-											else
-												r4_35 = { Name = r37.Name, Forward = r7_23, Right = r11_23 }
-												r10_2.choice = r4_35
-												r10_2.named = r37
-												if __ordinaryBindings[16] then
-													__ordinaryBindings[17](__ordinaryBindings[16])
-													local r3_144 = __ordinaryBindings[18].Heartbeat
-													r38_1 = r3_144
-													r3_50 = r3_144.Connect
-													r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-												else
-													local r3_145 = __ordinaryBindings[18].Heartbeat
-													r38_1 = r3_145
-													r3_50 = r3_145.Connect
-													r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-												end
-											end
-										else
-											local r12_24 = __ordinaryBindings[15](r13_11, r11, r3, r16_11, __ordinaryBindings[7][161], nil, nil, r15.Unit)
-											local r4_34 = Vector3.new(-r3.Z, 0, r3.X)
-											local r7_24 = r12_24:Dot(r3)
-											local r11_24 = r12_24:Dot(r4_34)
-											local r3_48 = __ordinaryBindings[3].DirectionChoices[__ordinaryBindings[3].GetDirectionName(r7_24, r11_24)]
-											if r3_48 then
-												r4_35 = {
-													Name = r3_48.Name,
-													Forward = r7_24,
-													Right = r11_24,
-												}
-												r10_2.choice = r4_35
-												r10_2.named = r3_48
-												if __ordinaryBindings[16] then
-													__ordinaryBindings[17](__ordinaryBindings[16])
-													local r3_134 = __ordinaryBindings[18].Heartbeat
-													r38_1 = r3_134
-													r3_50 = r3_134.Connect
-													r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-												else
-													local r3_135 = __ordinaryBindings[18].Heartbeat
-													r38_1 = r3_135
-													r3_50 = r3_135.Connect
-													r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-												end
-											else
-												r4_35 = { Name = r37.Name, Forward = r7_24, Right = r11_24 }
-												r10_2.choice = r4_35
-												r10_2.named = r37
-												if __ordinaryBindings[16] then
-													__ordinaryBindings[17](__ordinaryBindings[16])
-													local r3_142 = __ordinaryBindings[18].Heartbeat
-													r38_1 = r3_142
-													r3_50 = r3_142.Connect
-													r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-												else
-													local r3_143 = __ordinaryBindings[18].Heartbeat
-													r38_1 = r3_143
-													r3_50 = r3_143.Connect
-													r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-												end
-											end
-										end
-										r10_2.connection = r3_50(r38_1, r39_1)
-										__ordinaryBindings[16] = r10_2
-										return r4_35
-									end
-								end
-							else
-								r10_2.standY = r11.Position.Y
-								r10_2.goal = __ordinaryBindings[13](r11)
-								r2_9 = r2_1 + 4026530688
-								r10_2.plan = {
-									trav = {},
-									ys = {},
-									lift = {},
-									targets = {},
-									held = {},
-									count = __ordinaryBindings[7][161],
-									n = __ordinaryBindings[7][161],
-									step = 0.02,
-									caps = { 3, 1.5, 1.5 },
-									got = { 0, 0, __ordinaryBindings[7][161] },
-								}
-								r10_2.samples = {}
-								r10_2.threatChecked = -math.huge
-								if __ordinaryBindings[14](r10_2, r11, nil, __ordinaryBindings[9](), 0.02) then
-									r13_7 = r10_2.plan
-									r16_7 = __ordinaryBindings[7][100]
-									if r10_2.plan.carrier then
-										r12_15 = __ordinaryBindings[15](r13_7, r11, r3, r16_7, 0.02, nil, nil, r15.Unit)
-										r4_25 = Vector3.new(-r3.Z, 0, r3.X)
-										local r5_33 = r12_15.Dot
-										r7_15 = r5_33(r12_15, r3)
-										local r5_34 = r12_15.Dot
-										r11_15 = r5_34(r12_15, r4_25)
-										local r3_29 = __ordinaryBindings[3].GetDirectionName
-										r3_30 = __ordinaryBindings[3].DirectionChoices[r3_29(r7_15, r11_15)]
-										if r3_30 then
-											r4_35 = { Name = r3_30.Name, Forward = r7_15, Right = r11_15 }
-											r10_2.choice = r4_35
-											r10_2.named = r3_30
-											if __ordinaryBindings[16] then
-												__ordinaryBindings[17](__ordinaryBindings[16])
-												r3_110 = __ordinaryBindings[18].Heartbeat
-												r38_1 = r3_110
-												r3_50 = r3_110.Connect
-												r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-											else
-												r3_111 = __ordinaryBindings[18].Heartbeat
-												r38_1 = r3_111
-												r3_50 = r3_111.Connect
-												r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-											end
-										else
-											r4_35 = { Name = r37.Name, Forward = r7_15, Right = r11_15 }
-											r10_2.choice = r4_35
-											r10_2.named = r37
-											if __ordinaryBindings[16] then
-												__ordinaryBindings[17](__ordinaryBindings[16])
-												r3_122 = __ordinaryBindings[18].Heartbeat
-												r38_1 = r3_122
-												r3_50 = r3_122.Connect
-												r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-											else
-												r3_123 = __ordinaryBindings[18].Heartbeat
-												r38_1 = r3_123
-												r3_50 = r3_123.Connect
-												r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-											end
-										end
-									else
-										r12_16 = __ordinaryBindings[15](r13_7, r11, r3, r16_7, __ordinaryBindings[7][161], nil, nil, r15.Unit)
-										r4_26 = Vector3.new(-r3.Z, 0, r3.X)
-										local r5_35 = r12_16.Dot
-										r7_16 = r5_35(r12_16, r3)
-										local r5_36 = r12_16.Dot
-										r11_16 = r5_36(r12_16, r4_26)
-										local r3_31 = __ordinaryBindings[3].GetDirectionName
-										r3_32 = __ordinaryBindings[3].DirectionChoices[r3_31(r7_16, r11_16)]
-										if r3_32 then
-											r4_35 = { Name = r3_32.Name, Forward = r7_16, Right = r11_16 }
-											r10_2.choice = r4_35
-											r10_2.named = r3_32
-											if __ordinaryBindings[16] then
-												__ordinaryBindings[17](__ordinaryBindings[16])
-												r3_102 = __ordinaryBindings[18].Heartbeat
-												r38_1 = r3_102
-												r3_50 = r3_102.Connect
-												r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-											else
-												r3_103 = __ordinaryBindings[18].Heartbeat
-												r38_1 = r3_103
-												r3_50 = r3_103.Connect
-												r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-											end
-										else
-											r4_35 = { Name = r37.Name, Forward = r7_16, Right = r11_16 }
-											r10_2.choice = r4_35
-											r10_2.named = r37
-											if __ordinaryBindings[16] then
-												__ordinaryBindings[17](__ordinaryBindings[16])
-												r3_114 = __ordinaryBindings[18].Heartbeat
-												r38_1 = r3_114
-												r3_50 = r3_114.Connect
-												r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-											else
-												r3_115 = __ordinaryBindings[18].Heartbeat
-												r38_1 = r3_115
-												r3_50 = r3_115.Connect
-												r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-											end
-										end
-									end
-									r10_2.connection = r3_50(r38_1, r39_1)
-									__ordinaryBindings[16] = r10_2
-									return r4_35
-								end
-							end
-						else
-							r10_2.standY = r11.Position.Y
-							r10_2.goal = __ordinaryBindings[13](r11)
-							r2_9 = r2_1 + 4026530688
-							r10_2.plan = {
-								trav = {},
-								ys = {},
-								lift = {},
-								targets = {},
-								held = {},
-								count = __ordinaryBindings[7][161],
-								n = __ordinaryBindings[7][161],
-								step = 0.02,
-								caps = { 3, 1.5, 1.5 },
-								got = { 0, 0, __ordinaryBindings[7][161] },
-							}
-							r10_2.samples = {}
-							r10_2.threatChecked = -math.huge
-							if __ordinaryBindings[14](r10_2, r11, nil, __ordinaryBindings[9](), 0.02) then
-								r13_7 = r10_2.plan
-								r16_7 = __ordinaryBindings[7][100]
-								if r10_2.plan.carrier then
-									r12_15 = __ordinaryBindings[15](r13_7, r11, r3, r16_7, 0.02, nil, nil, r15.Unit)
-									r4_25 = Vector3.new(-r3.Z, 0, r3.X)
-									r7_15 = r12_15:Dot(r3)
-									r11_15 = r12_15:Dot(r4_25)
-									r3_30 = __ordinaryBindings[3].DirectionChoices[__ordinaryBindings[3].GetDirectionName(r7_15, r11_15)]
-									if r3_30 then
-										r4_35 = { Name = r3_30.Name, Forward = r7_15, Right = r11_15 }
-										r10_2.choice = r4_35
-										r10_2.named = r3_30
-										if __ordinaryBindings[16] then
-											__ordinaryBindings[17](__ordinaryBindings[16])
-											r3_110 = __ordinaryBindings[18].Heartbeat
-											r38_1 = r3_110
-											r3_50 = r3_110.Connect
-											r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-										else
-											r3_111 = __ordinaryBindings[18].Heartbeat
-											r38_1 = r3_111
-											r3_50 = r3_111.Connect
-											r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-										end
-									else
-										r4_35 = { Name = r37.Name, Forward = r7_15, Right = r11_15 }
-										r10_2.choice = r4_35
-										r10_2.named = r37
-										if __ordinaryBindings[16] then
-											__ordinaryBindings[17](__ordinaryBindings[16])
-											r3_122 = __ordinaryBindings[18].Heartbeat
-											r38_1 = r3_122
-											r3_50 = r3_122.Connect
-											r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-										else
-											r3_123 = __ordinaryBindings[18].Heartbeat
-											r38_1 = r3_123
-											r3_50 = r3_123.Connect
-											r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-										end
-									end
-								else
-									r12_16 = __ordinaryBindings[15](r13_7, r11, r3, r16_7, __ordinaryBindings[7][161], nil, nil, r15.Unit)
-									r4_26 = Vector3.new(-r3.Z, 0, r3.X)
-									r7_16 = r12_16:Dot(r3)
-									r11_16 = r12_16:Dot(r4_26)
-									r3_32 = __ordinaryBindings[3].DirectionChoices[__ordinaryBindings[3].GetDirectionName(r7_16, r11_16)]
-									if r3_32 then
-										r4_35 = { Name = r3_32.Name, Forward = r7_16, Right = r11_16 }
-										r10_2.choice = r4_35
-										r10_2.named = r3_32
-										if __ordinaryBindings[16] then
-											__ordinaryBindings[17](__ordinaryBindings[16])
-											r3_102 = __ordinaryBindings[18].Heartbeat
-											r38_1 = r3_102
-											r3_50 = r3_102.Connect
-											r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-										else
-											r3_103 = __ordinaryBindings[18].Heartbeat
-											r38_1 = r3_103
-											r3_50 = r3_103.Connect
-											r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-										end
-									else
-										r4_35 = { Name = r37.Name, Forward = r7_16, Right = r11_16 }
-										r10_2.choice = r4_35
-										r10_2.named = r37
-										if __ordinaryBindings[16] then
-											__ordinaryBindings[17](__ordinaryBindings[16])
-											r3_114 = __ordinaryBindings[18].Heartbeat
-											r38_1 = r3_114
-											r3_50 = r3_114.Connect
-											r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-										else
-											r3_115 = __ordinaryBindings[18].Heartbeat
-											r38_1 = r3_115
-											r3_50 = r3_115.Connect
-											r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-										end
-									end
-								end
-								r10_2.connection = r3_50(r38_1, r39_1)
-								__ordinaryBindings[16] = r10_2
-								return r4_35
-							end
-						end
-					else
-						local r4_10, r5_4 = r9_2(r10_3, r12:FindFirstChildOfClass("Humanoid"), r11)
-						r10_2 = {
-							root = r11,
-							started = os.clock(),
-							frameAt = os.clock(),
-							pressedAt = __ordinaryBindings[9](),
-							lead = __ordinaryBindings[10](),
-							distance = __ordinaryBindings[11].GetDistance(r12),
-						}
-						local r2_8, r13_6, r16_6, r12_13, r4_23, r7_13, r11_13, r3_26, r3_96, r3_97, r3_108, r3_109, r12_14, r4_24, r7_14, r11_14, r3_28, r3_88, r3_89, r3_100, r3_101
-						if r4_10 then
-							r2_1 = r2_1 + 3115868160 + 1179099136
-							if __ordinaryBindings[12](r5_4) then
-								if r5_4 then
-									r10_2.standY = r5_4
-									r10_2.goal = __ordinaryBindings[13](r11)
-									local r2_10 = r2_1 + 4026530688
-									r10_2.plan = {
-										trav = {},
-										ys = {},
-										lift = {},
-										targets = {},
-										held = {},
-										count = __ordinaryBindings[7][161],
-										n = __ordinaryBindings[7][161],
-										step = 0.02,
-										caps = { 3, 1.5, 1.5 },
-										got = { 0, 0, __ordinaryBindings[7][161] },
-									}
-									r10_2.samples = {}
-									r10_2.threatChecked = -math.huge
-									if __ordinaryBindings[14](r10_2, r11, nil, __ordinaryBindings[9](), 0.02) then
-										local r13_8 = r10_2.plan
-										local r16_8 = __ordinaryBindings[7][100]
-										if r10_2.plan.carrier then
-											local r12_17 = __ordinaryBindings[15](r13_8, r11, r3, r16_8, 0.02, nil, nil, r15.Unit)
-											local r4_27 = Vector3.new(-r3.Z, 0, r3.X)
-											local r7_17 = r12_17:Dot(r3)
-											local r11_17 = r12_17:Dot(r4_27)
-											local r3_34 = __ordinaryBindings[3].DirectionChoices[__ordinaryBindings[3].GetDirectionName(r7_17, r11_17)]
-											if r3_34 then
-												r4_35 = {
-													Name = r3_34.Name,
-													Forward = r7_17,
-													Right = r11_17,
-												}
-												r10_2.choice = r4_35
-												r10_2.named = r3_34
-												if __ordinaryBindings[16] then
-													__ordinaryBindings[17](__ordinaryBindings[16])
-													local r3_112 = __ordinaryBindings[18].Heartbeat
-													r38_1 = r3_112
-													r3_50 = r3_112.Connect
-													r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-												else
-													local r3_113 = __ordinaryBindings[18].Heartbeat
-													r38_1 = r3_113
-													r3_50 = r3_113.Connect
-													r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-												end
-											else
-												r4_35 = { Name = r37.Name, Forward = r7_17, Right = r11_17 }
-												r10_2.choice = r4_35
-												r10_2.named = r37
-												if __ordinaryBindings[16] then
-													__ordinaryBindings[17](__ordinaryBindings[16])
-													local r3_124 = __ordinaryBindings[18].Heartbeat
-													r38_1 = r3_124
-													r3_50 = r3_124.Connect
-													r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-												else
-													local r3_125 = __ordinaryBindings[18].Heartbeat
-													r38_1 = r3_125
-													r3_50 = r3_125.Connect
-													r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-												end
-											end
-										else
-											local r12_18 = __ordinaryBindings[15](r13_8, r11, r3, r16_8, __ordinaryBindings[7][161], nil, nil, r15.Unit)
-											local r4_28 = Vector3.new(-r3.Z, 0, r3.X)
-											local r7_18 = r12_18:Dot(r3)
-											local r11_18 = r12_18:Dot(r4_28)
-											local r3_36 = __ordinaryBindings[3].DirectionChoices[__ordinaryBindings[3].GetDirectionName(r7_18, r11_18)]
-											if r3_36 then
-												r4_35 = {
-													Name = r3_36.Name,
-													Forward = r7_18,
-													Right = r11_18,
-												}
-												r10_2.choice = r4_35
-												r10_2.named = r3_36
-												if __ordinaryBindings[16] then
-													__ordinaryBindings[17](__ordinaryBindings[16])
-													local r3_104 = __ordinaryBindings[18].Heartbeat
-													r38_1 = r3_104
-													r3_50 = r3_104.Connect
-													r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-												else
-													local r3_105 = __ordinaryBindings[18].Heartbeat
-													r38_1 = r3_105
-													r3_50 = r3_105.Connect
-													r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-												end
-											else
-												r4_35 = { Name = r37.Name, Forward = r7_18, Right = r11_18 }
-												r10_2.choice = r4_35
-												r10_2.named = r37
-												if __ordinaryBindings[16] then
-													__ordinaryBindings[17](__ordinaryBindings[16])
-													local r3_116 = __ordinaryBindings[18].Heartbeat
-													r38_1 = r3_116
-													r3_50 = r3_116.Connect
-													r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-												else
-													local r3_117 = __ordinaryBindings[18].Heartbeat
-													r38_1 = r3_117
-													r3_50 = r3_117.Connect
-													r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-												end
-											end
-										end
-										r10_2.connection = r3_50(r38_1, r39_1)
-										__ordinaryBindings[16] = r10_2
-										return r4_35
-									end
-								else
-									r10_2.standY = r11.Position.Y
-									r10_2.goal = __ordinaryBindings[13](r11)
-									local r2_11 = r2_1 + 4026530688
-									r10_2.plan = {
-										trav = {},
-										ys = {},
-										lift = {},
-										targets = {},
-										held = {},
-										count = __ordinaryBindings[7][161],
-										n = __ordinaryBindings[7][161],
-										step = 0.02,
-										caps = { 3, 1.5, 1.5 },
-										got = { 0, 0, __ordinaryBindings[7][161] },
-									}
-									r10_2.samples = {}
-									r10_2.threatChecked = -math.huge
-									if __ordinaryBindings[14](r10_2, r11, nil, __ordinaryBindings[9](), 0.02) then
-										local r13_10 = r10_2.plan
-										local r16_10 = __ordinaryBindings[7][100]
-										if r10_2.plan.carrier then
-											local r12_21 = __ordinaryBindings[15](r13_10, r11, r3, r16_10, 0.02, nil, nil, r15.Unit)
-											local r4_31 = Vector3.new(-r3.Z, 0, r3.X)
-											local r7_21 = r12_21:Dot(r3)
-											local r11_21 = r12_21:Dot(r4_31)
-											local r3_42 = __ordinaryBindings[3].DirectionChoices[__ordinaryBindings[3].GetDirectionName(r7_21, r11_21)]
-											if r3_42 then
-												r4_35 = {
-													Name = r3_42.Name,
-													Forward = r7_21,
-													Right = r11_21,
-												}
-												r10_2.choice = r4_35
-												r10_2.named = r3_42
-												if __ordinaryBindings[16] then
-													__ordinaryBindings[17](__ordinaryBindings[16])
-													local r3_128 = __ordinaryBindings[18].Heartbeat
-													r38_1 = r3_128
-													r3_50 = r3_128.Connect
-													r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-												else
-													local r3_129 = __ordinaryBindings[18].Heartbeat
-													r38_1 = r3_129
-													r3_50 = r3_129.Connect
-													r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-												end
-											else
-												r4_35 = { Name = r37.Name, Forward = r7_21, Right = r11_21 }
-												r10_2.choice = r4_35
-												r10_2.named = r37
-												if __ordinaryBindings[16] then
-													__ordinaryBindings[17](__ordinaryBindings[16])
-													local r3_138 = __ordinaryBindings[18].Heartbeat
-													r38_1 = r3_138
-													r3_50 = r3_138.Connect
-													r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-												else
-													local r3_139 = __ordinaryBindings[18].Heartbeat
-													r38_1 = r3_139
-													r3_50 = r3_139.Connect
-													r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-												end
-											end
-										else
-											local r12_22 = __ordinaryBindings[15](r13_10, r11, r3, r16_10, __ordinaryBindings[7][161], nil, nil, r15.Unit)
-											local r4_32 = Vector3.new(-r3.Z, 0, r3.X)
-											local r7_22 = r12_22:Dot(r3)
-											local r11_22 = r12_22:Dot(r4_32)
-											local r3_44 = __ordinaryBindings[3].DirectionChoices[__ordinaryBindings[3].GetDirectionName(r7_22, r11_22)]
-											if r3_44 then
-												r4_35 = {
-													Name = r3_44.Name,
-													Forward = r7_22,
-													Right = r11_22,
-												}
-												r10_2.choice = r4_35
-												r10_2.named = r3_44
-												if __ordinaryBindings[16] then
-													__ordinaryBindings[17](__ordinaryBindings[16])
-													local r3_120 = __ordinaryBindings[18].Heartbeat
-													r38_1 = r3_120
-													r3_50 = r3_120.Connect
-													r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-												else
-													local r3_121 = __ordinaryBindings[18].Heartbeat
-													r38_1 = r3_121
-													r3_50 = r3_121.Connect
-													r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-												end
-											else
-												r4_35 = { Name = r37.Name, Forward = r7_22, Right = r11_22 }
-												r10_2.choice = r4_35
-												r10_2.named = r37
-												if __ordinaryBindings[16] then
-													__ordinaryBindings[17](__ordinaryBindings[16])
-													local r3_132 = __ordinaryBindings[18].Heartbeat
-													r38_1 = r3_132
-													r3_50 = r3_132.Connect
-													r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-												else
-													local r3_133 = __ordinaryBindings[18].Heartbeat
-													r38_1 = r3_133
-													r3_50 = r3_133.Connect
-													r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-												end
-											end
-										end
-										r10_2.connection = r3_50(r38_1, r39_1)
-										__ordinaryBindings[16] = r10_2
-										return r4_35
-									end
-								end
-							else
-								r10_2.standY = r11.Position.Y
-								r10_2.goal = __ordinaryBindings[13](r11)
-								r2_8 = r2_1 + 4026530688
-								r10_2.plan = {
-									trav = {},
-									ys = {},
-									lift = {},
-									targets = {},
-									held = {},
-									count = __ordinaryBindings[7][161],
-									n = __ordinaryBindings[7][161],
-									step = 0.02,
-									caps = { 3, 1.5, 1.5 },
-									got = { 0, 0, __ordinaryBindings[7][161] },
-								}
-								r10_2.samples = {}
-								r10_2.threatChecked = -math.huge
-								if __ordinaryBindings[14](r10_2, r11, nil, __ordinaryBindings[9](), 0.02) then
-									r13_6 = r10_2.plan
-									r16_6 = __ordinaryBindings[7][100]
-									if r10_2.plan.carrier then
-										r12_13 = __ordinaryBindings[15](r13_6, r11, r3, r16_6, 0.02, nil, nil, r15.Unit)
-										r4_23 = Vector3.new(-r3.Z, 0, r3.X)
-										local r5_29 = r12_13.Dot
-										r7_13 = r5_29(r12_13, r3)
-										local r5_30 = r12_13.Dot
-										r11_13 = r5_30(r12_13, r4_23)
-										local r3_25 = __ordinaryBindings[3].GetDirectionName
-										r3_26 = __ordinaryBindings[3].DirectionChoices[r3_25(r7_13, r11_13)]
-										if r3_26 then
-											r4_35 = { Name = r3_26.Name, Forward = r7_13, Right = r11_13 }
-											r10_2.choice = r4_35
-											r10_2.named = r3_26
-											if __ordinaryBindings[16] then
-												__ordinaryBindings[17](__ordinaryBindings[16])
-												r3_96 = __ordinaryBindings[18].Heartbeat
-												r38_1 = r3_96
-												r3_50 = r3_96.Connect
-												r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-											else
-												r3_97 = __ordinaryBindings[18].Heartbeat
-												r38_1 = r3_97
-												r3_50 = r3_97.Connect
-												r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-											end
-										else
-											r4_35 = { Name = r37.Name, Forward = r7_13, Right = r11_13 }
-											r10_2.choice = r4_35
-											r10_2.named = r37
-											if __ordinaryBindings[16] then
-												__ordinaryBindings[17](__ordinaryBindings[16])
-												r3_108 = __ordinaryBindings[18].Heartbeat
-												r38_1 = r3_108
-												r3_50 = r3_108.Connect
-												r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-											else
-												r3_109 = __ordinaryBindings[18].Heartbeat
-												r38_1 = r3_109
-												r3_50 = r3_109.Connect
-												r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-											end
-										end
-									else
-										r12_14 = __ordinaryBindings[15](r13_6, r11, r3, r16_6, __ordinaryBindings[7][161], nil, nil, r15.Unit)
-										r4_24 = Vector3.new(-r3.Z, 0, r3.X)
-										local r5_31 = r12_14.Dot
-										r7_14 = r5_31(r12_14, r3)
-										local r5_32 = r12_14.Dot
-										r11_14 = r5_32(r12_14, r4_24)
-										local r3_27 = __ordinaryBindings[3].GetDirectionName
-										r3_28 = __ordinaryBindings[3].DirectionChoices[r3_27(r7_14, r11_14)]
-										if r3_28 then
-											r4_35 = { Name = r3_28.Name, Forward = r7_14, Right = r11_14 }
-											r10_2.choice = r4_35
-											r10_2.named = r3_28
-											if __ordinaryBindings[16] then
-												__ordinaryBindings[17](__ordinaryBindings[16])
-												r3_88 = __ordinaryBindings[18].Heartbeat
-												r38_1 = r3_88
-												r3_50 = r3_88.Connect
-												r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-											else
-												r3_89 = __ordinaryBindings[18].Heartbeat
-												r38_1 = r3_89
-												r3_50 = r3_89.Connect
-												r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-											end
-										else
-											r4_35 = { Name = r37.Name, Forward = r7_14, Right = r11_14 }
-											r10_2.choice = r4_35
-											r10_2.named = r37
-											if __ordinaryBindings[16] then
-												__ordinaryBindings[17](__ordinaryBindings[16])
-												r3_100 = __ordinaryBindings[18].Heartbeat
-												r38_1 = r3_100
-												r3_50 = r3_100.Connect
-												r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-											else
-												r3_101 = __ordinaryBindings[18].Heartbeat
-												r38_1 = r3_101
-												r3_50 = r3_101.Connect
-												r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-											end
-										end
-									end
-									r10_2.connection = r3_50(r38_1, r39_1)
-									__ordinaryBindings[16] = r10_2
-									return r4_35
-								end
-							end
-						else
-							r10_2.standY = r11.Position.Y
-							r10_2.goal = __ordinaryBindings[13](r11)
-							r2_8 = r2_1 + 4026530688
-							r10_2.plan = {
-								trav = {},
-								ys = {},
-								lift = {},
-								targets = {},
-								held = {},
-								count = __ordinaryBindings[7][161],
-								n = __ordinaryBindings[7][161],
-								step = 0.02,
-								caps = { 3, 1.5, 1.5 },
-								got = { 0, 0, __ordinaryBindings[7][161] },
-							}
-							r10_2.samples = {}
-							r10_2.threatChecked = -math.huge
-							if __ordinaryBindings[14](r10_2, r11, nil, __ordinaryBindings[9](), 0.02) then
-								r13_6 = r10_2.plan
-								r16_6 = __ordinaryBindings[7][100]
-								if r10_2.plan.carrier then
-									r12_13 = __ordinaryBindings[15](r13_6, r11, r3, r16_6, 0.02, nil, nil, r15.Unit)
-									r4_23 = Vector3.new(-r3.Z, 0, r3.X)
-									r7_13 = r12_13:Dot(r3)
-									r11_13 = r12_13:Dot(r4_23)
-									r3_26 = __ordinaryBindings[3].DirectionChoices[__ordinaryBindings[3].GetDirectionName(r7_13, r11_13)]
-									if r3_26 then
-										r4_35 = { Name = r3_26.Name, Forward = r7_13, Right = r11_13 }
-										r10_2.choice = r4_35
-										r10_2.named = r3_26
-										if __ordinaryBindings[16] then
-											__ordinaryBindings[17](__ordinaryBindings[16])
-											r3_96 = __ordinaryBindings[18].Heartbeat
-											r38_1 = r3_96
-											r3_50 = r3_96.Connect
-											r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-										else
-											r3_97 = __ordinaryBindings[18].Heartbeat
-											r38_1 = r3_97
-											r3_50 = r3_97.Connect
-											r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-										end
-									else
-										r4_35 = { Name = r37.Name, Forward = r7_13, Right = r11_13 }
-										r10_2.choice = r4_35
-										r10_2.named = r37
-										if __ordinaryBindings[16] then
-											__ordinaryBindings[17](__ordinaryBindings[16])
-											r3_108 = __ordinaryBindings[18].Heartbeat
-											r38_1 = r3_108
-											r3_50 = r3_108.Connect
-											r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-										else
-											r3_109 = __ordinaryBindings[18].Heartbeat
-											r38_1 = r3_109
-											r3_50 = r3_109.Connect
-											r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-										end
-									end
-								else
-									r12_14 = __ordinaryBindings[15](r13_6, r11, r3, r16_6, __ordinaryBindings[7][161], nil, nil, r15.Unit)
-									r4_24 = Vector3.new(-r3.Z, 0, r3.X)
-									r7_14 = r12_14:Dot(r3)
-									r11_14 = r12_14:Dot(r4_24)
-									r3_28 = __ordinaryBindings[3].DirectionChoices[__ordinaryBindings[3].GetDirectionName(r7_14, r11_14)]
-									if r3_28 then
-										r4_35 = { Name = r3_28.Name, Forward = r7_14, Right = r11_14 }
-										r10_2.choice = r4_35
-										r10_2.named = r3_28
-										if __ordinaryBindings[16] then
-											__ordinaryBindings[17](__ordinaryBindings[16])
-											r3_88 = __ordinaryBindings[18].Heartbeat
-											r38_1 = r3_88
-											r3_50 = r3_88.Connect
-											r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-										else
-											r3_89 = __ordinaryBindings[18].Heartbeat
-											r38_1 = r3_89
-											r3_50 = r3_89.Connect
-											r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-										end
-									else
-										r4_35 = { Name = r37.Name, Forward = r7_14, Right = r11_14 }
-										r10_2.choice = r4_35
-										r10_2.named = r37
-										if __ordinaryBindings[16] then
-											__ordinaryBindings[17](__ordinaryBindings[16])
-											r3_100 = __ordinaryBindings[18].Heartbeat
-											r38_1 = r3_100
-											r3_50 = r3_100.Connect
-											r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-										else
-											r3_101 = __ordinaryBindings[18].Heartbeat
-											r38_1 = r3_101
-											r3_50 = r3_101.Connect
-											r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-										end
-									end
-								end
-								r10_2.connection = r3_50(r38_1, r39_1)
-								__ordinaryBindings[16] = r10_2
-								return r4_35
-							end
-						end
-					end
-				else
-					__ordinaryBindings[8]()
-					bit32.band(241040254, r2_1)
-					local r10_1 = __ordinaryBindings[4](__ordinaryBindings[7][84])
-					local r9_1 = pcall
-					if r10_1 then
-						local r4_4, r5_1 = r9_1(r10_1.GetStandingY, r12:FindFirstChildOfClass("Humanoid"), r11)
-						r10_2 = {
-							root = r11,
-							started = os.clock(),
-							frameAt = os.clock(),
-							pressedAt = __ordinaryBindings[9](),
-							lead = __ordinaryBindings[10](),
-							distance = __ordinaryBindings[11].GetDistance(r12),
-						}
-						local r2_3, r13_1, r16_1, r12_3, r4_13, r7_3, r11_3, r3_6, r3_62, r3_63, r3_74, r3_75, r12_4, r4_14, r7_4, r11_4, r3_8, r3_56, r3_57, r3_66, r3_67
-						if r4_4 then
-							r2_1 = r2_1 + 3115868160 + 1179099136
-							if __ordinaryBindings[12](r5_1) then
-								if r5_1 then
-									r10_2.standY = r5_1
-									r10_2.goal = __ordinaryBindings[13](r11)
-									local r2_6 = r2_1 + 4026530688
-									r10_2.plan = {
-										trav = {},
-										ys = {},
-										lift = {},
-										targets = {},
-										held = {},
-										count = __ordinaryBindings[7][161],
-										n = __ordinaryBindings[7][161],
-										step = 0.02,
-										caps = { 3, 1.5, 1.5 },
-										got = { 0, 0, __ordinaryBindings[7][161] },
-									}
-									r10_2.samples = {}
-									r10_2.threatChecked = -math.huge
-									if __ordinaryBindings[14](r10_2, r11, nil, __ordinaryBindings[9](), 0.02) then
-										local r13_3 = r10_2.plan
-										local r16_3 = __ordinaryBindings[7][100]
-										if r10_2.plan.carrier then
-											local r12_7 = __ordinaryBindings[15](r13_3, r11, r3, r16_3, 0.02, nil, nil, r15.Unit)
-											local r4_17 = Vector3.new(-r3.Z, 0, r3.X)
-											local r7_7 = r12_7:Dot(r3)
-											local r11_7 = r12_7:Dot(r4_17)
-											local r3_14 = __ordinaryBindings[3].DirectionChoices[__ordinaryBindings[3].GetDirectionName(r7_7, r11_7)]
-											if r3_14 then
-												r4_35 = { Name = r3_14.Name, Forward = r7_7, Right = r11_7 }
-												r10_2.choice = r4_35
-												r10_2.named = r3_14
-												if __ordinaryBindings[16] then
-													__ordinaryBindings[17](__ordinaryBindings[16])
-													local r3_78 = __ordinaryBindings[18].Heartbeat
-													r38_1 = r3_78
-													r3_50 = r3_78.Connect
-													r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-												else
-													local r3_79 = __ordinaryBindings[18].Heartbeat
-													r38_1 = r3_79
-													r3_50 = r3_79.Connect
-													r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-												end
-											else
-												r4_35 = { Name = r37.Name, Forward = r7_7, Right = r11_7 }
-												r10_2.choice = r4_35
-												r10_2.named = r37
-												if __ordinaryBindings[16] then
-													__ordinaryBindings[17](__ordinaryBindings[16])
-													local r3_90 = __ordinaryBindings[18].Heartbeat
-													r38_1 = r3_90
-													r3_50 = r3_90.Connect
-													r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-												else
-													local r3_91 = __ordinaryBindings[18].Heartbeat
-													r38_1 = r3_91
-													r3_50 = r3_91.Connect
-													r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-												end
-											end
-										else
-											local r12_8 = __ordinaryBindings[15](r13_3, r11, r3, r16_3, __ordinaryBindings[7][161], nil, nil, r15.Unit)
-											local r4_18 = Vector3.new(-r3.Z, 0, r3.X)
-											local r7_8 = r12_8:Dot(r3)
-											local r11_8 = r12_8:Dot(r4_18)
-											local r3_16 = __ordinaryBindings[3].DirectionChoices[__ordinaryBindings[3].GetDirectionName(r7_8, r11_8)]
-											if r3_16 then
-												r4_35 = { Name = r3_16.Name, Forward = r7_8, Right = r11_8 }
-												r10_2.choice = r4_35
-												r10_2.named = r3_16
-												if __ordinaryBindings[16] then
-													__ordinaryBindings[17](__ordinaryBindings[16])
-													local r3_70 = __ordinaryBindings[18].Heartbeat
-													r38_1 = r3_70
-													r3_50 = r3_70.Connect
-													r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-												else
-													local r3_71 = __ordinaryBindings[18].Heartbeat
-													r38_1 = r3_71
-													r3_50 = r3_71.Connect
-													r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-												end
-											else
-												r4_35 = { Name = r37.Name, Forward = r7_8, Right = r11_8 }
-												r10_2.choice = r4_35
-												r10_2.named = r37
-												if __ordinaryBindings[16] then
-													__ordinaryBindings[17](__ordinaryBindings[16])
-													local r3_82 = __ordinaryBindings[18].Heartbeat
-													r38_1 = r3_82
-													r3_50 = r3_82.Connect
-													r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-												else
-													local r3_83 = __ordinaryBindings[18].Heartbeat
-													r38_1 = r3_83
-													r3_50 = r3_83.Connect
-													r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-												end
-											end
-										end
-										r10_2.connection = r3_50(r38_1, r39_1)
-										__ordinaryBindings[16] = r10_2
-										return r4_35
-									end
-								else
-									r10_2.standY = r11.Position.Y
-									r10_2.goal = __ordinaryBindings[13](r11)
-									local r2_7 = r2_1 + 4026530688
-									r10_2.plan = {
-										trav = {},
-										ys = {},
-										lift = {},
-										targets = {},
-										held = {},
-										count = __ordinaryBindings[7][161],
-										n = __ordinaryBindings[7][161],
-										step = 0.02,
-										caps = { 3, 1.5, 1.5 },
-										got = { 0, 0, __ordinaryBindings[7][161] },
-									}
-									r10_2.samples = {}
-									r10_2.threatChecked = -math.huge
-									if __ordinaryBindings[14](r10_2, r11, nil, __ordinaryBindings[9](), 0.02) then
-										local r13_5 = r10_2.plan
-										local r16_5 = __ordinaryBindings[7][100]
-										if r10_2.plan.carrier then
-											local r12_11 = __ordinaryBindings[15](r13_5, r11, r3, r16_5, 0.02, nil, nil, r15.Unit)
-											local r4_21 = Vector3.new(-r3.Z, 0, r3.X)
-											local r7_11 = r12_11:Dot(r3)
-											local r11_11 = r12_11:Dot(r4_21)
-											local r3_22 = __ordinaryBindings[3].DirectionChoices[__ordinaryBindings[3].GetDirectionName(r7_11, r11_11)]
-											if r3_22 then
-												r4_35 = {
-													Name = r3_22.Name,
-													Forward = r7_11,
-													Right = r11_11,
-												}
-												r10_2.choice = r4_35
-												r10_2.named = r3_22
-												if __ordinaryBindings[16] then
-													__ordinaryBindings[17](__ordinaryBindings[16])
-													local r3_94 = __ordinaryBindings[18].Heartbeat
-													r38_1 = r3_94
-													r3_50 = r3_94.Connect
-													r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-												else
-													local r3_95 = __ordinaryBindings[18].Heartbeat
-													r38_1 = r3_95
-													r3_50 = r3_95.Connect
-													r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-												end
-											else
-												r4_35 = { Name = r37.Name, Forward = r7_11, Right = r11_11 }
-												r10_2.choice = r4_35
-												r10_2.named = r37
-												if __ordinaryBindings[16] then
-													__ordinaryBindings[17](__ordinaryBindings[16])
-													local r3_106 = __ordinaryBindings[18].Heartbeat
-													r38_1 = r3_106
-													r3_50 = r3_106.Connect
-													r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-												else
-													local r3_107 = __ordinaryBindings[18].Heartbeat
-													r38_1 = r3_107
-													r3_50 = r3_107.Connect
-													r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-												end
-											end
-										else
-											local r12_12 = __ordinaryBindings[15](r13_5, r11, r3, r16_5, __ordinaryBindings[7][161], nil, nil, r15.Unit)
-											local r4_22 = Vector3.new(-r3.Z, 0, r3.X)
-											local r7_12 = r12_12:Dot(r3)
-											local r11_12 = r12_12:Dot(r4_22)
-											local r3_24 = __ordinaryBindings[3].DirectionChoices[__ordinaryBindings[3].GetDirectionName(r7_12, r11_12)]
-											if r3_24 then
-												r4_35 = {
-													Name = r3_24.Name,
-													Forward = r7_12,
-													Right = r11_12,
-												}
-												r10_2.choice = r4_35
-												r10_2.named = r3_24
-												if __ordinaryBindings[16] then
-													__ordinaryBindings[17](__ordinaryBindings[16])
-													local r3_86 = __ordinaryBindings[18].Heartbeat
-													r38_1 = r3_86
-													r3_50 = r3_86.Connect
-													r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-												else
-													local r3_87 = __ordinaryBindings[18].Heartbeat
-													r38_1 = r3_87
-													r3_50 = r3_87.Connect
-													r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-												end
-											else
-												r4_35 = { Name = r37.Name, Forward = r7_12, Right = r11_12 }
-												r10_2.choice = r4_35
-												r10_2.named = r37
-												if __ordinaryBindings[16] then
-													__ordinaryBindings[17](__ordinaryBindings[16])
-													local r3_98 = __ordinaryBindings[18].Heartbeat
-													r38_1 = r3_98
-													r3_50 = r3_98.Connect
-													r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-												else
-													local r3_99 = __ordinaryBindings[18].Heartbeat
-													r38_1 = r3_99
-													r3_50 = r3_99.Connect
-													r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-												end
-											end
-										end
-										r10_2.connection = r3_50(r38_1, r39_1)
-										__ordinaryBindings[16] = r10_2
-										return r4_35
-									end
-								end
-							else
-								r10_2.standY = r11.Position.Y
-								r10_2.goal = __ordinaryBindings[13](r11)
-								r2_3 = r2_1 + 4026530688
-								r10_2.plan = {
-									trav = {},
-									ys = {},
-									lift = {},
-									targets = {},
-									held = {},
-									count = __ordinaryBindings[7][161],
-									n = __ordinaryBindings[7][161],
-									step = 0.02,
-									caps = { 3, 1.5, 1.5 },
-									got = { 0, 0, __ordinaryBindings[7][161] },
-								}
-								r10_2.samples = {}
-								r10_2.threatChecked = -math.huge
-								if __ordinaryBindings[14](r10_2, r11, nil, __ordinaryBindings[9](), 0.02) then
-									r13_1 = r10_2.plan
-									r16_1 = __ordinaryBindings[7][100]
-									if r10_2.plan.carrier then
-										r12_3 = __ordinaryBindings[15](r13_1, r11, r3, r16_1, 0.02, nil, nil, r15.Unit)
-										r4_13 = Vector3.new(-r3.Z, 0, r3.X)
-										local r5_9 = r12_3.Dot
-										r7_3 = r5_9(r12_3, r3)
-										local r5_10 = r12_3.Dot
-										r11_3 = r5_10(r12_3, r4_13)
-										local r3_5 = __ordinaryBindings[3].GetDirectionName
-										r3_6 = __ordinaryBindings[3].DirectionChoices[r3_5(r7_3, r11_3)]
-										if r3_6 then
-											r4_35 = { Name = r3_6.Name, Forward = r7_3, Right = r11_3 }
-											r10_2.choice = r4_35
-											r10_2.named = r3_6
-											if __ordinaryBindings[16] then
-												__ordinaryBindings[17](__ordinaryBindings[16])
-												r3_62 = __ordinaryBindings[18].Heartbeat
-												r38_1 = r3_62
-												r3_50 = r3_62.Connect
-												r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-											else
-												r3_63 = __ordinaryBindings[18].Heartbeat
-												r38_1 = r3_63
-												r3_50 = r3_63.Connect
-												r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-											end
-										else
-											r4_35 = { Name = r37.Name, Forward = r7_3, Right = r11_3 }
-											r10_2.choice = r4_35
-											r10_2.named = r37
-											if __ordinaryBindings[16] then
-												__ordinaryBindings[17](__ordinaryBindings[16])
-												r3_74 = __ordinaryBindings[18].Heartbeat
-												r38_1 = r3_74
-												r3_50 = r3_74.Connect
-												r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-											else
-												r3_75 = __ordinaryBindings[18].Heartbeat
-												r38_1 = r3_75
-												r3_50 = r3_75.Connect
-												r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-											end
-										end
-									else
-										r12_4 = __ordinaryBindings[15](r13_1, r11, r3, r16_1, __ordinaryBindings[7][161], nil, nil, r15.Unit)
-										r4_14 = Vector3.new(-r3.Z, 0, r3.X)
-										local r5_11 = r12_4.Dot
-										r7_4 = r5_11(r12_4, r3)
-										local r5_12 = r12_4.Dot
-										r11_4 = r5_12(r12_4, r4_14)
-										local r3_7 = __ordinaryBindings[3].GetDirectionName
-										r3_8 = __ordinaryBindings[3].DirectionChoices[r3_7(r7_4, r11_4)]
-										if r3_8 then
-											r4_35 = { Name = r3_8.Name, Forward = r7_4, Right = r11_4 }
-											r10_2.choice = r4_35
-											r10_2.named = r3_8
-											if __ordinaryBindings[16] then
-												__ordinaryBindings[17](__ordinaryBindings[16])
-												r3_56 = __ordinaryBindings[18].Heartbeat
-												r38_1 = r3_56
-												r3_50 = r3_56.Connect
-												r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-											else
-												r3_57 = __ordinaryBindings[18].Heartbeat
-												r38_1 = r3_57
-												r3_50 = r3_57.Connect
-												r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-											end
-										else
-											r4_35 = { Name = r37.Name, Forward = r7_4, Right = r11_4 }
-											r10_2.choice = r4_35
-											r10_2.named = r37
-											if __ordinaryBindings[16] then
-												__ordinaryBindings[17](__ordinaryBindings[16])
-												r3_66 = __ordinaryBindings[18].Heartbeat
-												r38_1 = r3_66
-												r3_50 = r3_66.Connect
-												r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-											else
-												r3_67 = __ordinaryBindings[18].Heartbeat
-												r38_1 = r3_67
-												r3_50 = r3_67.Connect
-												r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-											end
-										end
-									end
-									r10_2.connection = r3_50(r38_1, r39_1)
-									__ordinaryBindings[16] = r10_2
-									return r4_35
-								end
-							end
-						else
-							r10_2.standY = r11.Position.Y
-							r10_2.goal = __ordinaryBindings[13](r11)
-							r2_3 = r2_1 + 4026530688
-							r10_2.plan = {
-								trav = {},
-								ys = {},
-								lift = {},
-								targets = {},
-								held = {},
-								count = __ordinaryBindings[7][161],
-								n = __ordinaryBindings[7][161],
-								step = 0.02,
-								caps = { 3, 1.5, 1.5 },
-								got = { 0, 0, __ordinaryBindings[7][161] },
-							}
-							r10_2.samples = {}
-							r10_2.threatChecked = -math.huge
-							if __ordinaryBindings[14](r10_2, r11, nil, __ordinaryBindings[9](), 0.02) then
-								r13_1 = r10_2.plan
-								r16_1 = __ordinaryBindings[7][100]
-								if r10_2.plan.carrier then
-									r12_3 = __ordinaryBindings[15](r13_1, r11, r3, r16_1, 0.02, nil, nil, r15.Unit)
-									r4_13 = Vector3.new(-r3.Z, 0, r3.X)
-									r7_3 = r12_3:Dot(r3)
-									r11_3 = r12_3:Dot(r4_13)
-									r3_6 = __ordinaryBindings[3].DirectionChoices[__ordinaryBindings[3].GetDirectionName(r7_3, r11_3)]
-									if r3_6 then
-										r4_35 = { Name = r3_6.Name, Forward = r7_3, Right = r11_3 }
-										r10_2.choice = r4_35
-										r10_2.named = r3_6
-										if __ordinaryBindings[16] then
-											__ordinaryBindings[17](__ordinaryBindings[16])
-											r3_62 = __ordinaryBindings[18].Heartbeat
-											r38_1 = r3_62
-											r3_50 = r3_62.Connect
-											r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-										else
-											r3_63 = __ordinaryBindings[18].Heartbeat
-											r38_1 = r3_63
-											r3_50 = r3_63.Connect
-											r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-										end
-									else
-										r4_35 = { Name = r37.Name, Forward = r7_3, Right = r11_3 }
-										r10_2.choice = r4_35
-										r10_2.named = r37
-										if __ordinaryBindings[16] then
-											__ordinaryBindings[17](__ordinaryBindings[16])
-											r3_74 = __ordinaryBindings[18].Heartbeat
-											r38_1 = r3_74
-											r3_50 = r3_74.Connect
-											r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-										else
-											r3_75 = __ordinaryBindings[18].Heartbeat
-											r38_1 = r3_75
-											r3_50 = r3_75.Connect
-											r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-										end
-									end
-								else
-									r12_4 = __ordinaryBindings[15](r13_1, r11, r3, r16_1, __ordinaryBindings[7][161], nil, nil, r15.Unit)
-									r4_14 = Vector3.new(-r3.Z, 0, r3.X)
-									r7_4 = r12_4:Dot(r3)
-									r11_4 = r12_4:Dot(r4_14)
-									r3_8 = __ordinaryBindings[3].DirectionChoices[__ordinaryBindings[3].GetDirectionName(r7_4, r11_4)]
-									if r3_8 then
-										r4_35 = { Name = r3_8.Name, Forward = r7_4, Right = r11_4 }
-										r10_2.choice = r4_35
-										r10_2.named = r3_8
-										if __ordinaryBindings[16] then
-											__ordinaryBindings[17](__ordinaryBindings[16])
-											r3_56 = __ordinaryBindings[18].Heartbeat
-											r38_1 = r3_56
-											r3_50 = r3_56.Connect
-											r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-										else
-											r3_57 = __ordinaryBindings[18].Heartbeat
-											r38_1 = r3_57
-											r3_50 = r3_57.Connect
-											r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-										end
-									else
-										r4_35 = { Name = r37.Name, Forward = r7_4, Right = r11_4 }
-										r10_2.choice = r4_35
-										r10_2.named = r37
-										if __ordinaryBindings[16] then
-											__ordinaryBindings[17](__ordinaryBindings[16])
-											r3_66 = __ordinaryBindings[18].Heartbeat
-											r38_1 = r3_66
-											r3_50 = r3_66.Connect
-											r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-										else
-											r3_67 = __ordinaryBindings[18].Heartbeat
-											r38_1 = r3_67
-											r3_50 = r3_67.Connect
-											r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-										end
-									end
-								end
-								r10_2.connection = r3_50(r38_1, r39_1)
-								__ordinaryBindings[16] = r10_2
-								return r4_35
-							end
-						end
-					else
-						local r4_6, r5_2 = r9_1(r10_1, r12:FindFirstChildOfClass("Humanoid"), r11)
-						r10_2 = {
-							root = r11,
-							started = os.clock(),
-							frameAt = os.clock(),
-							pressedAt = __ordinaryBindings[9](),
-							lead = __ordinaryBindings[10](),
-							distance = __ordinaryBindings[11].GetDistance(r12),
-						}
-						local r2_2, r13, r16, r12_1, r4_11, r7_1, r11_1, r3_2, r3_52, r3_53, r3_60, r3_61, r12_2, r4_12, r7_2, r11_2, r3_4, r3_49, r3_51, r3_54, r3_55
-						if r4_6 then
-							r2_1 = r2_1 + 3115868160 + 1179099136
-							if __ordinaryBindings[12](r5_2) then
-								if r5_2 then
-									r10_2.standY = r5_2
-									r10_2.goal = __ordinaryBindings[13](r11)
-									local r2_4 = r2_1 + 4026530688
-									r10_2.plan = {
-										trav = {},
-										ys = {},
-										lift = {},
-										targets = {},
-										held = {},
-										count = __ordinaryBindings[7][161],
-										n = __ordinaryBindings[7][161],
-										step = 0.02,
-										caps = { 3, 1.5, 1.5 },
-										got = { 0, 0, __ordinaryBindings[7][161] },
-									}
-									r10_2.samples = {}
-									r10_2.threatChecked = -math.huge
-									if __ordinaryBindings[14](r10_2, r11, nil, __ordinaryBindings[9](), 0.02) then
-										local r13_2 = r10_2.plan
-										local r16_2 = __ordinaryBindings[7][100]
-										if r10_2.plan.carrier then
-											local r12_5 = __ordinaryBindings[15](r13_2, r11, r3, r16_2, 0.02, nil, nil, r15.Unit)
-											local r4_15 = Vector3.new(-r3.Z, 0, r3.X)
-											local r7_5 = r12_5:Dot(r3)
-											local r11_5 = r12_5:Dot(r4_15)
-											local r3_10 = __ordinaryBindings[3].DirectionChoices[__ordinaryBindings[3].GetDirectionName(r7_5, r11_5)]
-											if r3_10 then
-												r4_35 = { Name = r3_10.Name, Forward = r7_5, Right = r11_5 }
-												r10_2.choice = r4_35
-												r10_2.named = r3_10
-												if __ordinaryBindings[16] then
-													__ordinaryBindings[17](__ordinaryBindings[16])
-													local r3_64 = __ordinaryBindings[18].Heartbeat
-													r38_1 = r3_64
-													r3_50 = r3_64.Connect
-													r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-												else
-													local r3_65 = __ordinaryBindings[18].Heartbeat
-													r38_1 = r3_65
-													r3_50 = r3_65.Connect
-													r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-												end
-											else
-												r4_35 = { Name = r37.Name, Forward = r7_5, Right = r11_5 }
-												r10_2.choice = r4_35
-												r10_2.named = r37
-												if __ordinaryBindings[16] then
-													__ordinaryBindings[17](__ordinaryBindings[16])
-													local r3_76 = __ordinaryBindings[18].Heartbeat
-													r38_1 = r3_76
-													r3_50 = r3_76.Connect
-													r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-												else
-													local r3_77 = __ordinaryBindings[18].Heartbeat
-													r38_1 = r3_77
-													r3_50 = r3_77.Connect
-													r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-												end
-											end
-										else
-											local r12_6 = __ordinaryBindings[15](r13_2, r11, r3, r16_2, __ordinaryBindings[7][161], nil, nil, r15.Unit)
-											local r4_16 = Vector3.new(-r3.Z, 0, r3.X)
-											local r7_6 = r12_6:Dot(r3)
-											local r11_6 = r12_6:Dot(r4_16)
-											local r3_12 = __ordinaryBindings[3].DirectionChoices[__ordinaryBindings[3].GetDirectionName(r7_6, r11_6)]
-											if r3_12 then
-												r4_35 = { Name = r3_12.Name, Forward = r7_6, Right = r11_6 }
-												r10_2.choice = r4_35
-												r10_2.named = r3_12
-												if __ordinaryBindings[16] then
-													__ordinaryBindings[17](__ordinaryBindings[16])
-													local r3_58 = __ordinaryBindings[18].Heartbeat
-													r38_1 = r3_58
-													r3_50 = r3_58.Connect
-													r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-												else
-													local r3_59 = __ordinaryBindings[18].Heartbeat
-													r38_1 = r3_59
-													r3_50 = r3_59.Connect
-													r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-												end
-											else
-												r4_35 = { Name = r37.Name, Forward = r7_6, Right = r11_6 }
-												r10_2.choice = r4_35
-												r10_2.named = r37
-												if __ordinaryBindings[16] then
-													__ordinaryBindings[17](__ordinaryBindings[16])
-													local r3_68 = __ordinaryBindings[18].Heartbeat
-													r38_1 = r3_68
-													r3_50 = r3_68.Connect
-													r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-												else
-													local r3_69 = __ordinaryBindings[18].Heartbeat
-													r38_1 = r3_69
-													r3_50 = r3_69.Connect
-													r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-												end
-											end
-										end
-										r10_2.connection = r3_50(r38_1, r39_1)
-										__ordinaryBindings[16] = r10_2
-										return r4_35
-									end
-								else
-									r10_2.standY = r11.Position.Y
-									r10_2.goal = __ordinaryBindings[13](r11)
-									local r2_5 = r2_1 + 4026530688
-									r10_2.plan = {
-										trav = {},
-										ys = {},
-										lift = {},
-										targets = {},
-										held = {},
-										count = __ordinaryBindings[7][161],
-										n = __ordinaryBindings[7][161],
-										step = 0.02,
-										caps = { 3, 1.5, 1.5 },
-										got = { 0, 0, __ordinaryBindings[7][161] },
-									}
-									r10_2.samples = {}
-									r10_2.threatChecked = -math.huge
-									if __ordinaryBindings[14](r10_2, r11, nil, __ordinaryBindings[9](), 0.02) then
-										local r13_4 = r10_2.plan
-										local r16_4 = __ordinaryBindings[7][100]
-										if r10_2.plan.carrier then
-											local r12_9 = __ordinaryBindings[15](r13_4, r11, r3, r16_4, 0.02, nil, nil, r15.Unit)
-											local r4_19 = Vector3.new(-r3.Z, 0, r3.X)
-											local r7_9 = r12_9:Dot(r3)
-											local r11_9 = r12_9:Dot(r4_19)
-											local r3_18 = __ordinaryBindings[3].DirectionChoices[__ordinaryBindings[3].GetDirectionName(r7_9, r11_9)]
-											if r3_18 then
-												r4_35 = { Name = r3_18.Name, Forward = r7_9, Right = r11_9 }
-												r10_2.choice = r4_35
-												r10_2.named = r3_18
-												if __ordinaryBindings[16] then
-													__ordinaryBindings[17](__ordinaryBindings[16])
-													local r3_80 = __ordinaryBindings[18].Heartbeat
-													r38_1 = r3_80
-													r3_50 = r3_80.Connect
-													r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-												else
-													local r3_81 = __ordinaryBindings[18].Heartbeat
-													r38_1 = r3_81
-													r3_50 = r3_81.Connect
-													r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-												end
-											else
-												r4_35 = { Name = r37.Name, Forward = r7_9, Right = r11_9 }
-												r10_2.choice = r4_35
-												r10_2.named = r37
-												if __ordinaryBindings[16] then
-													__ordinaryBindings[17](__ordinaryBindings[16])
-													local r3_92 = __ordinaryBindings[18].Heartbeat
-													r38_1 = r3_92
-													r3_50 = r3_92.Connect
-													r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-												else
-													local r3_93 = __ordinaryBindings[18].Heartbeat
-													r38_1 = r3_93
-													r3_50 = r3_93.Connect
-													r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-												end
-											end
-										else
-											local r12_10 = __ordinaryBindings[15](r13_4, r11, r3, r16_4, __ordinaryBindings[7][161], nil, nil, r15.Unit)
-											local r4_20 = Vector3.new(-r3.Z, 0, r3.X)
-											local r7_10 = r12_10:Dot(r3)
-											local r11_10 = r12_10:Dot(r4_20)
-											local r3_20 = __ordinaryBindings[3].DirectionChoices[__ordinaryBindings[3].GetDirectionName(r7_10, r11_10)]
-											if r3_20 then
-												r4_35 = {
-													Name = r3_20.Name,
-													Forward = r7_10,
-													Right = r11_10,
-												}
-												r10_2.choice = r4_35
-												r10_2.named = r3_20
-												if __ordinaryBindings[16] then
-													__ordinaryBindings[17](__ordinaryBindings[16])
-													local r3_72 = __ordinaryBindings[18].Heartbeat
-													r38_1 = r3_72
-													r3_50 = r3_72.Connect
-													r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-												else
-													local r3_73 = __ordinaryBindings[18].Heartbeat
-													r38_1 = r3_73
-													r3_50 = r3_73.Connect
-													r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-												end
-											else
-												r4_35 = { Name = r37.Name, Forward = r7_10, Right = r11_10 }
-												r10_2.choice = r4_35
-												r10_2.named = r37
-												if __ordinaryBindings[16] then
-													__ordinaryBindings[17](__ordinaryBindings[16])
-													local r3_84 = __ordinaryBindings[18].Heartbeat
-													r38_1 = r3_84
-													r3_50 = r3_84.Connect
-													r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-												else
-													local r3_85 = __ordinaryBindings[18].Heartbeat
-													r38_1 = r3_85
-													r3_50 = r3_85.Connect
-													r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-												end
-											end
-										end
-										r10_2.connection = r3_50(r38_1, r39_1)
-										__ordinaryBindings[16] = r10_2
-										return r4_35
-									end
-								end
-							else
-								r10_2.standY = r11.Position.Y
-								r10_2.goal = __ordinaryBindings[13](r11)
-								r2_2 = r2_1 + 4026530688
-								r10_2.plan = {
-									trav = {},
-									ys = {},
-									lift = {},
-									targets = {},
-									held = {},
-									count = __ordinaryBindings[7][161],
-									n = __ordinaryBindings[7][161],
-									step = 0.02,
-									caps = { 3, 1.5, 1.5 },
-									got = { 0, 0, __ordinaryBindings[7][161] },
-								}
-								r10_2.samples = {}
-								r10_2.threatChecked = -math.huge
-								if __ordinaryBindings[14](r10_2, r11, nil, __ordinaryBindings[9](), 0.02) then
-									r13 = r10_2.plan
-									r16 = __ordinaryBindings[7][100]
-									if r10_2.plan.carrier then
-										r12_1 = __ordinaryBindings[15](r13, r11, r3, r16, 0.02, nil, nil, r15.Unit)
-										r4_11 = Vector3.new(-r3.Z, 0, r3.X)
-										local r5_5 = r12_1.Dot
-										r7_1 = r5_5(r12_1, r3)
-										local r5_6 = r12_1.Dot
-										r11_1 = r5_6(r12_1, r4_11)
-										local r3_1 = __ordinaryBindings[3].GetDirectionName
-										r3_2 = __ordinaryBindings[3].DirectionChoices[r3_1(r7_1, r11_1)]
-										if r3_2 then
-											r4_35 = { Name = r3_2.Name, Forward = r7_1, Right = r11_1 }
-											r10_2.choice = r4_35
-											r10_2.named = r3_2
-											if __ordinaryBindings[16] then
-												__ordinaryBindings[17](__ordinaryBindings[16])
-												r3_52 = __ordinaryBindings[18].Heartbeat
-												r38_1 = r3_52
-												r3_50 = r3_52.Connect
-												r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-											else
-												r3_53 = __ordinaryBindings[18].Heartbeat
-												r38_1 = r3_53
-												r3_50 = r3_53.Connect
-												r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-											end
-										else
-											r4_35 = { Name = r37.Name, Forward = r7_1, Right = r11_1 }
-											r10_2.choice = r4_35
-											r10_2.named = r37
-											if __ordinaryBindings[16] then
-												__ordinaryBindings[17](__ordinaryBindings[16])
-												r3_60 = __ordinaryBindings[18].Heartbeat
-												r38_1 = r3_60
-												r3_50 = r3_60.Connect
-												r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-											else
-												r3_61 = __ordinaryBindings[18].Heartbeat
-												r38_1 = r3_61
-												r3_50 = r3_61.Connect
-												r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-											end
-										end
-									else
-										r12_2 = __ordinaryBindings[15](r13, r11, r3, r16, __ordinaryBindings[7][161], nil, nil, r15.Unit)
-										r4_12 = Vector3.new(-r3.Z, 0, r3.X)
-										local r5_7 = r12_2.Dot
-										r7_2 = r5_7(r12_2, r3)
-										local r5_8 = r12_2.Dot
-										r11_2 = r5_8(r12_2, r4_12)
-										local r3_3 = __ordinaryBindings[3].GetDirectionName
-										r3_4 = __ordinaryBindings[3].DirectionChoices[r3_3(r7_2, r11_2)]
-										if r3_4 then
-											r4_35 = { Name = r3_4.Name, Forward = r7_2, Right = r11_2 }
-											r10_2.choice = r4_35
-											r10_2.named = r3_4
-											if __ordinaryBindings[16] then
-												__ordinaryBindings[17](__ordinaryBindings[16])
-												r3_49 = __ordinaryBindings[18].Heartbeat
-												r38_1 = r3_49
-												r3_50 = r3_49.Connect
-												r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-											else
-												r3_51 = __ordinaryBindings[18].Heartbeat
-												r38_1 = r3_51
-												r3_50 = r3_51.Connect
-												r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-											end
-										else
-											r4_35 = { Name = r37.Name, Forward = r7_2, Right = r11_2 }
-											r10_2.choice = r4_35
-											r10_2.named = r37
-											if __ordinaryBindings[16] then
-												__ordinaryBindings[17](__ordinaryBindings[16])
-												r3_54 = __ordinaryBindings[18].Heartbeat
-												r38_1 = r3_54
-												r3_50 = r3_54.Connect
-												r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-											else
-												r3_55 = __ordinaryBindings[18].Heartbeat
-												r38_1 = r3_55
-												r3_50 = r3_55.Connect
-												r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-											end
-										end
-									end
-									r10_2.connection = r3_50(r38_1, r39_1)
-									__ordinaryBindings[16] = r10_2
-									return r4_35
-								end
-							end
-						else
-							r10_2.standY = r11.Position.Y
-							r10_2.goal = __ordinaryBindings[13](r11)
-							r2_2 = r2_1 + 4026530688
-							r10_2.plan = {
-								trav = {},
-								ys = {},
-								lift = {},
-								targets = {},
-								held = {},
-								count = __ordinaryBindings[7][161],
-								n = __ordinaryBindings[7][161],
-								step = 0.02,
-								caps = { 3, 1.5, 1.5 },
-								got = { 0, 0, __ordinaryBindings[7][161] },
-							}
-							r10_2.samples = {}
-							r10_2.threatChecked = -math.huge
-							if __ordinaryBindings[14](r10_2, r11, nil, __ordinaryBindings[9](), 0.02) then
-								r13 = r10_2.plan
-								r16 = __ordinaryBindings[7][100]
-								if r10_2.plan.carrier then
-									r12_1 = __ordinaryBindings[15](r13, r11, r3, r16, 0.02, nil, nil, r15.Unit)
-									r4_11 = Vector3.new(-r3.Z, 0, r3.X)
-									r7_1 = r12_1:Dot(r3)
-									r11_1 = r12_1:Dot(r4_11)
-									r3_2 = __ordinaryBindings[3].DirectionChoices[__ordinaryBindings[3].GetDirectionName(r7_1, r11_1)]
-									if r3_2 then
-										r4_35 = { Name = r3_2.Name, Forward = r7_1, Right = r11_1 }
-										r10_2.choice = r4_35
-										r10_2.named = r3_2
-										if __ordinaryBindings[16] then
-											__ordinaryBindings[17](__ordinaryBindings[16])
-											r3_52 = __ordinaryBindings[18].Heartbeat
-											r38_1 = r3_52
-											r3_50 = r3_52.Connect
-											r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-										else
-											r3_53 = __ordinaryBindings[18].Heartbeat
-											r38_1 = r3_53
-											r3_50 = r3_53.Connect
-											r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-										end
-									else
-										r4_35 = { Name = r37.Name, Forward = r7_1, Right = r11_1 }
-										r10_2.choice = r4_35
-										r10_2.named = r37
-										if __ordinaryBindings[16] then
-											__ordinaryBindings[17](__ordinaryBindings[16])
-											r3_60 = __ordinaryBindings[18].Heartbeat
-											r38_1 = r3_60
-											r3_50 = r3_60.Connect
-											r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-										else
-											r3_61 = __ordinaryBindings[18].Heartbeat
-											r38_1 = r3_61
-											r3_50 = r3_61.Connect
-											r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-										end
-									end
-								else
-									r12_2 = __ordinaryBindings[15](r13, r11, r3, r16, __ordinaryBindings[7][161], nil, nil, r15.Unit)
-									r4_12 = Vector3.new(-r3.Z, 0, r3.X)
-									r7_2 = r12_2:Dot(r3)
-									r11_2 = r12_2:Dot(r4_12)
-									r3_4 = __ordinaryBindings[3].DirectionChoices[__ordinaryBindings[3].GetDirectionName(r7_2, r11_2)]
-									if r3_4 then
-										r4_35 = { Name = r3_4.Name, Forward = r7_2, Right = r11_2 }
-										r10_2.choice = r4_35
-										r10_2.named = r3_4
-										if __ordinaryBindings[16] then
-											__ordinaryBindings[17](__ordinaryBindings[16])
-											r3_49 = __ordinaryBindings[18].Heartbeat
-											r38_1 = r3_49
-											r3_50 = r3_49.Connect
-											r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-										else
-											r3_51 = __ordinaryBindings[18].Heartbeat
-											r38_1 = r3_51
-											r3_50 = r3_51.Connect
-											r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-										end
-									else
-										r4_35 = { Name = r37.Name, Forward = r7_2, Right = r11_2 }
-										r10_2.choice = r4_35
-										r10_2.named = r37
-										if __ordinaryBindings[16] then
-											__ordinaryBindings[17](__ordinaryBindings[16])
-											r3_54 = __ordinaryBindings[18].Heartbeat
-											r38_1 = r3_54
-											r3_50 = r3_54.Connect
-											r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-										else
-											r3_55 = __ordinaryBindings[18].Heartbeat
-											r38_1 = r3_55
-											r3_50 = r3_55.Connect
-											r39_1 = function()local i,x=pcall( __ordinaryBindings[19] , r10_2 );if i then if not(x)then  __ordinaryBindings[17] ( r10_2 );end;else  __ordinaryBindings[17] ( r10_2 );end;end
-										end
-									end
-								end
-								r10_2.connection = r3_50(r38_1, r39_1)
-								__ordinaryBindings[16] = r10_2
-								return r4_35
-							end
-						end
-					end
-				end
-				return nil
-			end
-			return nil
-		end
-		return nil
-	end
-	return nil
-end
-return nil
-end
-end
-Factories.GoalFrame=function(__ordinaryBindings)
-return function(arg1)
-local state = 1
-local r22, r4, r3, r4_1, r3_1, r8, r3_2, r2_3, r1_4, r6_2, r7_2, r7_3, r2_2, r1_3, r6, r7, r7_1, r2_5, r1_10, r6_4, r7_5, r3_4, r1_6, r1_7
-while true do
-	if state == 1 then
-		r22 = arg1
-		r4 = __ordinaryBindings[1]("Client.Gameplay.PracticeSession")
-		r3 = pcall
-		if r4 then
-			state = 2
-		else
-			state = 3
-		end
-	elseif state == 2 then
-		r4 = r4.GetDefendedGoalPart
-		state = 3
-	elseif state == 3 then
-		local r1, r2 = r3(r4)
-		r4_1 = r2
-		if r1 then
-			state = 4
-		else
-			state = 6
-		end
-	elseif state == 4 then
-		r3_1 = nil
-		if typeof(r4_1) ~= "Instance" then
-			state = 6
-		else
-			state = 5
-		end
-	elseif state == 5 then
-		state = 43
-	elseif state == 6 then
-		r8 = __ordinaryBindings[2]()
-		r3_2 = __ordinaryBindings[3]:FindFirstChild("Map")
-		if r3_2 then
-			state = 10
-		else
-			state = 7
-		end
-	elseif state == 7 then
-		if r8 then
-			state = 9
-		else
-			state = 8
-		end
-	elseif state == 8 then
-		r4_1 = r8
-		state = 21
-	elseif state == 9 then
-		state = 20
-	elseif state == 10 then
-		r3_2 = r3_2:FindFirstChild(__ordinaryBindings[4][59])
-		if r8 then
-			state = 19
-		else
-			state = 11
-		end
-	elseif state == 11 then
-		r4_1 = r8
-		r2_3 = __ordinaryBindings[1]("Modules.Gameplay.MatchSettings")
-		r1_4 = pcall
-		if r2_3 then
-			state = 13
-		else
-			state = 12
-		end
-	elseif state == 12 then
-		r6_2 = r1_4
-		r7_2 = r2_3
-		state = 14
-	elseif state == 13 then
-		r6_2 = r1_4
-		r7_2 = r2_3.GetOpposingTeamName
-		state = 14
-	else
-		local r6_1
-		if state == 14 then
-			r6_1, r7_3 = r6_2(r7_2, r8)
-			if r6_1 then
-				state = 15
-			else
-				state = 34
-			end
-		else
-			local r1_8
-			if state == 15 then
-				r1_8 = type(r7_3) == "string"
-				if r1_8 then
-					state = 16
-				else
-					state = 36
-				end
-			elseif state == 16 then
-				if r3_2 then
-					state = 18
-				else
-					state = 17
-				end
-			elseif state == 17 then
-				state = 27
-			elseif state == 18 then
-				state = 38
-			elseif state == 19 then
-				if r3_2 then
-					state = 28
-				else
-					state = 20
-				end
-			elseif state == 20 then
-				r4_1 = r3_2
-				state = 21
-			elseif state == 21 then
-				r2_2 = __ordinaryBindings[1]("Modules.Gameplay.MatchSettings")
-				r1_3 = pcall
-				if r2_2 then
-					state = 23
-				else
-					state = 22
-				end
-			elseif state == 22 then
-				r6 = r1_3
-				r7 = r2_2
-				state = 24
-			elseif state == 23 then
-				r6 = r1_3
-				r7 = r2_2.GetOpposingTeamName
-				state = 24
-			elseif state == 24 then
-				r6_1, r7_1 = r6(r7, r8)
-				if r6_1 then
-					state = 25
-				else
-					state = 34
-				end
-			elseif state == 25 then
-				r1_8 = type(r7_1) == "string"
-				if r1_8 then
-					state = 26
-				else
-					state = 36
-				end
-			elseif state == 26 then
-				state = 27
-			elseif state == 27 then
-				state = 40
-			elseif state == 28 then
-				r4_1 = r3_2:FindFirstChild(r8)
-				if r4_1 then
-					state = 29
-				else
-					state = 30
-				end
-			elseif state == 29 then
-				r4_1 = r4_1:FindFirstChild("Goal")
-				state = 30
-			elseif state == 30 then
-				r2_5 = __ordinaryBindings[1]("Modules.Gameplay.MatchSettings")
-				r1_10 = pcall
-				if r2_5 then
-					state = 32
-				else
-					state = 31
-				end
-			elseif state == 31 then
-				r6_4 = r1_10
-				r7_5 = r2_5
-				state = 33
-			elseif state == 32 then
-				r6_4 = r1_10
-				r7_5 = r2_5.GetOpposingTeamName
-				state = 33
-			elseif state == 33 then
-				r6_1, r7_3 = r6_4(r7_5, r8)
-				if r6_1 then
-					state = 35
-				else
-					state = 34
-				end
-			elseif state == 34 then
-				state = 40
-			elseif state == 35 then
-				r1_8 = type(r7_3) == "string"
-				if r1_8 then
-					state = 37
-				else
-					state = 36
-				end
-			elseif state == 36 then
-				state = 40
-			elseif state == 37 then
-				state = 38
-			elseif state == 38 then
-				r3_4 = r3_2:FindFirstChild(r7_3)
-				if r3_4 then
-					state = 42
-				else
-					state = 39
-				end
-			elseif state == 39 then
-				state = 40
-			elseif state == 40 then
-				local r2_4 = __ordinaryBindings[4][66]
-				if typeof(r4_1) ~= r2_4 then
-					state = 56
-				else
-					state = 41
-				end
-			elseif state == 41 then
-				if r4_1:IsA("BasePart") then
-					state = 51
-				else
-					state = 45
-				end
-			elseif state == 42 then
-				r3_1 = r3_4:FindFirstChild("Goal")
-				state = 43
-			elseif state == 43 then
-				local r2_1 = __ordinaryBindings[4][66]
-				if typeof(r4_1) ~= r2_1 then
-					state = 56
-				else
-					state = 44
-				end
-			elseif state == 44 then
-				if r4_1:IsA("BasePart") then
-					state = 46
-				else
-					state = 45
-				end
-			elseif state == 45 then
-				return nil
-			elseif state == 46 then
-				if r3_1 then
-					state = 47
-				else
-					state = 51
-				end
-			elseif state == 47 then
-				if r3_1:IsA("BasePart") then
-					state = 49
-				else
-					state = 48
-				end
-			elseif state == 48 then
-				state = 51
-			elseif state == 49 then
-				r1_6 = r3_1.Position
-				if r1_6 then
-					state = 52
-				else
-					state = 50
-				end
-			elseif state == 50 then
-				state = 51
-			elseif state == 51 then
-				r1_6 = r22.Position
-				state = 53
-			elseif state == 52 then
-				state = 53
-			elseif state == 53 then
-				r1_7 = (r1_6 - r4_1.Position) * __ordinaryBindings[5]
-				if r1_7.Magnitude < __ordinaryBindings[4][74] then
-					state = 55
-				else
-					state = 54
-				end
-			elseif state == 54 then
-				local r3_3 = r1_7.Unit
-				local r1_11 = Vector3.new(-r3_3.Z, 0, r3_3.X)
-				local r5 = r4_1.CFrame
-				local r6_3 = r4_1.Size
-				local r7_4 = 2823027
-				local r2_6 = function(s25, s26)
-					local s2 = r5.RightVector
-					local s4 = r6_3.X
-					local s4_1 = math.abs(s2:Dot(s25)) * s4
-					bit32.bxor(s26, 440701954)
-					local s2_1 = r5.UpVector
-					local s5 = r6_3.Y
-					local s4_2 = s4_1 + math.abs(s2_1:Dot(s25)) * s5
-					local s2_2 = r5.LookVector
-					local s5_1 = r6_3.Z
-					return (s4_2 + math.abs(s2_2:Dot(s25)) * s5_1) * 0.5
-				end
-				local r8_1 = { part = r4_1 }
-				local r4_2 = r4_1.Position
-				r7_4 = bit32.bxor(r7_4, 104129365)
-				r8_1.mouth = r4_2 + r3_3 * r2_6(r3_3, 94460711)
-				r8_1.side = r1_11 * r2_6(r1_11, 94460711)
-				return r8_1
-			elseif state == 55 then
-				return nil
-			elseif state == 56 then
-				return nil
-			end
-		end
-	end
-end
-end
-end
-return Factories
-
-end)()
-local Native={}
-Native[2]=(function()
--- Extracted original native helper 2; caller context bindings are not reconstructed.
-return function(context)
-    local upvalue1=context[1];
-    return function(arg1)
-        local l=upvalue1("Modules.Characters.Actors");
-        if l then 
-            if type(arg1)~="number"then 
-                return nil;end;
-        else 
-            return nil;end;
-        local T,w=pcall(l.GetByUserId,arg1);
-        if T then 
-            if w==nil then 
-                return nil;end;
-        else 
-            return nil;end;
-        T,arg1=pcall(l.GetCharacter,w);
-        return T and typeof(arg1)=="Instance"and arg1 or nil;
-    end;
-end
-
-end)()
-Native[11]=(function()
--- Extracted original native helper 11; caller context bindings are not reconstructed.
-return function(context)
-    local upvalue1=context[1];
-    return function(arg1)
-        local l=upvalue1("Modules.Characters.CharacterMotion");
-        if l then 
-            local T,w=pcall(l.GetVelocity,arg1);
-            if T then 
-                if typeof(w)=="Vector3"then 
-                    return w;end;end;end;
-        l=arg1:FindFirstChild("HumanoidRootPart");
-        return l and l.AssemblyLinearVelocity or Vector3.zero;
-    end;
-end
-
-end)()
-Native[26]=(function()
--- Extracted original native helper 26; caller context bindings are not reconstructed.
-return function(context)
-    local upvalue1=context[1];
-    local upvalue2=context[2];
-    return function()
-        local i=upvalue1();
-        if not(i)then 
-            return nil;end;
-        local T=upvalue2("Client.Gameplay.ActorTeams");
-        if not(T)then 
-            return nil;end;
-        local l,w=pcall(T.GetCharacterTeamName,i);
-        return l and w or nil;
-    end;
-end
-
-end)()
-Native[40]=(function()
--- Extracted original native helper 40; caller context bindings are not reconstructed.
-return function(context)
-    local upvalue1=context[1];
-    return function()
-        local i=upvalue1.Character;
-        return i and i.Parent and i or nil;
-    end;
-end
-
-end)()
-Native[45]=(function()
--- Extracted original native helper 45; caller context bindings are not reconstructed.
-return function(context)
-    local upvalue1=context[1];
-    local upvalue2=context[2];
-    return function(arg1)
-        local w=upvalue1[arg1];
-        if w~=nil then 
-            return w or nil;end;
-        w=upvalue2;
-        for l in arg1:gmatch("[^%.]+")do 
-            w=w and(w:FindFirstChild(l));end;
-        local l,x=pcall(require,w);
-        upvalue1[arg1]=l and type(x)=="table"and x or false;
-        l=upvalue1[arg1]or nil;
-        return l;
-    end;
-end
-
-end)()
-Native[49]=(function()
--- Extracted original native helper 49; caller context bindings are not reconstructed.
-return function(context)
-    local upvalue1=context[1];
-    return function(arg1)
-        local l=upvalue1:FindFirstChild("Characters");
-        local T,w,x=l and(l:FindFirstChild("Players")),l and(l:FindFirstChild("NPCs")),arg1 or{};
-        if arg1 then 
-            table.clear(arg1);end;
-        if T then 
-            for i,i in T:GetChildren()do 
-                if i:IsA("Model")then 
-                    table.insert(x,i);end;end;end;
-        if w then 
-            for i,i in w:GetChildren()do 
-                if i:IsA("Model")then 
-                    table.insert(x,i);end;end;end;
-        return x;
-    end;
-end
-
-end)()
-Native[92]=(function()
--- Extracted original native helper 92; caller context bindings are not reconstructed.
-return function(context)
-    local upvalue1=context[1];
-    return function(arg1)
-        local l=upvalue1("Modules.Characters.CharacterMotion");
-        if l then 
-            local T,w=pcall(l.GetPosition,arg1);
-            if T then 
-                if typeof(w)=="Vector3"then 
-                    return w;end;end;end;
-        l=arg1:FindFirstChild("HumanoidRootPart");
-        return l and l.Position or nil;
-    end;
-end
-
-end)()
-Native[103]=(function()
--- Extracted original native helper 103; caller context bindings are not reconstructed.
-return function(context)
-    local upvalue1=context[1];
-    return function()
-        local i=upvalue1();
-        return i and i:FindFirstChild("HumanoidRootPart")or nil;
-    end;
-end
-
-end)()
-Native[2064]=(function()
--- Extracted original native helper 2064; caller context bindings are not reconstructed.
-return function(context)
-    local upvalue1=context[1];
-    local upvalue2=context[2];
-    local upvalue3=context[3];
-    local upvalue4=context[4];
-    local upvalue5=context[5];
-    local upvalue6=context[6];
-    local upvalue7=context[7];
-    local upvalue8=context[8];
-    local upvalue9=context[9];
-    local upvalue10=context[10];
-    local upvalue11=context[11];
-    local upvalue12=context[12];
-    local upvalue13=context[13];
-    return function(arg1)
-        local F,D=arg1.root,os.clock();
-        local N=D-arg1.started;
-        if upvalue1.Running then 
-            if upvalue2.DiveAimbot then 
-                if F.Parent then 
-                    if N>upvalue3.SaveWindowSeconds then 
-                        return false;end;
-                else 
-                    return false;end;
-            else 
-                return false;end;
-        else 
-            return false;end;
-        local T=upvalue4.GetMotionSample(F);
-        if not(T)then 
-            return N<0.15;end;
-        N=upvalue5.CurrentCamera;
-        if not N then 
-            return false;end;
-        local l=D-arg1.frameAt;
-        arg1.frameAt=D;
-        if upvalue6(arg1)then 
-            return false;elseif upvalue7(arg1,F)then 
-            return false;
-        end;
-        if not(upvalue8(arg1,F,T,upvalue9(),0.03))then 
-            return true;end;
-        local w,m,q,g=arg1.plan,T.Direction,arg1.choice,arg1.named;
-        local S,j,M,s,Y=upvalue10(w,m.X,m.Z);
-        if j>0 then 
-            if M==1 then 
-                if Y then 
-                    if s>=0.5 then 
-                        return false;end;
-                else 
-                    return false;end;end;end;
-        M=upvalue11.GetFlatUnit(N.CFrame.LookVector,m);
-        arg1=Vector3.new(-M.Z,0,M.X);
-        Y=(M*g.Forward+arg1*g.Right).Unit;
-        D,g,s=upvalue12(w,F,m,0.2617993877991494,0.01,Y,0.7853981633974483);
-        if not s then 
-            if m:Dot(Y)>=0.7061067811865476 then 
-                if g>=S-0.004 then 
-                    return true;end;
-                if S<10 then 
-                    if j<2.99 then 
-                        if S-g<0.15 then 
-                            F,N=upvalue10(w,D.X,D.Z);
-                            if N<=j+0.01 then 
-                                return true;end;end;end;end;end;end;
-        D=upvalue13(D,m,12.566370614359172*l);
-        g=(M*q.Forward+arg1*q.Right).Unit;
-        T=math.atan2(g.X*m.Z-g.Z*m.X,g:Dot(m));
-        w=upvalue4.RotateFlatDirection(D,-T);
-        q.Forward,q.Right=w:Dot(M),w:Dot(arg1);
-        return true;
-    end;
-end
-
-end)()
-Native[2920]=(function()
--- Extracted original native helper 2920; caller context bindings are not reconstructed.
-return function(context)
-    local upvalue1=context[1];
-    local upvalue2=context[2];
-    local upvalue3=context[3];
-    local upvalue4=context[4];
-    local upvalue5=context[5];
-    local upvalue6=context[6];
-    local upvalue7=context[7];
-    return function(arg1,arg2,arg3,arg4,arg5,arg6,arg7,arg8,arg9,arg10,arg11,arg12)
-        local Y=upvalue1(arg3);
-        if Y then 
-            if typeof(arg5)~="Vector3"then 
-                return false;end;
-        else 
-            return false;end;
-        local T,Q,H,y=upvalue2(arg3)*upvalue3,upvalue4(arg3),Y+Vector3.new(0,upvalue5[6][upvalue5[5]].body,0),upvalue6(arg2,true,3*arg11,arg12);
-        for l=1,arg2.n,1 do 
-            Y=arg10+(l-1)*arg2.step+arg1.lead;
-            y[l]=l<=arg9 and Y>=arg6 and Y<arg4 and H+T*math.clamp(Y-arg10+Q,0,arg4-arg10+Q)or false;end;
-        if arg7 then 
-            Q=arg8==-math.huge;
-            arg9,H=upvalue6(arg2,false,Q and 3 or 3*arg11,Q and 1 or arg12),arg2.n;
-            for l=1,H,1 do 
-                arg3=arg10+(l-1)*arg2.step+arg1.lead;
-                arg9[l]=arg3>=arg8 and arg3<arg4-0.3 and arg3<arg7.crossing and upvalue7(arg7,arg3)or false;end;end;
-        arg8=arg1.goal;
-        for l=-1,1,1 do 
-            arg7=arg8 and(arg8.mouth+arg8.side*(l*0.7)-arg5)*upvalue3;
-            arg9=arg7 and arg7.Magnitude or 0;
-            if arg9>0.01 then 
-                T,arg3=arg7.Unit,upvalue6(arg2,false,arg11,arg12);
-                for w=1,arg2.n,1 do 
-                    arg6=arg10+(w-1)*arg2.step+arg1.lead;
-                    H=100*(arg6-arg4);
-                    if arg6>=arg4 then 
-                        if H<=arg9 then 
-                            l=arg5+T*H;
-                            arg3[w]=Vector3.new(l.X,arg5.Y+(arg1.standY-arg5.Y)*H/arg9,l.Z);
-                        else 
-                            arg3[w]=false;end;
-                    else 
-                        arg3[w]=false;end;end;end;end;
-        return true;
-    end;
-end
-
-end)()
-Native[6428]=(function()
--- Extracted original native helper 6428; caller context bindings are not reconstructed.
-return function(context)
-    local upvalue1=context[1];
-    return function(arg1,arg2,arg3)
-        local x,m,q,g,S,j,W,t,c,C,F,D,N,M=upvalue1[6][upvalue1[5]],-arg3,arg1.ox,arg1.oz,arg1.trav,arg1.ys,arg1.lift,arg1.targets,arg1.count,arg1.step,arg1.caps,arg1.got,arg1.held,math.huge;
-        for T=1,c,1 do 
-            N[T]=false;end;
-        D[1]=0;
-        D[2]=0;
-        D[3]=0;
-        local T,s,Y,Q=false,0,0,0;
-        for H=1,arg1.n,1 do 
-            local i=S[H];
-            local S,y,L=q+arg2*i,g+arg3*i,j[H];
-            local q,g=0,0;
-            for j=1,c,1 do 
-                i=t[j];
-                local t=i.points[H];
-                if t then 
-                    if N[j]then 
-                    else 
-                        local c,_;
-                        if i.tackle then 
-                            local v,r=t.X-(S+arg2*x.tackleAhead),t.Z-(y+arg3*x.tackleAhead);
-                            local G=math.max(math.abs(v*arg2+r*arg3)/x.tackleZ,math.abs(v*m+r*arg2)/x.tackleX,math.abs(t.Y-L-x.tackleDrop)/x.tackleY);
-                            c,_=G<=1,1-G;
-                            M=if c then M else math.min(M,G-1);
-                        else 
-                            local v,r=t.X-S,t.Z-y;
-                            local S,y=(v*arg2+r*arg3)/x.saveZ,(v*m+r*arg2)/x.saveX;
-                            r,v=math.sqrt(S*S+y*y),t.Y-L-x.saveDrop;
-                            y=(v>0 and v-x.saveY-W[H]or-v-x.saveY)/x.saveY;
-                            c,_=r<=1 and y<=0,1-r;
-                            M=if c then M else math.min(M,math.max(r-1,0)+math.max(y,0)*0.5);end;
-                        if c then 
-                            N[j]=true;
-                            T=if i.tackle then true else T;
-                            local l=i.group;
-                            local w=math.min(i.weight,F[l]-D[l]);
-                            if w>0 then 
-                                D[l]=D[l]+w;
-                                q+=w;
-                            else end;
-                            w=math.max(g,_);
-                            g=w;
-                        else end;end;
-                else end;end;
-            if q>0 then 
-                s=math.min(3,s+q);
-                if s>=3 then 
-                    Y,Q=H,g;
-                    break;end;
-                Y,Q=H,g;
-            else end;end;
-        if s<=0 then 
-            return 10+M,0;end;
-        return 3-s+(Y-1)*C-0.05*Q,s,Y,Q,T;
-    end;
-end
-
-end)()
-Native[7115]=(function()
--- Extracted original native helper 7115; caller context bindings are not reconstructed.
-return function(context)
-    local upvalue1=context[1];
-    return function(arg1,arg2,arg3)
-        local x=math.atan2(arg2.X*arg1.Z-arg2.Z*arg1.X,arg2:Dot(arg1));
-        if math.abs(x)<=arg3 then 
-            return arg1;end;
-        arg1=upvalue1.RotateFlatDirection;
-        return arg1(arg2,math.clamp(x,-arg3,arg3));
-    end;
-end
-
-end)()
-Native[8262]=(function()
--- Extracted original native helper 8262; caller context bindings are not reconstructed.
-return function(context)
-    return function(arg1,arg2)
-        local l,w=arg1.points,(arg2-arg1.from)/0.02+1;
-        arg2=math.floor(w);
-        if arg2<1 then 
-            return l[1];end;
-        if arg2>=#l then 
-            return l[#l];end;
-        return l[arg2]:Lerp(l[arg2+1],w-arg2);
-    end;
-end
-
-end)()
-Native[8305]=(function()
--- Extracted original native helper 8305; caller context bindings are not reconstructed.
-return function(context)
-    local upvalue1=context[1];
-    local upvalue2=context[2];
-    local upvalue3=context[3];
-    local upvalue4=context[4];
-    local upvalue5=context[5];
-    local upvalue6=context[6];
-    local upvalue7=context[7];
-    local upvalue8=context[8];
-    local upvalue9=context[9];
-    local upvalue10=context[10];
-    local upvalue11=context[11];
-    local upvalue12=context[12];
-    local upvalue13=context[13];
-    return function(arg1,arg2,arg3,arg4,arg5)
-        local s,Y,Q,H=upvalue1();
-        if not(s)then 
-            return false;end;
-        local T,y,L,_,v,r,G=arg1.plan,arg3 and arg3.ElapsedSeconds or 0,arg3 and arg3.WarpedSeconds or 0,arg3 and arg3.TravelScale or 1,arg3 and arg3.Distance or arg1.distance,arg3 and arg3.VerticalVelocity or upvalue2.InitialVerticalVelocity,arg3 and arg3.Gravity or upvalue2.GravityStudsPerSecondSquared;
-        local f,V,O,a=upvalue3.GetTravel(L,v),math.max(0,upvalue2.DurationSeconds-y),math.floor((upvalue2.SaveWindowSeconds-y)/arg5)+1,math.floor((upvalue2.HitboxCurveSeconds-y)/arg5)+1;
-        if O<1 then 
-            return false;end;
-        local l,e=arg2.Position,arg3==nil;
-        for J=1,O,1 do 
-            arg3=(J-1)*arg5;
-            T.trav[J]=upvalue3.GetTravel(L+math.min(arg3,V)*_,v)-f;
-            T.ys[J]=math.max(arg1.standY,l.Y+r*arg3+0.5*G*arg3*arg3);
-            T.lift[J]=e and upvalue4[6][upvalue4[5]].lift*arg3/(1+0.5*upvalue4[6][upvalue4[5]].liftGravity*arg3*arg3)or 0;end;
-        T.n,T.step,T.ox,T.oz=O,arg5,l.X,l.Z;
-        T.count=0;
-        T.wait=false;
-        T.carrier=s=="carrier";
-        if s=="carrier"then 
-            return upvalue5(arg1,T,Y,a);end;
-        if s=="locked"then 
-            v,arg2=upvalue6(Q.VolleyArriveAt)and math.max(Q.VolleyArriveAt,arg4)or arg4,upvalue7("Modules.Ball.VolleyLockOn");
-            l,e=pcall(arg2.GetLockedPosition,Q,H,Y,v);
-            e=if l then if typeof(e)~="Vector3"then upvalue8(Y)else e else(upvalue8(Y));
-            y,r=-math.huge,-math.huge;
-            return upvalue9(arg1,T,Y,v,e,y,nil,r,a,arg4,1,1);end;
-        y=upvalue10(arg1.samples,Q,H,arg4,(O-1)*arg5+arg1.lead+0.02,arg1.goal);
-        if arg1.threatKey~=y.key or arg4-arg1.threatChecked>=0.05 then 
-            G,_,arg3,r=upvalue11(Q,H,arg4);
-            arg1.threatChecked=arg4;
-            if G then 
-                arg1.threatKey,arg1.threatAt=y.key,arg4+G;
-                arg1.striker=_;
-                arg1.laterAt=arg3 and arg4+arg3;
-                arg1.later=r;elseif arg1.threatKey~=y.key then 
-                arg1.threatKey=y.key;
-                arg1.threatAt=nil;
-                arg1.striker=nil;
-                arg1.laterAt=nil;
-                arg1.later=nil;
-            end;end;
-        e,Q,O,f=arg1.threatAt,arg1.striker,arg1.laterAt,arg1.later;
-        if O then 
-            if e then 
-                if e<=arg4 then 
-                    v=nil;
-                    e,Q,O=O,f,v;
-                else end;
-            else end;
-        else end;
-        if e then 
-            if e>arg4 then 
-                if Q then 
-                    if Q.Parent then 
-                        if not(O and O>e+0.1 and f and f~=Q and f.Parent)then 
-                            V,Y,G=upvalue12(y,e),e-0.3,-math.huge;
-                            return upvalue9(arg1,T,Q,e,V,Y,y,G,a,arg4,1,1);end;
-                        H,L,arg2,arg5=upvalue9(arg1,T,Q,e,upvalue12(y,e),e-0.3,y,-math.huge,a,arg4,0.5,2),upvalue12(y,O),O-0.3,e-0.3;
-                        if H then 
-                            return true;elseif upvalue9(arg1,T,f,O,L,arg2,y,arg5,a,arg4,0.5,3)then 
-                            return true;
-                        end;end;end;end;end;
-        return upvalue13(arg1,T,y,arg4);
-    end;
-end
-
-end)()
-Native[8757]=(function()
--- Extracted original native helper 8757; caller context bindings are not reconstructed.
-return function(context)
-    local upvalue1=context[1];
-    local upvalue2=context[2];
-    return function(arg1,arg2)
-        local x,m=upvalue1[6][upvalue1[5]],arg1.n;
-        for T=1,m,1 do 
-            local m,q,g=arg1.count;
-            for S=1,m,1 do 
-                local m=arg1.targets[S];
-                S=m.points[T];
-                local j=S and(if q then m.weight>q else not q);
-                if j then 
-                    local j=S.Y-arg1.ys[T]-x.saveDrop;
-                    if((S-arg2)*upvalue2).Magnitude<=arg1.trav[T]+(m.tackle and x.tackleAhead or x.saveZ*0.5)then 
-                        if m.tackle then 
-                            local l=m.weight;
-                            q,g=l,S;
-                        else 
-                            if j<=x.saveY+arg1.lift[T]then 
-                                if j>=-x.saveY then 
-                                    local i=m.weight;
-                                    q,g=i,S;
-                                else end;
-                            else end;end;
-                    else end;
-                else end;end;
-            if g then 
-                return g;end;end;
-        return nil;
-    end;
-end
-
-end)()
-Native[12711]=(function()
--- Extracted original native helper 12711; caller context bindings are not reconstructed.
-return function(context)
-    local upvalue1=context[1];
-    local upvalue2=context[2];
-    local upvalue3=context[3];
-    local upvalue4=context[4];
-    local upvalue5=context[5];
-    local upvalue6=context[6];
-    local upvalue7=context[7];
-    return function(arg1,arg2,arg3)
-        local W,t=pcall(upvalue1("Client.Gameplay.Ball.Renderer").GetTargetPosition,nil,arg1.root.Position);
-        if W then 
-            if typeof(t)~="Vector3"then 
-                return false;end;
-        else 
-            return false;end;
-        local T,c,C=upvalue2(arg3)*upvalue3,upvalue4(arg3)*upvalue5.AutoTackleLead/100,arg1.goal;
-        W=C and(C.mouth-t)*upvalue3;
-        C,arg3=W and W.Magnitude>0.01 and W.Unit*(upvalue6[6][upvalue6[5]].saveX*0.5)or Vector3.zero,upvalue7(arg2,false,3,1);
-        for l=1,arg2.n,1 do 
-            arg3[l]=t+C+T*math.min((l-1)*arg2.step+arg1.lead+c,0.35);end;
-        arg2.wait=true;
-        return true;
-    end;
-end
-
-end)()
-Native[13549]=(function()
--- Extracted original native helper 13549; caller context bindings are not reconstructed.
-return function(context)
-    local upvalue1=context[1];
-    local upvalue2=context[2];
-    return function(arg1,arg2,arg3,arg4)
-        local q,g=upvalue1(arg2,false,3,1),arg2.n;
-        for T=1,g,1 do 
-            local g=arg4+(T-1)*arg2.step+arg1.lead;
-            q[T]=g<arg3.crossing and upvalue2(arg3,g)or false;end;
-        return true;
-    end;
-end
-
-end)()
-Native[14510]=(function()
--- Extracted original native helper 14510; caller context bindings are not reconstructed.
-return function(context)
-    local upvalue1=context[1];
-    local upvalue2=context[2];
-    local upvalue3=context[3];
-    return function(arg1,arg2,arg3,arg4,arg5,arg6,arg7,arg8)
-        local t,c,C=-arg3,math.huge,arg2;
-        while t<=arg3+1.0E-6 do 
-            local m=upvalue1.RotateFlatDirection(arg2,t);
-            m=if arg7 then(upvalue2(m,arg7,arg8))else m;
-            local T=upvalue3(arg1,m.X,m.Z)+arg6*math.acos(math.clamp(m:Dot(arg5),-1,1));
-            if T<c then 
-                c,C=T,m;
-            else end;
-            t=t+arg4;end;
-        return C,c;
-    end;
-end
-
-end)()
-Native[15578]=(function()
--- Extracted original native helper 15578; caller context bindings are not reconstructed.
-return function(context)
-    local upvalue1=context[1];
-    local upvalue2=context[2];
-    local upvalue3=context[3];
-    local upvalue4=context[4];
-    local upvalue5=context[5];
-    local upvalue6=context[6];
-    local upvalue7=context[7];
-    local upvalue8=context[8];
-    local upvalue9=context[9];
-    return function(arg1,arg2,arg3,arg4)
-        local C=upvalue1(arg3);
-        if not(C)then 
-            return false;end;
-        local T=upvalue2("Modules.Actions.Dodge");
-        local l,F=pcall(T and T.IsDribbling,arg3);
-        if l and F then 
-            return upvalue3(arg1,arg2,arg3);elseif arg4<1 then 
-            return upvalue3(arg1,arg2,arg3);
-        end;
-        l,T,F=upvalue4(arg3)*upvalue5,upvalue6(arg3)*upvalue7.AutoTackleLead/100,arg1.goal;
-        arg3=((F and F.mouth or arg1.root.Position)-C)*upvalue5;
-        arg3=arg3.Magnitude>0.01 and arg3.Unit or Vector3.zero;
-        F=arg3*l:Dot(arg3);
-        local w,x=l-F,C+Vector3.new(0,upvalue8[6][upvalue8[5]].body,0);
-        arg3=w.Magnitude>0.5 and 3 or 1;
-        for m=1,arg3,1 do 
-            C,l=m==1 and 1 or(m==2 and-1 or 0),upvalue9(arg2,true,3/arg3,1);
-            for q=1,arg2.n,1 do 
-                if q<=arg4 then 
-                    m=(q-1)*arg2.step+arg1.lead+T;
-                    l[q]=x+F*m+w*(C*math.min(m,0.35));
-                else 
-                    l[q]=false;end;end;end;
-        return true;
-    end;
-end
-
-end)()
-local function logicalBindings(raw,cellSlots)
- return setmetatable({}, {
-  __index=function(_,index)
-   local value=raw[index]
-   if cellSlots[index]then return value[6][value[5]]end
-   return value
-  end,
-  __newindex=function(_,index,value)
-   if cellSlots[index]then local cell=raw[index];cell[6][cell[5]]=value
-   else raw[index]=value end
-  end,
- })
-end
-return function(context)
- assert(type(context)=='table'and type(context.Resolve)=='function','Resolve dependency is required')
- assert(type(context.Settings)=='table'and type(context.Runtime)=='table'and type(context.Automation)=='table','Shared state is required')
- assert(context.Player and context.Players and context.Workspace and context.ReplicatedStorage and context.RunService,'Game services are required')
- local dive=assert(context.Resolve('Modules.Actions.GoalkeeperDive'),'GoalkeeperDive module missing')
- local originalChoice=assert(context.OriginalDirectionChoice or dive.GetDirectionChoice,'Native direction chooser missing')
- local objects,implementations={},{}
- objects[1]=function(...)local callback=assert(implementations[1],"Unbound goalkeeper dependency 1");return callback(...)end
- objects[2]={}
- objects[3]=function(...)local callback=assert(implementations[3],"Unbound goalkeeper dependency 3");return callback(...)end
- objects[4]=function(...)local callback=assert(implementations[4],"Unbound goalkeeper dependency 4");return callback(...)end
- objects[5]=function(...)local callback=assert(implementations[5],"Unbound goalkeeper dependency 5");return callback(...)end
- objects[6]=function(...)local callback=assert(implementations[6],"Unbound goalkeeper dependency 6");return callback(...)end
- objects[7]=function(...)local callback=assert(implementations[7],"Unbound goalkeeper dependency 7");return callback(...)end
- objects[8]=function(...)local callback=assert(implementations[8],"Unbound goalkeeper dependency 8");return callback(...)end
- objects[9]=function(...)local callback=assert(implementations[9],"Unbound goalkeeper dependency 9");return callback(...)end
- objects[10]=function(...)local callback=assert(implementations[10],"Unbound goalkeeper dependency 10");return callback(...)end
- objects[11]=function(...)local callback=assert(implementations[11],"Unbound goalkeeper dependency 11");return callback(...)end
- objects[12]=function(...)local callback=assert(implementations[12],"Unbound goalkeeper dependency 12");return callback(...)end
- objects[13]=function(...)local callback=assert(implementations[13],"Unbound goalkeeper dependency 13");return callback(...)end
- objects[14]=function(...)local callback=assert(implementations[14],"Unbound goalkeeper dependency 14");return callback(...)end
- objects[15]=function(...)local callback=assert(implementations[15],"Unbound goalkeeper dependency 15");return callback(...)end
- objects[16]=function(...)local callback=assert(implementations[16],"Unbound goalkeeper dependency 16");return callback(...)end
- objects[17]=function(...)local callback=assert(implementations[17],"Unbound goalkeeper dependency 17");return callback(...)end
- objects[18]=function(...)local callback=assert(implementations[18],"Unbound goalkeeper dependency 18");return callback(...)end
- objects[19]=function(...)local callback=assert(implementations[19],"Unbound goalkeeper dependency 19");return callback(...)end
- objects[21]={}
- objects[22]=function(...)local callback=assert(implementations[22],"Unbound goalkeeper dependency 22");return callback(...)end
- objects[23]=function(...)local callback=assert(implementations[23],"Unbound goalkeeper dependency 23");return callback(...)end
- objects[24]=function(...)local callback=assert(implementations[24],"Unbound goalkeeper dependency 24");return callback(...)end
- objects[25]=function(...)local callback=assert(implementations[25],"Unbound goalkeeper dependency 25");return callback(...)end
- objects[26]={}
- objects[27]={}
- objects[28]={}
- objects[29]={}
- objects[30]={}
- objects[31]={}
- objects[32]={}
- objects[33]={}
- objects[34]={}
- objects[35]={}
- objects[36]=function(...)local callback=assert(implementations[36],"Unbound goalkeeper dependency 36");return callback(...)end
- objects[37]=function(...)local callback=assert(implementations[37],"Unbound goalkeeper dependency 37");return callback(...)end
- objects[38]={}
- objects[39]={}
- objects[40]=function(...)local callback=assert(implementations[40],"Unbound goalkeeper dependency 40");return callback(...)end
- objects[41]=function(...)local callback=assert(implementations[41],"Unbound goalkeeper dependency 41");return callback(...)end
- objects[42]=function(...)local callback=assert(implementations[42],"Unbound goalkeeper dependency 42");return callback(...)end
- objects[43]=function(...)local callback=assert(implementations[43],"Unbound goalkeeper dependency 43");return callback(...)end
- objects[44]=function(...)local callback=assert(implementations[44],"Unbound goalkeeper dependency 44");return callback(...)end
- objects[45]=function(...)local callback=assert(implementations[45],"Unbound goalkeeper dependency 45");return callback(...)end
- objects[46]=function(...)local callback=assert(implementations[46],"Unbound goalkeeper dependency 46");return callback(...)end
- objects[47]={}
- objects[48]={}
- objects[49]={}
- objects[50]=function(...)local callback=assert(implementations[50],"Unbound goalkeeper dependency 50");return callback(...)end
- objects[51]=function(...)local callback=assert(implementations[51],"Unbound goalkeeper dependency 51");return callback(...)end
- objects[52]=function(...)local callback=assert(implementations[52],"Unbound goalkeeper dependency 52");return callback(...)end
- objects[53]={}
- objects[54]=function(...)local callback=assert(implementations[54],"Unbound goalkeeper dependency 54");return callback(...)end
- objects[55]=function(...)local callback=assert(implementations[55],"Unbound goalkeeper dependency 55");return callback(...)end
- objects[56]={}
- objects[57]={}
- objects[58]={}
- objects[59]={}
- objects[2][6]=objects[2]
- objects[2][5]=4
- objects[21][1]=objects[5]
- objects[21][2]=context.Player
- objects[21][3]=objects[36]
- objects[21][4]=objects[37]
- objects[21][5]=objects[38]
- objects[26][1]=objects[38]
- objects[28][1]=objects[5]
- objects[28][2]=objects[38]
- objects[28][3]=objects[4]
- objects[29][1]=objects[5]
- objects[29][2]=objects[40]
- objects[29][3]=objects[41]
- objects[29][4]=objects[37]
- objects[29][5]=objects[4]
- objects[30][1]=objects[5]
- objects[30][2]=objects[38]
- objects[30][3]=context.Player
- objects[30][4]=objects[4]
- objects[31][1]=objects[5]
- objects[31][2]=objects[4]
- objects[31][3]=objects[38]
- objects[31][4]=Vector3.new(1,0,1)
- objects[31][5]=context.Players
- objects[31][6]=context.Player
- objects[32][1]=objects[5]
- objects[32][2]=objects[4]
- objects[32][3]=context.Workspace
- objects[33][1]=objects[42]
- objects[33][2]=objects[43]
- objects[33][3]=Vector3.new(1,0,1)
- objects[33][4]=objects[18]
- objects[34][1]=originalChoice
- objects[34][2]=context.Settings
- objects[34][3]=context.Automation
- objects[34][4]=objects[44]
- objects[35][1]=context.Runtime
- objects[35][2]=objects[5]
- objects[35][3]=objects[38]
- objects[35][4]=objects[45]
- objects[35][5]=context.Workspace
- objects[35][6]=context.Player
- objects[35][7]=objects[36]
- objects[35][8]=objects[40]
- objects[35][9]=objects[41]
- objects[35][10]=objects[6]
- objects[35][11]=objects[23]
- objects[35][12]=objects[24]
- objects[35][13]=context.Settings
- objects[35][14]=context.Players
- objects[35][15]=objects[46]
- objects[35][16]=context.RunService
- objects[35][17]=context.Automation
- objects[38][6]=objects[38]
- objects[38][5]=4
- objects[38][4]=objects[48]
- objects[39][1]=objects[5]
- objects[39][2]=objects[38]
- objects[47][1]=objects[5]
- objects[47][2]=objects[38]
- objects[47][3]=objects[45]
- objects[48][1]="Silent Aim FOV"
- objects[48][2]="Actors"
- objects[48][3]="KickReleased"
- objects[48][4]="F"
- objects[48][5]="Cancel"
- objects[48][6]="Mini Kick Distance"
- objects[48][7]=205
- objects[48][8]="Release"
- objects[48][9]="Unload"
- objects[48][10]=0.03
- objects[48][11]="Team2"
- objects[48][12]="Client.Gameplay.Ball.Renderer"
- objects[48][13]="GK React To Misses"
- objects[48][14]="Volley"
- objects[48][15]="Left"
- objects[48][16]="Left Arm"
- objects[48][17]="Pressure Pass"
- objects[48][18]=0.06
- objects[48][19]="Modules.Characters.Ragdoll"
- objects[48][20]="Vector3"
- objects[48][21]=400
- objects[48][22]="ViewportSize"
- objects[48][23]="RainbowFlick"
- objects[48][24]=14
- objects[48][25]=12
- objects[48][26]=1.5
- objects[48][27]=1
- objects[48][28]="Auto Rematch"
- objects[48][29]=0.025
- objects[48][30]="ScreenGui"
- objects[48][31]="Shot Aimbot"
- objects[48][32]="Modules.Actions.SlideTackle"
- objects[48][33]=0.6
- objects[48][34]="Auto Volley FOV"
- objects[48][35]="Mini"
- objects[48][36]=255
- objects[48][37]="RF"
- objects[48][38]="Target Post"
- objects[48][39]="Dive Aimbot"
- objects[48][40]=100
- objects[48][41]="GK Manual Override"
- objects[48][42]=55
- objects[48][43]="ClientService"
- objects[48][44]="table"
- objects[48][45]="Dribble"
- objects[48][46]="Right Leg"
- objects[48][47]="Auto Press"
- objects[48][48]="Zombie"
- objects[48][49]="_inventory"
- objects[48][50]="Modules.Actions.KickCore"
- objects[48][51]="KickChargeCanceled"
- objects[48][52]="GetMuzzleCFrame"
- objects[48][53]="H"
- objects[48][54]="Right"
- objects[48][55]="Auto Dribble As Goalkeeper"
- objects[48][56]="LocalActor"
- objects[48][57]=200
- objects[48][58]=110
- objects[48][59]="Data"
- objects[48][60]="Modules.Characters.CombatHitboxes"
- objects[48][61]="Modules.Characters.Stun"
- objects[48][62]="GK Backward Dives"
- objects[48][63]="Client.Gameplay.ActorTeams"
- objects[48][64]="left"
- objects[48][65]="Goalkeeper"
- objects[48][66]="Instance"
- objects[48][67]="Player ESP"
- objects[48][68]="Modules.Gameplay.Controls"
- objects[48][69]=0.001
- objects[48][70]=0.2
- objects[48][71]=0.05
- objects[48][72]=0.04
- objects[48][73]=0.12
- objects[48][74]=0.01
- objects[48][75]="Modules.Gameplay.HitboxSettings"
- objects[48][76]=16
- objects[48][77]=0.15
- objects[48][78]="NPC"
- objects[48][79]="Run"
- objects[48][80]="Modules.Gameplay.GoalkeeperPrediction"
- objects[48][81]="function"
- objects[48][82]=15
- objects[48][83]="SetStandard"
- objects[48][84]="Modules.Characters.Grounding"
- objects[48][85]="Modules.Actions.ChargePathVelocity"
- objects[48][86]=4
- objects[48][87]="Forward"
- objects[48][88]=0.25
- objects[48][89]="Update"
- objects[48][90]=60
- objects[48][91]="Modules.Actions.ShotAimAssist"
- objects[48][92]="Pass Lane Clearance"
- objects[48][93]=8
- objects[48][94]="Modules.Characters.Actors"
- objects[48][95]="RunService"
- objects[48][96]="Modules.Actions.ActionChargeState"
- objects[48][97]="Modules.Actions.GoalkeeperDive"
- objects[48][98]=150
- objects[48][99]="Mouse"
- objects[48][100]=0.17453292519943295
- objects[48][101]=0.8
- objects[48][102]=20
- objects[48][103]=0.005
- objects[48][104]="O"
- objects[48][105]="Tackle"
- objects[48][106]=180
- objects[48][107]="Practice"
- objects[48][108]="Landing Marker"
- objects[48][109]="number"
- objects[48][110]="Modules.Actions.ActionMovement"
- objects[48][111]="Line"
- objects[48][112]="Kali Hub"
- objects[48][113]="HumanoidRootPart"
- objects[48][114]=470
- objects[48][115]="Ball ESP"
- objects[48][116]="Anti Knockback"
- objects[48][117]="Silent Mode"
- objects[48][118]="Model"
- objects[48][119]=0.5
- objects[48][120]="Clients"
- objects[48][121]=0.35
- objects[48][122]="Shot Placement"
- objects[48][123]="Kick"
- objects[48][124]="Lob Volley Spin Camera"
- objects[48][125]="ScriptContext"
- objects[48][126]="Shot"
- objects[48][127]=24
- objects[48][128]="KickChargeUpdated"
- objects[48][129]="Blatant"
- objects[48][130]="Modules.Actions.KickPowerups"
- objects[48][131]="Modules.Actions.Sprint"
- objects[48][132]="Auto Tackle As Goalkeeper"
- objects[48][133]="Head"
- objects[48][134]=1.0471975511965976
- objects[48][135]="Auto Bicycle Range"
- objects[48][136]="UserInputService"
- objects[48][137]="string"
- objects[48][138]="Player Chams"
- objects[48][139]=300
- objects[48][140]=2.5
- objects[48][141]=0.17
- objects[48][142]=90
- objects[48][143]=0.7
- objects[48][144]="Warmup"
- objects[48][145]="Always"
- objects[48][146]="LeftUpperArm"
- objects[48][147]=1000
- objects[48][148]="Dive Aimbot FOV"
- objects[48][149]="Charge"
- objects[48][150]="Goal"
- objects[48][151]="GK Air Dives"
- objects[48][152]="RB"
- objects[48][153]="ActionSession"
- objects[48][154]="Incoming Shots"
- objects[48][155]="Left Leg"
- objects[48][156]="Recovery"
- objects[48][157]=0.8660254037844387
- objects[48][158]="Client.Gameplay.Actions.Aim"
- objects[48][159]="FireEquipped"
- objects[48][160]="Away From Keeper"
- objects[48][161]=0
- objects[48][162]="Modules.Actions.AssistedPass"
- objects[48][163]="Circle"
- objects[48][164]="Chip"
- objects[48][165]="Legit"
- objects[48][166]="LowerTorso"
- objects[48][167]="Workspace"
- objects[48][168]=false
- objects[48][169]="Start"
- objects[48][170]="Bottom"
- objects[48][171]="Client.Gameplay.PracticeSession"
- objects[48][172]="Toggle"
- objects[48][173]="K"
- objects[48][174]=0.85
- objects[48][175]="flight"
- objects[48][176]="RightUpperLeg"
- objects[48][177]=true
- objects[48][178]="Dot"
- objects[48][179]=0.45
- objects[48][180]="Modules.Ball.Physics"
- objects[48][181]=120
- objects[48][182]="Shooting"
- objects[48][183]="Remotes"
- objects[48][184]=0.003
- objects[48][185]="Done"
- objects[48][186]="Finish"
- objects[48][187]=64
- objects[48][188]="right"
- objects[48][189]=10
- objects[48][190]=10155360168
- objects[48][191]=80
- objects[48][192]=3
- objects[48][193]="Show Volley Pass FOV"
- objects[48][194]="Wall Volley Range"
- objects[48][195]="ViewModel"
- objects[48][196]=1054526971
- objects[48][197]=2
- objects[48][198]="Auto"
- objects[48][199]="Client.Gameplay.Actions.SlideTackleInput"
- objects[48][200]="Shot FOV"
- objects[49][1]=objects[40]
- objects[49][2]=objects[46]
- objects[49][3]=context.Resolve("Modules.Actions.ActionMotion")
- objects[49][4]=objects[5]
- objects[49][5]=context.Settings
- objects[49][6]=Vector3.new(1,0,1)
- objects[49][7]=objects[38]
- objects[49][8]=objects[50]
- objects[49][9]=objects[15]
- objects[49][10]=objects[51]
- objects[49][11]=context.Resolve("Modules.Actions.GoalkeeperDive")
- objects[49][12]=objects[4]
- objects[49][13]=objects[52]
- objects[49][14]=objects[14]
- objects[49][15]=objects[17]
- objects[49][16]=objects[53]
- objects[49][17]=objects[54]
- objects[49][18]=context.RunService
- objects[49][19]=objects[55]
- objects[53][6]=objects[53]
- objects[53][5]=4
- objects[56][1]=objects[2]
- objects[56][2]=objects[5]
- objects[56][3]=objects[38]
- objects[56][4]=(context.Resolve("Modules.Actions.GoalkeeperDive"))["Constants"]
- objects[57][1]=context.Player
- objects[57][2]=objects[4]
- objects[57][3]=objects[38]
- objects[58][1]=objects[5]
- objects[58][2]=objects[45]
- objects[58][3]=context.Workspace
- objects[58][4]=objects[38]
- objects[58][5]=Vector3.new(1,0,1)
- objects[59][1]=objects[53]
- implementations[1]=DiveFactories.ReadPhase(logicalBindings({[1]=objects[5],[2]=context.Player,[3]=objects[36],[4]=objects[37],[5]=objects[38]},{[5]=true}))
- implementations[3]=Native[15578]({[1]=objects[6],[2]=objects[5],[3]=objects[22],[4]=objects[23],[5]=Vector3.new(1,0,1),[6]=objects[24],[7]=context.Settings,[8]=objects[2],[9]=objects[25]})
- implementations[4]=DiveFactories.Finite(logicalBindings({[1]=objects[38]},{[1]=true}))
- implementations[5]=context.Resolve
- implementations[6]=Native[92]({[1]=objects[5]})
- implementations[7]=Native[2920]({[1]=objects[6],[2]=objects[23],[3]=Vector3.new(1,0,1),[4]=objects[24],[5]=objects[2],[6]=objects[25],[7]=objects[10]})
- implementations[8]=DiveFactories.SampleFlight(logicalBindings({[1]=objects[5],[2]=objects[38],[3]=objects[4]},{[2]=true}))
- implementations[9]=DiveFactories.VolleyThreat(logicalBindings({[1]=objects[5],[2]=objects[40],[3]=objects[41],[4]=objects[37],[5]=objects[4]},{}))
- implementations[10]=Native[8262]({})
- implementations[11]=Native[13549]({[1]=objects[25],[2]=objects[10]})
- implementations[12]=DiveFactories.StopAfterCatch(logicalBindings({[1]=objects[5],[2]=objects[38],[3]=context.Player,[4]=objects[4]},{[2]=true}))
- implementations[13]=DiveFactories.StopInvalidContact(logicalBindings({[1]=objects[5],[2]=objects[4],[3]=objects[38],[4]=Vector3.new(1,0,1),[5]=context.Players,[6]=context.Player},{[3]=true}))
- implementations[14]=Native[8305]({[1]=objects[1],[2]=(context.Resolve("Modules.Actions.GoalkeeperDive"))["Constants"],[3]=context.Resolve("Modules.Actions.GoalkeeperDive"),[4]=objects[2],[5]=objects[3],[6]=objects[4],[7]=objects[5],[8]=objects[6],[9]=objects[7],[10]=objects[8],[11]=objects[9],[12]=objects[10],[13]=objects[11]})
- implementations[15]=DiveFactories.Clock(logicalBindings({[1]=objects[5],[2]=objects[4],[3]=context.Workspace},{}))
- implementations[16]=Native[6428]({[1]=objects[2]})
- implementations[17]=DiveFactories.OptimizeDirection(logicalBindings({[1]=objects[42],[2]=objects[43],[3]=Vector3.new(1,0,1),[4]=objects[18]},{}))
- implementations[18]=Native[7115]({[1]=context.Resolve("Modules.Actions.GoalkeeperDive")})
- implementations[19]=DiveFactories.DirectionChoiceHook(logicalBindings({[1]=originalChoice,[2]=context.Settings,[3]=context.Automation,[4]=objects[44]},{}))
- implementations[22]=Native[12711]({[1]=objects[5],[2]=objects[23],[3]=Vector3.new(1,0,1),[4]=objects[24],[5]=context.Settings,[6]=objects[2],[7]=objects[25]})
- implementations[23]=Native[11]({[1]=objects[5]})
- implementations[24]=DiveFactories.DisplayDelay(logicalBindings({[1]=objects[5],[2]=objects[38]},{[2]=true}))
- implementations[25]=DiveFactories.AddTrack(logicalBindings({},{}))
- implementations[36]=Native[2]({[1]=objects[5]})
- implementations[37]=DiveFactories.EligibleActor(logicalBindings({[1]=objects[5],[2]=objects[38],[3]=objects[45]},{[2]=true}))
- implementations[40]=Native[40]({[1]=context.Player})
- implementations[41]=Native[49]({[1]=context.Workspace})
- implementations[42]=Native[14510]({[1]=context.Resolve("Modules.Actions.GoalkeeperDive"),[2]=objects[18],[3]=objects[16]})
- implementations[43]=Native[8757]({[1]=objects[2],[2]=Vector3.new(1,0,1)})
- implementations[44]=DiveFactories.PrepareDive(logicalBindings({[1]=objects[40],[2]=objects[46],[3]=context.Resolve("Modules.Actions.ActionMotion"),[4]=objects[5],[5]=context.Settings,[6]=Vector3.new(1,0,1),[7]=objects[38],[8]=objects[50],[9]=objects[15],[10]=objects[51],[11]=context.Resolve("Modules.Actions.GoalkeeperDive"),[12]=objects[4],[13]=objects[52],[14]=objects[14],[15]=objects[17],[16]=objects[53],[17]=objects[54],[18]=context.RunService,[19]=objects[55]},{[7]=true,[16]=true}))
- implementations[45]=Native[26]({[1]=objects[40],[2]=objects[5]})
- implementations[46]=Native[103]({[1]=objects[40]})
- implementations[50]=DiveFactories.ReadTuning(logicalBindings({[1]=objects[2],[2]=objects[5],[3]=objects[38],[4]=(context.Resolve("Modules.Actions.GoalkeeperDive"))["Constants"]},{[1]=true,[3]=true}))
- implementations[51]=DiveFactories.ReadPingDelay(logicalBindings({[1]=context.Player,[2]=objects[4],[3]=objects[38]},{[3]=true}))
- implementations[52]=DiveFactories.GoalFrame(logicalBindings({[1]=objects[5],[2]=objects[45],[3]=context.Workspace,[4]=objects[38],[5]=Vector3.new(1,0,1)},{[4]=true}))
- implementations[54]=DiveFactories.StopUpdater(logicalBindings({[1]=objects[53]},{[1]=true}))
- implementations[55]=Native[2064]({[1]=context.Runtime,[2]=context.Settings,[3]=(context.Resolve("Modules.Actions.GoalkeeperDive"))["Constants"],[4]=context.Resolve("Modules.Actions.GoalkeeperDive"),[5]=context.Workspace,[6]=objects[12],[7]=objects[13],[8]=objects[14],[9]=objects[15],[10]=objects[16],[11]=context.Resolve("Modules.Actions.ActionMotion"),[12]=objects[17],[13]=objects[18]})
-
- local function tracking()return objects[53][6][objects[53][5]]end
- local function stop()
-  local active=tracking()
-  if active then
-   if active.connection then active.connection:Disconnect()end
-   objects[53][6][objects[53][5]]=nil
-  end
- end
- -- Optional Forbidden switches filter the original volley threat branch.
- local originalThreat=implementations[9]
- implementations[9]=function(...)
-  if context.Settings.CoverVolley==false then return nil end
-  return originalThreat(...)
- end
- local update=implementations[55]
- implementations[55]=function(state)
-  if context.IsDiveAllowed and not context.IsDiveAllowed()then return false end
-  return update(state)
- end
- return {Prepare=objects[44],ReadPhase=objects[1],ReadTuning=objects[50],GoalFrame=objects[52],
-  Stop=stop,GetTracking=tracking,OriginalBootstrapRecovered=false}
-end
-
-end)()
--- Forbidden lifecycle for the recovered ordinary Dive algorithms. New wiring.
-local env=getgenv()
-local previous=env.ForbiddenDiveAim
-local saved=previous and table.clone(previous.Settings)
-if previous and type(previous.Destroy)=='function'then previous.Destroy()end
-local players=game:GetService('Players')
-local player=players.LocalPlayer
-local replicated=game:GetService('ReplicatedStorage')
-local run=game:GetService('RunService')
-local cache={}
-local function resolve(path)
- if cache[path]~=nil then return cache[path]end
- local node=replicated
- for name in path:gmatch('[^.]+')do node=node and node:FindFirstChild(name)end
- if not node then return nil end
- local ok,value=pcall(require,node)
- if ok and type(value)=='table'then cache[path]=value;return value end
- return nil
-end
-local dive=assert(resolve('Modules.Actions.GoalkeeperDive'))
-local match=assert(resolve('Modules.Gameplay.MatchSettings'))
-local renderer=assert(resolve('Client.Gameplay.Ball.Renderer'))
-local dodge=assert(resolve('Modules.Actions.Dodge'))
-local ragdoll=assert(resolve('Modules.Characters.Ragdoll'))
-local settings={DiveAimbot=false,DiveAimFov=180,Range=65,CoverVolley=false,AutoTackleLead=100}
-if saved then for key,value in saved do if type(settings[key])==type(value)then settings[key]=value end end end
-local runtime={Running=true}
-local stats={aimed=0,plans=0,errors={},maxPlanMs=0}
-local function allowed()
- if not runtime.Running or not settings.DiveAimbot then return false end
- local model=player.Character
- local hum=model and model:FindFirstChildOfClass('Humanoid')
- local root=model and model:FindFirstChild('HumanoidRootPart')
- if not hum or hum.Health<=0 or not root or not match.IsGoalkeeperCharacter(model)then return false end
- if ragdoll.IsActorRagdolled(model)or dodge.IsDribbling(model)then return false end
- local keeper=env.KaliRecoveredKeeper
- if keeper and keeper.IsExecutingDive and keeper.IsExecutingDive()then return false end
- local pass=env.ForbiddenPassAssist
- if pass and pass.IsOffensiveBusy and pass.IsOffensiveBusy()then return false end
- local shot=env.KaliRecoveredShotAim
- if shot and shot.IsOwnVolleyCombo and shot.IsOwnVolleyCombo()then return false end
- local ball=renderer.GetPosition()
- if typeof(ball)~='Vector3'then return false end
- local range=type(settings.Range)=='number'and settings.Range==settings.Range and math.clamp(settings.Range,1,500)or 65
- if(ball-root.Position).Magnitude>range then return false end
- return true
-end
-local automation=setmetatable({},{__index=function(_,key)
- if key=='keeperDiving'then
-  local keeper=env.KaliRecoveredKeeper
-  return keeper and keeper.IsExecutingDive and keeper.IsExecutingDive()or false
- end
-end})
-local original=dive.GetDirectionChoice
-local core=createRecoveredDive({Resolve=resolve,Settings=settings,Runtime=runtime,Automation=automation,
- Player=player,Players=players,Workspace=workspace,ReplicatedStorage=replicated,RunService=run,
- OriginalDirectionChoice=original,IsDiveAllowed=allowed})
-local function recordError(value)
- if #stats.errors<10 then stats.errors[#stats.errors+1]=tostring(value):sub(1,350)end
-end
-local replacement=function(inputDirection,cameraFrame,fallback,...)
- local choice=original(inputDirection,cameraFrame,fallback,...)
- local admitted,canAim=pcall(allowed)
- if not admitted then recordError(canAim);return choice end
- if not canAim or not cameraFrame then return choice end
- local phase=core.ReadPhase()
- if phase=='locked'and settings.CoverVolley==false then return choice end
- local tackle=env.KaliRecoveredTackle
- if tackle and tackle.Settings and type(tackle.Settings.AutoTackleLead)=='number'then settings.AutoTackleLead=tackle.Settings.AutoTackleLead end
- local started=os.clock()
- local ok,selected=pcall(core.Prepare,choice,cameraFrame,fallback)
- stats.plans+=1;stats.maxPlanMs=math.max(stats.maxPlanMs,(os.clock()-started)*1000)
- if not ok then recordError(selected);core.Stop();return choice end
- if selected then stats.aimed+=1;return selected end
- return choice
-end
-dive.GetDirectionChoice=replacement
-local api={Settings=settings,Stats=stats,Version='2026-12-03-r64-fresh-dive-flight'}
-function api.SetEnabled(value)
- settings.DiveAimbot=value==true
- if not settings.DiveAimbot then core.Stop()end
-end
-function api.Status()
- return{enabled=settings.DiveAimbot,connected=runtime.Running,tracking=core.GetTracking()~=nil,
-  aimed=stats.aimed,plans=stats.plans,errors=#stats.errors,maxPlanMs=stats.maxPlanMs,
-  coverVolley=settings.CoverVolley,source='ordinary-2026-11-29',originalNativeCore=true}
-end
-function api.Probe()return{phase=core.ReadPhase(),tuning=core.ReadTuning(),actionsSent=false}end
-function api.Destroy()
- if not runtime.Running then return end
- runtime.Running=false;core.Stop()
- if dive.GetDirectionChoice==replacement then dive.GetDirectionChoice=original end
- if env.ForbiddenDiveAim==api then env.ForbiddenDiveAim=nil end
-end
-env.ForbiddenDiveAim=api
-print('KALI_DIVE_AIM_R20_ORDINARY_READY')
-return api
-
-end)()
-end
-
-if not getgenv().KaliRecoveredAutoDribble or getgenv().KaliRecoveredAutoDribble.Version~='2026-12-03-r83-dribble-role-toggle' then
-(function()
--- Partial recovery: Auto Dribble only. No remote loader.
-local builders={}
-builders.Trajectory=function(context)
-local upv1=context[1]
-local function payload_fn_200(r32, r33, r34, r35, r36, arg6, r38, r39, arg9, r41, r42)
-	local r1 = r36 + r38 - arg6
-	local r4_1 = math.max(arg9 * r1 - 0.5 * upv1.Gravity * r1 * r1, r41)
-	local r2 = r33.AssemblyLinearVelocity
-	if r42 then
-		r2 = r34 * r2:Dot(r34)
-	end
-	local r1_1 = r33.Position + r2 * (r38 - r39)
-	local r2_1 = Vector3.yAxis * r4_1
-	return r1_1 - r34 * (r32.GetTravel(r36 + r38) - r35) - r2_1
-end
-
-return payload_fn_200
-end
-builders.Sweep=function(context)
-local upv1=context[1]
-local upv2=context[2]
-local upv3=context[3]
-local function payload_fn_201(slide,hitboxes,shape,frame,direction,root,age,elapsed,first,last,delay,vertical,floor,project)
-    local travel=slide.GetTravel(age)
-    upv1.CFrame=frame
-    local previous=upv2(slide,root,direction,travel,elapsed,age,first,delay,vertical,floor,project)
-    if hitboxes.ContainsPoint(upv1,shape,previous) then return true end
-    for index=upv3[19],4 do
-        local point=upv2(slide,root,direction,travel,elapsed,age,first+(last-first)*index/4,delay,vertical,floor,project)
-        if hitboxes.GetSegmentEnterAlpha(upv1,shape,previous,point)~=nil then return true end
-        previous=point
-    end
-    return false
-end
-
-return payload_fn_201
-end
-builders.SlideThreat=function(context)
-local upv1=context[1]
-local upv2=context[2]
-local upv3=context[3]
-local upv4=context[4]
-local function payload_fn_202(r13, r14, r15, r16, r17, r18, r19, r20, r21)
-	if type(r17) ~= "number" then
-		return false
-	end
-	local r50 = r13.Constants
-	local r2 = math.max(upv1[31], r18 - r17 + r50.TotalMotionSeconds)
-	local r8 = math.max
-	local r7 = math.clamp
-	local r3 = r8(0, r2 - r7(r20 or upv1[31], 0, 0.5))
-	local r4 = math.max(0, r50.HitboxDelaySeconds - r2)
-	local r5_1 = math.min
-	local r6 = r50.HitboxDelaySeconds + r50.HitboxSeconds
-	local r7_2 = r50.CounterHitGraceSeconds
-	local r18_1, r17_1, r24, r26, r33, r5_4, r20_1, r25, r6_6, r45, r6_10, r17_4, r6_11, r23_2, r6_16, r6_15, r9_4, r6_14, r48, r34_1, r35_1, r36, r37, r38, r39, r40, r41, r42, r43, r44, r45_1, r46, r47, r6_5, r6_7, r23_1, r9_3, r6_8
-	if r7_2 then
-		r18_1 = r5_1(r19, r6 + r7_2 - r2)
-		if r18_1 < r4 then
-			return false
-		end
-		r17_1 = r13.GetFlatForward(r15)
-		if r17_1 then
-			r24 = upv2(r14.SlideTackle)
-			local r19_1 = upv3(r15.Parent)
-			local r5_2 = r19_1 * Vector3.new(1, 0, 1)
-			local r35, r32, r21_1, r22, r23, r27, r28
-			if r5_2.Magnitude > 2 then
-				r26 = r5_2.Unit or r17_1
-				r33 = r19_1.Y
-				r5_4 = math.min(upv1[31], r16.Position.Y - r15.Position.Y)
-				local r6_3 = math.clamp
-				r21 = r21 or 0
-				r20_1 = r6_3(r21, 0, 0.6)
-				r25 = r15.CFrame
-				r35 = upv1[17]
-				r32 = 0
-				r21_1 = upv4
-				r22 = r13
-				r23 = r14
-				r27 = r16
-				r28 = r3
-			else
-				r26 = r17_1
-				r33 = r19_1.Y
-				r5_4 = math.min(upv1[31], r16.Position.Y - r15.Position.Y)
-				local r6_1 = math.clamp
-				if r21 then
-					r20_1 = r6_1(r21, 0, 0.6)
-					r25 = r15.CFrame
-					r35 = upv1[17]
-				else
-					r20_1 = r6_1(0, 0, 0.6)
-					r25 = r15.CFrame
-					r35 = upv1[17]
-				end
-				r32 = 0
-				r21_1 = upv4
-				r22 = r13
-				r23 = r14
-				r27 = r16
-				r28 = r3
-			end
-			local r29 = r2
-			local r30 = r4
-			local r31 = r18_1
-			local r34 = r5_4
-			if not r21_1(r22, r23, r24, r25, r26, r27, r28, r29, r30, r31, r32, r33, r34, r35) then
-				if r20_1 > 0 then
-					if upv4(r13, r14, r24, r25, r26, r16, r3, r2, r4, r18_1, r20_1, r33, r5_4, false) then
-						return true
-					end
-					local r6_9 = r26.Dot
-					if r6_9(r26, r17_1) < 0.99 then
-						r6_6 = upv4
-						r45 = 0
-						if r6_6(r13, r14, r24, r25, r17_1, r16, r3, r2, r4, r18_1, r45, r33, r5_4, false) then
-							return true
-						end
-						r6_10 = r50.StartupDashHandoffSeconds or r50.HitboxDelaySeconds
-						if r6_10 + 0.05 < r3 then
-							return false
-						end
-						r17_4 = Vector3.new
-						r6_11 = (r16.Position - r15.Position) * r17_4(1, 0, upv1[19])
-						if r6_11.Magnitude < upv1[46] then
-							return false
-						end
-						r23_2 = r6_11.Unit
-						r6_16 = r26.Dot
-						if r6_16(r26, r23_2) < -0.5 then
-							r6_15 = upv1[17]
-							return r6_15
-						end
-						r9_4 = CFrame.lookAt
-						r6_14 = r9_4(r15.Position, r15.Position + r23_2)
-						r48 = true
-						r34_1 = upv4
-						r35_1 = r13
-						r36 = r14
-						r37 = r24
-						r38 = r6_14
-						r39 = r23_2
-						r40 = r16
-						r41 = r3
-						r42 = r2
-						r43 = r4
-						r44 = r18_1
-						r45_1 = r20_1
-						r46 = r33
-						r47 = r5_4
-						return r34_1(r35_1, r36, r37, r38, r39, r40, r41, r42, r43, r44, r45_1, r46, r47, r48)
-					end
-					r6_10 = r50.StartupDashHandoffSeconds or r50.HitboxDelaySeconds
-					if r6_10 + 0.05 < r3 then
-						return false
-					end
-					r17_4 = Vector3.new
-					r6_11 = (r16.Position - r15.Position) * r17_4(1, 0, upv1[19])
-					if r6_11.Magnitude < upv1[46] then
-						return false
-					end
-					r23_2 = r6_11.Unit
-					r6_16 = r26.Dot
-					if r6_16(r26, r23_2) < -0.5 then
-						r6_15 = upv1[17]
-						return r6_15
-					end
-					r9_4 = CFrame.lookAt
-					r6_14 = r9_4(r15.Position, r15.Position + r23_2)
-					r48 = true
-					r34_1 = upv4
-					r35_1 = r13
-				else
-					local r6_4 = r26.Dot
-					if r6_4(r26, r17_1) < 0.99 then
-						r6_6 = upv4
-						r45 = 0
-						if r6_6(r13, r14, r24, r25, r17_1, r16, r3, r2, r4, r18_1, r45, r33, r5_4, false) then
-							return true
-						end
-						r6_10 = r50.StartupDashHandoffSeconds or r50.HitboxDelaySeconds
-						if r6_10 + 0.05 < r3 then
-							return false
-						end
-						r17_4 = Vector3.new
-						r6_11 = (r16.Position - r15.Position) * r17_4(1, 0, upv1[19])
-						if r6_11.Magnitude < upv1[46] then
-							return false
-						end
-						r23_2 = r6_11.Unit
-						r6_16 = r26.Dot
-						if r6_16(r26, r23_2) < -0.5 then
-							r6_15 = upv1[17]
-							return r6_15
-						end
-						r9_4 = CFrame.lookAt
-						r6_14 = r9_4(r15.Position, r15.Position + r23_2)
-						r48 = true
-						r34_1 = upv4
-						r35_1 = r13
-					else
-						r6_5 = r50.StartupDashHandoffSeconds
-						if r6_5 then
-							if r6_5 + 0.05 < r3 then
-								return false
-							end
-							local r17_2 = Vector3.new
-							r6_7 = (r16.Position - r15.Position) * r17_2(1, 0, upv1[19])
-							if r6_7.Magnitude < upv1[46] then
-								return false
-							end
-							r23_1 = r6_7.Unit
-							local r6_12 = r26.Dot
-							if r6_12(r26, r23_1) < -0.5 then
-								r6_15 = upv1[17]
-								return r6_15
-							end
-							r9_3 = CFrame.lookAt
-							r48 = true
-							r34_1 = upv4
-							r35_1 = r13
-							r36 = r14
-							r37 = r24
-							r38 = r9_3(r15.Position, r15.Position + r23_1)
-							r39 = r23_1
-							r40 = r16
-							r41 = r3
-							r42 = r2
-							r43 = r4
-							r44 = r18_1
-							r45_1 = r20_1
-							r46 = r33
-							r47 = r5_4
-						else
-							if r50.HitboxDelaySeconds + 0.05 < r3 then
-								return false
-							end
-							local r17_3 = Vector3.new
-							r6_8 = (r16.Position - r15.Position) * r17_3(1, 0, upv1[19])
-							if r6_8.Magnitude < upv1[46] then
-								return false
-							end
-							r23_2 = r6_8.Unit
-							local r6_13 = r26.Dot
-							if r6_13(r26, r23_2) < -0.5 then
-								r6_15 = upv1[17]
-								return r6_15
-							end
-							local r9_2 = CFrame.lookAt
-							r6_14 = r9_2(r15.Position, r15.Position + r23_2)
-							r48 = true
-							r34_1 = upv4
-							r35_1 = r13
-							r36 = r14
-							r37 = r24
-							r38 = r6_14
-							r39 = r23_2
-							r40 = r16
-							r41 = r3
-							r42 = r2
-							r43 = r4
-							r44 = r18_1
-							r45_1 = r20_1
-							r46 = r33
-							r47 = r5_4
-						end
-						return r34_1(r35_1, r36, r37, r38, r39, r40, r41, r42, r43, r44, r45_1, r46, r47, r48)
-					end
-				end
-				r36 = r14
-				r37 = r24
-				r38 = r6_14
-				r39 = r23_2
-				r40 = r16
-				r41 = r3
-				r42 = r2
-				r43 = r4
-				r44 = r18_1
-				r45_1 = r20_1
-				r46 = r33
-				r47 = r5_4
-				return r34_1(r35_1, r36, r37, r38, r39, r40, r41, r42, r43, r44, r45_1, r46, r47, r48)
-			end
-			return true
-		end
-	else
-		r18_1 = r5_1(r19, r6 + 0 - r2)
-		if r18_1 < r4 then
-			return false
-		end
-		r17_1 = r13.GetFlatForward(r15)
-		if r17_1 then
-			r24 = upv2(r14.SlideTackle)
-			local r19_2 = upv3(r15.Parent)
-			local r5_3 = r19_2 * Vector3.new(1, 0, 1)
-			if r5_3.Magnitude > 2 then
-				r26 = r5_3.Unit or r17_1
-			else
-				r26 = r17_1
-			end
-			r33 = r19_2.Y
-			r5_4 = math.min(upv1[31], r16.Position.Y - r15.Position.Y)
-			r20_1 = math.clamp(r21 or 0, 0, 0.6)
-			r25 = r15.CFrame
-			if not upv4(r13, r14, r24, r25, r26, r16, r3, r2, r4, r18_1, 0, r33, r5_4, upv1[17]) then
-				if not (r20_1 > 0) then
-					if r26:Dot(r17_1) < 0.99 then
-						r6_6 = upv4
-						r45 = 0
-						if r6_6(r13, r14, r24, r25, r17_1, r16, r3, r2, r4, r18_1, r45, r33, r5_4, false) then
-							return true
-						end
-						r6_10 = r50.StartupDashHandoffSeconds or r50.HitboxDelaySeconds
-						if r6_10 + 0.05 < r3 then
-							return false
-						end
-						r17_4 = Vector3.new
-						r6_11 = (r16.Position - r15.Position) * r17_4(1, 0, upv1[19])
-						if r6_11.Magnitude < upv1[46] then
-							return false
-						end
-						r23_2 = r6_11.Unit
-						r6_16 = r26.Dot
-						if r6_16(r26, r23_2) < -0.5 then
-							r6_15 = upv1[17]
-							return r6_15
-						end
-						r9_4 = CFrame.lookAt
-						r6_14 = r9_4(r15.Position, r15.Position + r23_2)
-						r48 = true
-						r34_1 = upv4
-						r35_1 = r13
-						r36 = r14
-						r37 = r24
-						r38 = r6_14
-						r39 = r23_2
-						r40 = r16
-						r41 = r3
-						r42 = r2
-						r43 = r4
-						r44 = r18_1
-						r45_1 = r20_1
-						r46 = r33
-						r47 = r5_4
-						return r34_1(r35_1, r36, r37, r38, r39, r40, r41, r42, r43, r44, r45_1, r46, r47, r48)
-					end
-					r6_5 = r50.StartupDashHandoffSeconds
-					if r6_5 then
-						if r6_5 + 0.05 < r3 then
-							return false
-						end
-						r6_7 = (r16.Position - r15.Position) * Vector3.new(1, 0, upv1[19])
-						if r6_7.Magnitude < upv1[46] then
-							return false
-						end
-						r23_1 = r6_7.Unit
-						if r26:Dot(r23_1) < -0.5 then
-							r6_15 = upv1[17]
-							return r6_15
-						end
-						r9_3 = CFrame.lookAt
-						r48 = true
-						r34_1 = upv4
-						r35_1 = r13
-						r36 = r14
-						r37 = r24
-						r38 = r9_3(r15.Position, r15.Position + r23_1)
-						r39 = r23_1
-						r40 = r16
-						r41 = r3
-						r42 = r2
-						r43 = r4
-						r44 = r18_1
-						r45_1 = r20_1
-						r46 = r33
-						r47 = r5_4
-						return r34_1(r35_1, r36, r37, r38, r39, r40, r41, r42, r43, r44, r45_1, r46, r47, r48)
-					end
-					if r50.HitboxDelaySeconds + 0.05 < r3 then
-						return false
-					end
-					r6_8 = (r16.Position - r15.Position) * Vector3.new(1, 0, upv1[19])
-					if r6_8.Magnitude < upv1[46] then
-						return false
-					end
-					r23_2 = r6_8.Unit
-					if r26:Dot(r23_2) < -0.5 then
-						r6_15 = upv1[17]
-						return r6_15
-					end
-					r6_14 = CFrame.lookAt(r15.Position, r15.Position + r23_2)
-					r48 = true
-					r34_1 = upv4
-					r35_1 = r13
-					r36 = r14
-					r37 = r24
-					r38 = r6_14
-					r39 = r23_2
-					r40 = r16
-					r41 = r3
-					r42 = r2
-					r43 = r4
-					r44 = r18_1
-					r45_1 = r20_1
-					r46 = r33
-					r47 = r5_4
-					return r34_1(r35_1, r36, r37, r38, r39, r40, r41, r42, r43, r44, r45_1, r46, r47, r48)
-				end
-				if not upv4(r13, r14, r24, r25, r26, r16, r3, r2, r4, r18_1, r20_1, r33, r5_4, false) then
-					if r26:Dot(r17_1) < 0.99 then
-						if upv4(r13, r14, r24, r25, r17_1, r16, r3, r2, r4, r18_1, 0, r33, r5_4, false) then
-							return true
-						end
-						r6_10 = r50.StartupDashHandoffSeconds or r50.HitboxDelaySeconds
-						if r6_10 + 0.05 < r3 then
-							return false
-						end
-						r17_4 = Vector3.new
-						r6_11 = (r16.Position - r15.Position) * r17_4(1, 0, upv1[19])
-						if r6_11.Magnitude < upv1[46] then
-							return false
-						end
-						r23_2 = r6_11.Unit
-						r6_16 = r26.Dot
-						if r6_16(r26, r23_2) < -0.5 then
-							r6_15 = upv1[17]
-							return r6_15
-						end
-						r9_4 = CFrame.lookAt
-						r6_14 = r9_4(r15.Position, r15.Position + r23_2)
-						r48 = true
-						r34_1 = upv4
-						r35_1 = r13
-						r36 = r14
-						r37 = r24
-						r38 = r6_14
-						r39 = r23_2
-						r40 = r16
-						r41 = r3
-						r42 = r2
-						r43 = r4
-						r44 = r18_1
-						r45_1 = r20_1
-						r46 = r33
-						r47 = r5_4
-						return r34_1(r35_1, r36, r37, r38, r39, r40, r41, r42, r43, r44, r45_1, r46, r47, r48)
-					end
-					if (r50.StartupDashHandoffSeconds or r50.HitboxDelaySeconds) + 0.05 < r3 then
-						return false
-					end
-					r6_11 = (r16.Position - r15.Position) * Vector3.new(1, 0, upv1[19])
-					if r6_11.Magnitude < upv1[46] then
-						return false
-					end
-					r23_2 = r6_11.Unit
-					if r26:Dot(r23_2) < -0.5 then
-						return upv1[17]
-					end
-					r6_14 = CFrame.lookAt(r15.Position, r15.Position + r23_2)
-					return upv4(r13, r14, r24, r6_14, r23_2, r16, r3, r2, r4, r18_1, r20_1, r33, r5_4, true)
-				end
-			end
-			return true
-		end
-	end
-	return false
-end
-
-return payload_fn_202
-end
-builders.ChargeMinimum=function(context)
-local upv1=context[1]
-local upv2=context[2]
-local function payload_fn_203(r17, r18, arg3)
-	if arg3 ~= "Throw" then
-		local r2 = upv1("Modules.Gameplay.MatchSettings")
-		if r2 then
-			if select(2, pcall(r2.IsGoalkeeperCharacter, r18)) == true then
-				return r17.Constants.MinimumChargeSeconds
-			end
-		end
-		local r2_1 = upv1("Modules.Actions.KickPowerups")
-		if r2_1 then
-			if upv2[19] < r2_1.GetMultiplier(r18) then
-				return r17.Constants.MinimumChargeSeconds
-			end
-		end
-		return r17.GetFullChargeSeconds(r17.Constants)
-	end
-	return r17.Constants.MinimumChargeSeconds
-end
-
-return payload_fn_203
-end
-builders.KickGeometry=function(context)
-local upv1=context[1]
-local upv2=context[2]
-local upv3=context[3]
-local upv4=context[4]
-local function payload_fn_204(r31, r32, r33, r34, r35, arg6, r37, r38)
-	local r7 = math.abs(arg6.CFrame.LookVector:Dot(r35))
-	local r1_1 = math.sqrt(math.max(0, 1 - r7 * r7))
-	upv1.Size = r32.Size + Vector3.new((r1_1 * r33.deep + r7 * r33.wide + upv2) * 2, r33.high - r33.low, (r7 * r33.deep + r1_1 * r33.wide + upv2) * 2)
-	upv1.CFrameOffset = r32.CFrameOffset * CFrame.new(upv3[31], -(r33.high + r33.low) * 0.5, 0)
-	upv4.CFrame = CFrame.lookAt(r34, r34 + r35)
-	local r1_3 = r31.ContainsPoint(upv4, upv1, r37)
-	if r1_3 then
-		return r1_3
-	end
-	return r31.GetSegmentEnterAlpha(upv4, upv1, r37, r38) ~= nil
-end
-
-return payload_fn_204
-end
-builders.ChargeThreat=function(context)
-local upv1=context[1]
-local upv2=context[2]
-local upv3=context[3]
-local upv4=context[4]
-local upv5=context[5]
-local upv6=context[6]
-local upv7=context[7]
-local upv8=context[8]
-local upv9=context[9]
-local upv10=context[10]
-local upv11=context[11]
-local upv12=context[12]
-local upv13=context[13]
-local function payload_fn_205(r15, r16, r17, r18, r19)
-	local r3 = upv1("Modules.Actions.KickCore")
-	local r11 = upv2(r16)
-	if r3 then
-		if r11 then
-			local r2 = upv3.dribbleCharges[r16]
-			local r12, r10_2, r13, r18_1, r5_2, r6, r2_4, r2_6, r22, r6_3, r11_2, r13_3, r5_4, r21, r20, r25, r26, r23, r6_4, r2_9, r4_1, r10_4, r2_8
-			if r2 then
-				local r10, r2_3, r3_1, r6_1, r11_1, r13_1, r16_1, r18_2, r3_2, r2_7, r4, r10_3
-				if r2.ended then
-					if not r2.sawChargeOff then
-						return false
-					end
-					if r2.ended then
-						r12 = {
-							startedAt = r18,
-							finishedPresId = r2.finishedPresId or nil,
-							finishedActionId = r2.finishedActionId or nil,
-						}
-						r12.ended = false
-						r12.sawChargeOff = upv4[17]
-						r12.fallback = true
-						upv3.dribbleCharges[r16] = r12
-						if r12.passType then
-							if r12.passType ~= "Shot" then
-								if r12.passType ~= "Throw" then
-									return false
-								end
-							end
-						end
-						if r18 - r12.startedAt < upv4[152] then
-							return upv4[17]
-						end
-						r10_2 = r19 * upv4[175] + 0.033333333333333333 + upv5 + upv6
-						r13 = r18 + r10_2
-						r18_1 = r12.startedAt
-						r5_2 = r12.passType
-						r6 = upv7
-						if r13 < r18_1 + r6(r3, r16, r5_2) then
-							r2_4 = upv4[17]
-							return r2_4
-						end
-						r2_6 = upv8(r16) * upv9
-						if r2_6.Magnitude > 24 then
-							r2_6 = r2_6.Unit * 24
-						end
-						r22 = r11 + r2_6 * (upv10(r16) + r10_2)
-						r6_3 = r17.AssemblyLinearVelocity * upv9
-						r11_2 = (r17.Position - r22) * upv9
-						r13_3 = r11_2.Magnitude
-						r5_4 = math.max
-						if upv4[95] + r6_3.Magnitude * r5_4(0.12, r10_2) < r13_3 then
-							return false
-						end
-						r21 = upv12()
-						r20 = r15.Kick
-						r25 = r17.Position - r6_3 * upv11
-						r26 = r17.Position + r6_3 * r10_2
-						r23 = r12.aim
-						if r11_2.Magnitude > 0.001 then
-							r6_4 = r11_2.Unit
-							if r6_4 then
-								if r23 then
-									if upv13(r15, r20, r21, r22, r23, r17, r25, r26) then
-										return true
-									end
-									r2_9 = math.atan2(r23.Z * r6_4.X - r23.X * r6_4.Z, r23:Dot(r6_4))
-									r4_1 = upv4[46]
-									if math.abs(r2_9) < r4_1 then
-										return false
-									end
-									r6_4 = CFrame.fromAxisAngle(Vector3.yAxis, math.clamp(r2_9, -upv4[27], 1.0471975511965976)) * r23
-								end
-							else
-								r10_4 = Vector3.new
-								r2_8 = r10_4(0, 0, -1)
-								r6_4 = r2_8
-								if r23 then
-									if upv13(r15, r20, r21, r22, r23, r17, r25, r26) then
-										return true
-									end
-									r2_9 = math.atan2(r23.Z * r6_4.X - r23.X * r6_4.Z, r23:Dot(r6_4))
-									r4_1 = upv4[46]
-									if math.abs(r2_9) < r4_1 then
-										return false
-									end
-									r6_4 = CFrame.fromAxisAngle(Vector3.yAxis, math.clamp(r2_9, -upv4[27], 1.0471975511965976)) * r23
-								end
-							end
-						else
-							r10_4 = Vector3.new
-							r2_8 = r10_4(0, 0, -1)
-							r6_4 = r2_8
-							if r23 then
-								if upv13(r15, r20, r21, r22, r23, r17, r25, r26) then
-									return true
-								end
-								r2_9 = math.atan2(r23.Z * r6_4.X - r23.X * r6_4.Z, r23:Dot(r6_4))
-								r4_1 = upv4[46]
-								if math.abs(r2_9) < r4_1 then
-									return false
-								end
-								r6_4 = CFrame.fromAxisAngle(Vector3.yAxis, math.clamp(r2_9, -upv4[27], 1.0471975511965976)) * r23
-							end
-						end
-					else
-						r12 = r2
-						if r12.passType then
-							if r12.passType ~= "Shot" then
-								if r12.passType ~= "Throw" then
-									return false
-								end
-							end
-						end
-						if r12.fallback then
-							if r18 - r12.startedAt < upv4[152] then
-								return upv4[17]
-							end
-						end
-						r10 = r19 * upv4[175] + 0.033333333333333333 + upv5 + upv6
-						if r18 + r10 < r12.startedAt + upv7(r3, r16, r12.passType) then
-							r2_4 = upv4[17]
-							return r2_4
-						end
-						r2_3 = upv8(r16) * upv9
-						r3_1 = r2_3.Magnitude
-						if r3_1 > 24 then
-							r22 = r11 + r2_3.Unit * 24 * (upv10(r16) + r10)
-							r6_1 = r17.AssemblyLinearVelocity * upv9
-							r11_1 = (r17.Position - r22) * upv9
-							r13_1 = r11_1.Magnitude
-							r16_1 = upv4[95]
-							r18_2 = r6_1.Magnitude
-							r3_2 = 0.12
-							r2_7 = math.max
-							r4 = r10
-						else
-							r22 = r11 + r2_3 * (upv10(r16) + r10)
-							r6_1 = r17.AssemblyLinearVelocity * upv9
-							r11_1 = (r17.Position - r22) * upv9
-							r13_1 = r11_1.Magnitude
-							r16_1 = upv4[95]
-							r18_2 = r6_1.Magnitude
-							r3_2 = 0.12
-							r2_7 = math.max
-							r4 = r10
-						end
-						if r16_1 + r18_2 * r2_7(r3_2, r4) < r13_1 then
-							return false
-						end
-						r21 = upv12()
-						r20 = r15.Kick
-						r25 = r17.Position - r6_1 * upv11
-						r26 = r17.Position + r6_1 * r10
-						r23 = r12.aim
-						if r11_1.Magnitude > 0.001 then
-							r6_4 = r11_1.Unit
-							if r6_4 then
-								if r23 then
-									if upv13(r15, r20, r21, r22, r23, r17, r25, r26) then
-										return true
-									end
-									r2_9 = math.atan2(r23.Z * r6_4.X - r23.X * r6_4.Z, r23:Dot(r6_4))
-									r4_1 = upv4[46]
-									if math.abs(r2_9) < r4_1 then
-										return false
-									end
-									r6_4 = CFrame.fromAxisAngle(Vector3.yAxis, math.clamp(r2_9, -upv4[27], 1.0471975511965976)) * r23
-								end
-							else
-								r10_3 = Vector3.new
-								r2_8 = r10_3(0, 0, -1)
-								r6_4 = r2_8
-								if r23 then
-									if upv13(r15, r20, r21, r22, r23, r17, r25, r26) then
-										return true
-									end
-									r2_9 = math.atan2(r23.Z * r6_4.X - r23.X * r6_4.Z, r23:Dot(r6_4))
-									r4_1 = upv4[46]
-									if math.abs(r2_9) < r4_1 then
-										return false
-									end
-									r6_4 = CFrame.fromAxisAngle(Vector3.yAxis, math.clamp(r2_9, -upv4[27], 1.0471975511965976)) * r23
-								end
-							end
-						else
-							r10_3 = Vector3.new
-							r2_8 = r10_3(0, 0, -1)
-							r6_4 = r2_8
-							if r23 then
-								if upv13(r15, r20, r21, r22, r23, r17, r25, r26) then
-									return true
-								end
-								r2_9 = math.atan2(r23.Z * r6_4.X - r23.X * r6_4.Z, r23:Dot(r6_4))
-								r4_1 = upv4[46]
-								if math.abs(r2_9) < r4_1 then
-									return false
-								end
-								r6_4 = CFrame.fromAxisAngle(Vector3.yAxis, math.clamp(r2_9, -upv4[27], 1.0471975511965976)) * r23
-							end
-						end
-					end
-				elseif r2.ended then
-					r12 = { startedAt = r18, finishedPresId = r2.finishedPresId or nil }
-					local r2_1 = r2.finishedActionId
-					r12.finishedActionId = r2_1 or nil
-					r12.ended = false
-					r12.sawChargeOff = upv4[17]
-					r12.fallback = true
-					upv3.dribbleCharges[r16] = r12
-					if r12.passType then
-						if r12.passType ~= "Shot" then
-							if r12.passType ~= "Throw" then
-								return false
-							end
-						end
-					end
-					if r18 - r12.startedAt < upv4[152] then
-						return upv4[17]
-					end
-					r10_2 = r19 * upv4[175] + 0.033333333333333333 + upv5 + upv6
-					r13 = r18 + r10_2
-					r18_1 = r12.startedAt
-					r5_2 = r12.passType
-					r6 = upv7
-					if r13 < r18_1 + r6(r3, r16, r5_2) then
-						r2_4 = upv4[17]
-						return r2_4
-					end
-					r2_6 = upv8(r16) * upv9
-					if r2_6.Magnitude > 24 then
-						r2_6 = r2_6.Unit * 24
-					end
-					r22 = r11 + r2_6 * (upv10(r16) + r10_2)
-					r6_3 = r17.AssemblyLinearVelocity * upv9
-					r11_2 = (r17.Position - r22) * upv9
-					r13_3 = r11_2.Magnitude
-					r5_4 = math.max
-					if upv4[95] + r6_3.Magnitude * r5_4(0.12, r10_2) < r13_3 then
-						return false
-					end
-					r21 = upv12()
-					r20 = r15.Kick
-					r25 = r17.Position - r6_3 * upv11
-					r26 = r17.Position + r6_3 * r10_2
-					r23 = r12.aim
-					if r11_2.Magnitude > 0.001 then
-						r6_4 = r11_2.Unit
-						if r6_4 then
-							if r23 then
-								if upv13(r15, r20, r21, r22, r23, r17, r25, r26) then
-									return true
-								end
-								r2_9 = math.atan2(r23.Z * r6_4.X - r23.X * r6_4.Z, r23:Dot(r6_4))
-								r4_1 = upv4[46]
-								if math.abs(r2_9) < r4_1 then
-									return false
-								end
-								r6_4 = CFrame.fromAxisAngle(Vector3.yAxis, math.clamp(r2_9, -upv4[27], 1.0471975511965976)) * r23
-							end
-						else
-							r10_4 = Vector3.new
-							r2_8 = r10_4(0, 0, -1)
-							r6_4 = r2_8
-							if r23 then
-								if upv13(r15, r20, r21, r22, r23, r17, r25, r26) then
-									return true
-								end
-								r2_9 = math.atan2(r23.Z * r6_4.X - r23.X * r6_4.Z, r23:Dot(r6_4))
-								r4_1 = upv4[46]
-								if math.abs(r2_9) < r4_1 then
-									return false
-								end
-								r6_4 = CFrame.fromAxisAngle(Vector3.yAxis, math.clamp(r2_9, -upv4[27], 1.0471975511965976)) * r23
-							end
-						end
-					else
-						r10_4 = Vector3.new
-						r2_8 = r10_4(0, 0, -1)
-						r6_4 = r2_8
-						if r23 then
-							if upv13(r15, r20, r21, r22, r23, r17, r25, r26) then
-								return true
-							end
-							r2_9 = math.atan2(r23.Z * r6_4.X - r23.X * r6_4.Z, r23:Dot(r6_4))
-							r4_1 = upv4[46]
-							if math.abs(r2_9) < r4_1 then
-								return false
-							end
-							r6_4 = CFrame.fromAxisAngle(Vector3.yAxis, math.clamp(r2_9, -upv4[27], 1.0471975511965976)) * r23
-						end
-					end
-				else
-					r12 = r2
-					local r10_1, r2_5, r6_2, r13_2
-					if r12.passType then
-						if r12.passType ~= "Shot" then
-							if r12.passType ~= "Throw" then
-								return false
-							end
-							if r12.fallback then
-								if r18 - r12.startedAt < upv4[152] then
-									return upv4[17]
-								end
-								r10_1 = r19 * upv4[175] + 0.033333333333333333 + upv5 + upv6
-								if r18 + r10_1 < r12.startedAt + upv7(r3, r16, r12.passType) then
-									r2_4 = upv4[17]
-									return r2_4
-								end
-								r2_5 = upv8(r16) * upv9
-								if r2_5.Magnitude > 24 then
-									r2_5 = r2_5.Unit * 24
-								end
-								r22 = r11 + r2_5 * (upv10(r16) + r10_1)
-								r6_2 = r17.AssemblyLinearVelocity * upv9
-								r11_2 = (r17.Position - r22) * upv9
-								r13_2 = r11_2.Magnitude
-								local r5_3 = math.max
-								if upv4[95] + r6_2.Magnitude * r5_3(0.12, r10_1) < r13_2 then
-									return false
-								end
-								r21 = upv12()
-								r20 = r15.Kick
-								r25 = r17.Position - r6_2 * upv11
-								r26 = r17.Position + r6_2 * r10_1
-								r23 = r12.aim
-								if r11_2.Magnitude > 0.001 then
-									r6_4 = r11_2.Unit
-									if r6_4 then
-										if r23 then
-											if upv13(r15, r20, r21, r22, r23, r17, r25, r26) then
-												return true
-											end
-											r2_9 = math.atan2(r23.Z * r6_4.X - r23.X * r6_4.Z, r23:Dot(r6_4))
-											r4_1 = upv4[46]
-											if math.abs(r2_9) < r4_1 then
-												return false
-											end
-											r6_4 = CFrame.fromAxisAngle(Vector3.yAxis, math.clamp(r2_9, -upv4[27], 1.0471975511965976)) * r23
-										end
-									else
-										r10_4 = Vector3.new
-										r2_8 = r10_4(0, 0, -1)
-										r6_4 = r2_8
-										if r23 then
-											if upv13(r15, r20, r21, r22, r23, r17, r25, r26) then
-												return true
-											end
-											r2_9 = math.atan2(r23.Z * r6_4.X - r23.X * r6_4.Z, r23:Dot(r6_4))
-											r4_1 = upv4[46]
-											if math.abs(r2_9) < r4_1 then
-												return false
-											end
-											r6_4 = CFrame.fromAxisAngle(Vector3.yAxis, math.clamp(r2_9, -upv4[27], 1.0471975511965976)) * r23
-										end
-									end
-								else
-									r10_4 = Vector3.new
-									r2_8 = r10_4(0, 0, -1)
-									r6_4 = r2_8
-									if r23 then
-										if upv13(r15, r20, r21, r22, r23, r17, r25, r26) then
-											return true
-										end
-										r2_9 = math.atan2(r23.Z * r6_4.X - r23.X * r6_4.Z, r23:Dot(r6_4))
-										r4_1 = upv4[46]
-										if math.abs(r2_9) < r4_1 then
-											return false
-										end
-										r6_4 = CFrame.fromAxisAngle(Vector3.yAxis, math.clamp(r2_9, -upv4[27], 1.0471975511965976)) * r23
-									end
-								end
-							else
-								r10 = r19 * upv4[175] + 0.033333333333333333 + upv5 + upv6
-								if r18 + r10 < r12.startedAt + upv7(r3, r16, r12.passType) then
-									r2_4 = upv4[17]
-									return r2_4
-								end
-								r2_3 = upv8(r16) * upv9
-								r3_1 = r2_3.Magnitude
-								if r3_1 > 24 then
-									r22 = r11 + r2_3.Unit * 24 * (upv10(r16) + r10)
-									r6_1 = r17.AssemblyLinearVelocity * upv9
-									r11_1 = (r17.Position - r22) * upv9
-									r13_1 = r11_1.Magnitude
-									r16_1 = upv4[95]
-									r18_2 = r6_1.Magnitude
-									r3_2 = 0.12
-									r2_7 = math.max
-									r4 = r10
-								else
-									r22 = r11 + r2_3 * (upv10(r16) + r10)
-									r6_1 = r17.AssemblyLinearVelocity * upv9
-									r11_1 = (r17.Position - r22) * upv9
-									r13_1 = r11_1.Magnitude
-									r16_1 = upv4[95]
-									r18_2 = r6_1.Magnitude
-									r3_2 = 0.12
-									r2_7 = math.max
-									r4 = r10
-								end
-								if r16_1 + r18_2 * r2_7(r3_2, r4) < r13_1 then
-									return false
-								end
-								r21 = upv12()
-								r20 = r15.Kick
-								r25 = r17.Position - r6_1 * upv11
-								r26 = r17.Position + r6_1 * r10
-								r23 = r12.aim
-								if r11_1.Magnitude > 0.001 then
-									r6_4 = r11_1.Unit
-									if r6_4 then
-										if r23 then
-											if upv13(r15, r20, r21, r22, r23, r17, r25, r26) then
-												return true
-											end
-											r2_9 = math.atan2(r23.Z * r6_4.X - r23.X * r6_4.Z, r23:Dot(r6_4))
-											r4_1 = upv4[46]
-											if math.abs(r2_9) < r4_1 then
-												return false
-											end
-											r6_4 = CFrame.fromAxisAngle(Vector3.yAxis, math.clamp(r2_9, -upv4[27], 1.0471975511965976)) * r23
-										end
-									else
-										r10_3 = Vector3.new
-										r2_8 = r10_3(0, 0, -1)
-										r6_4 = r2_8
-										if r23 then
-											if upv13(r15, r20, r21, r22, r23, r17, r25, r26) then
-												return true
-											end
-											r2_9 = math.atan2(r23.Z * r6_4.X - r23.X * r6_4.Z, r23:Dot(r6_4))
-											r4_1 = upv4[46]
-											if math.abs(r2_9) < r4_1 then
-												return false
-											end
-											r6_4 = CFrame.fromAxisAngle(Vector3.yAxis, math.clamp(r2_9, -upv4[27], 1.0471975511965976)) * r23
-										end
-									end
-								else
-									r10_3 = Vector3.new
-									r2_8 = r10_3(0, 0, -1)
-									r6_4 = r2_8
-									if r23 then
-										if upv13(r15, r20, r21, r22, r23, r17, r25, r26) then
-											return true
-										end
-										r2_9 = math.atan2(r23.Z * r6_4.X - r23.X * r6_4.Z, r23:Dot(r6_4))
-										r4_1 = upv4[46]
-										if math.abs(r2_9) < r4_1 then
-											return false
-										end
-										r6_4 = CFrame.fromAxisAngle(Vector3.yAxis, math.clamp(r2_9, -upv4[27], 1.0471975511965976)) * r23
-									end
-								end
-							end
-						else
-							if r12.fallback then
-								if r18 - r12.startedAt < upv4[152] then
-									return upv4[17]
-								end
-							end
-							r10_2 = r19 * upv4[175] + 0.033333333333333333 + upv5 + upv6
-							r13 = r18 + r10_2
-							r18_1 = r12.startedAt
-							r5_2 = r12.passType
-							r6 = upv7
-							if r13 < r18_1 + r6(r3, r16, r5_2) then
-								r2_4 = upv4[17]
-								return r2_4
-							end
-							r2_6 = upv8(r16) * upv9
-							if r2_6.Magnitude > 24 then
-								r2_6 = r2_6.Unit * 24
-							end
-							r22 = r11 + r2_6 * (upv10(r16) + r10_2)
-							r6_3 = r17.AssemblyLinearVelocity * upv9
-							r11_2 = (r17.Position - r22) * upv9
-							r13_3 = r11_2.Magnitude
-							r5_4 = math.max
-							if upv4[95] + r6_3.Magnitude * r5_4(0.12, r10_2) < r13_3 then
-								return false
-							end
-							r21 = upv12()
-							r20 = r15.Kick
-							r25 = r17.Position - r6_3 * upv11
-							r26 = r17.Position + r6_3 * r10_2
-							r23 = r12.aim
-							if r11_2.Magnitude > 0.001 then
-								r6_4 = r11_2.Unit
-								if r6_4 then
-									if r23 then
-										if upv13(r15, r20, r21, r22, r23, r17, r25, r26) then
-											return true
-										end
-										r2_9 = math.atan2(r23.Z * r6_4.X - r23.X * r6_4.Z, r23:Dot(r6_4))
-										r4_1 = upv4[46]
-										if math.abs(r2_9) < r4_1 then
-											return false
-										end
-										r6_4 = CFrame.fromAxisAngle(Vector3.yAxis, math.clamp(r2_9, -upv4[27], 1.0471975511965976)) * r23
-									end
-								else
-									r10_4 = Vector3.new
-									r2_8 = r10_4(0, 0, -1)
-									r6_4 = r2_8
-									if r23 then
-										if upv13(r15, r20, r21, r22, r23, r17, r25, r26) then
-											return true
-										end
-										r2_9 = math.atan2(r23.Z * r6_4.X - r23.X * r6_4.Z, r23:Dot(r6_4))
-										r4_1 = upv4[46]
-										if math.abs(r2_9) < r4_1 then
-											return false
-										end
-										r6_4 = CFrame.fromAxisAngle(Vector3.yAxis, math.clamp(r2_9, -upv4[27], 1.0471975511965976)) * r23
-									end
-								end
-							else
-								r10_4 = Vector3.new
-								r2_8 = r10_4(0, 0, -1)
-								r6_4 = r2_8
-								if r23 then
-									if upv13(r15, r20, r21, r22, r23, r17, r25, r26) then
-										return true
-									end
-									r2_9 = math.atan2(r23.Z * r6_4.X - r23.X * r6_4.Z, r23:Dot(r6_4))
-									r4_1 = upv4[46]
-									if math.abs(r2_9) < r4_1 then
-										return false
-									end
-									r6_4 = CFrame.fromAxisAngle(Vector3.yAxis, math.clamp(r2_9, -upv4[27], 1.0471975511965976)) * r23
-								end
-							end
-						end
-					elseif r12.fallback then
-						if r18 - r12.startedAt < upv4[152] then
-							return upv4[17]
-						end
-						r10_1 = r19 * upv4[175] + 0.033333333333333333 + upv5 + upv6
-						if r18 + r10_1 < r12.startedAt + upv7(r3, r16, r12.passType) then
-							r2_4 = upv4[17]
-							return r2_4
-						end
-						r2_5 = upv8(r16) * upv9
-						if r2_5.Magnitude > 24 then
-							r2_5 = r2_5.Unit * 24
-						end
-						r22 = r11 + r2_5 * (upv10(r16) + r10_1)
-						r6_2 = r17.AssemblyLinearVelocity * upv9
-						r11_2 = (r17.Position - r22) * upv9
-						r13_2 = r11_2.Magnitude
-						if upv4[95] + r6_2.Magnitude * math.max(0.12, r10_1) < r13_2 then
-							return false
-						end
-						r21 = upv12()
-						r20 = r15.Kick
-						r25 = r17.Position - r6_2 * upv11
-						r26 = r17.Position + r6_2 * r10_1
-						r23 = r12.aim
-						if r11_2.Magnitude > 0.001 then
-							r6_4 = r11_2.Unit
-							if r6_4 then
-								if r23 then
-									if upv13(r15, r20, r21, r22, r23, r17, r25, r26) then
-										return true
-									end
-									r2_9 = math.atan2(r23.Z * r6_4.X - r23.X * r6_4.Z, r23:Dot(r6_4))
-									r4_1 = upv4[46]
-									if math.abs(r2_9) < r4_1 then
-										return false
-									end
-									r6_4 = CFrame.fromAxisAngle(Vector3.yAxis, math.clamp(r2_9, -upv4[27], 1.0471975511965976)) * r23
-								end
-							else
-								r10_4 = Vector3.new
-								r2_8 = r10_4(0, 0, -1)
-								r6_4 = r2_8
-								if r23 then
-									if upv13(r15, r20, r21, r22, r23, r17, r25, r26) then
-										return true
-									end
-									r2_9 = math.atan2(r23.Z * r6_4.X - r23.X * r6_4.Z, r23:Dot(r6_4))
-									r4_1 = upv4[46]
-									if math.abs(r2_9) < r4_1 then
-										return false
-									end
-									r6_4 = CFrame.fromAxisAngle(Vector3.yAxis, math.clamp(r2_9, -upv4[27], 1.0471975511965976)) * r23
-								end
-							end
-						else
-							r10_4 = Vector3.new
-							r2_8 = r10_4(0, 0, -1)
-							r6_4 = r2_8
-							if r23 then
-								if upv13(r15, r20, r21, r22, r23, r17, r25, r26) then
-									return true
-								end
-								r2_9 = math.atan2(r23.Z * r6_4.X - r23.X * r6_4.Z, r23:Dot(r6_4))
-								r4_1 = upv4[46]
-								if math.abs(r2_9) < r4_1 then
-									return false
-								end
-								r6_4 = CFrame.fromAxisAngle(Vector3.yAxis, math.clamp(r2_9, -upv4[27], 1.0471975511965976)) * r23
-							end
-						end
-					else
-						r10 = r19 * upv4[175] + 0.033333333333333333 + upv5 + upv6
-						if r18 + r10 < r12.startedAt + upv7(r3, r16, r12.passType) then
-							r2_4 = upv4[17]
-							return r2_4
-						end
-						r2_3 = upv8(r16) * upv9
-						if r2_3.Magnitude > 24 then
-							r22 = r11 + r2_3.Unit * 24 * (upv10(r16) + r10)
-							r6_1 = r17.AssemblyLinearVelocity * upv9
-							r11_1 = (r17.Position - r22) * upv9
-							r13_1 = r11_1.Magnitude
-							r16_1 = upv4[95]
-							r18_2 = r6_1.Magnitude
-							r3_2 = 0.12
-							r2_7 = math.max
-							r4 = r10
-						else
-							r22 = r11 + r2_3 * (upv10(r16) + r10)
-							r6_1 = r17.AssemblyLinearVelocity * upv9
-							r11_1 = (r17.Position - r22) * upv9
-							r13_1 = r11_1.Magnitude
-							r16_1 = upv4[95]
-							r18_2 = r6_1.Magnitude
-							r3_2 = 0.12
-							r2_7 = math.max
-							r4 = r10
-						end
-						if r16_1 + r18_2 * r2_7(r3_2, r4) < r13_1 then
-							return false
-						end
-						r21 = upv12()
-						r20 = r15.Kick
-						r25 = r17.Position - r6_1 * upv11
-						r26 = r17.Position + r6_1 * r10
-						r23 = r12.aim
-						if r11_1.Magnitude > 0.001 then
-							r6_4 = r11_1.Unit
-							if r6_4 then
-								if r23 then
-									if upv13(r15, r20, r21, r22, r23, r17, r25, r26) then
-										return true
-									end
-									r2_9 = math.atan2(r23.Z * r6_4.X - r23.X * r6_4.Z, r23:Dot(r6_4))
-									r4_1 = upv4[46]
-									if math.abs(r2_9) < r4_1 then
-										return false
-									end
-									r6_4 = CFrame.fromAxisAngle(Vector3.yAxis, math.clamp(r2_9, -upv4[27], 1.0471975511965976)) * r23
-								end
-							else
-								r10_3 = Vector3.new
-								r2_8 = r10_3(0, 0, -1)
-								r6_4 = r2_8
-								if r23 then
-									if upv13(r15, r20, r21, r22, r23, r17, r25, r26) then
-										return true
-									end
-									r2_9 = math.atan2(r23.Z * r6_4.X - r23.X * r6_4.Z, r23:Dot(r6_4))
-									r4_1 = upv4[46]
-									if math.abs(r2_9) < r4_1 then
-										return false
-									end
-									r6_4 = CFrame.fromAxisAngle(Vector3.yAxis, math.clamp(r2_9, -upv4[27], 1.0471975511965976)) * r23
-								end
-							end
-						else
-							r2_8 = Vector3.new(0, 0, -1)
-							r6_4 = r2_8
-							if r23 then
-								if upv13(r15, r20, r21, r22, r23, r17, r25, r26) then
-									return true
-								end
-								r2_9 = math.atan2(r23.Z * r6_4.X - r23.X * r6_4.Z, r23:Dot(r6_4))
-								r4_1 = upv4[46]
-								if math.abs(r2_9) < r4_1 then
-									return false
-								end
-								r6_4 = CFrame.fromAxisAngle(Vector3.yAxis, math.clamp(r2_9, -upv4[27], 1.0471975511965976)) * r23
-							end
-						end
-					end
-				end
-			else
-				r12 = {
-					startedAt = r18,
-					finishedPresId = nil,
-					finishedActionId = nil,
-					ended = false,
-					sawChargeOff = upv4[17],
-					fallback = true,
-				}
-				upv3.dribbleCharges[r16] = r12
-				if r12.passType then
-					if r12.passType ~= "Shot" then
-						if r12.passType ~= "Throw" then
-							return false
-						end
-						if r12.fallback then
-							if r18 - r12.startedAt < upv4[152] then
-								return upv4[17]
-							end
-						end
-						r10_2 = r19 * upv4[175] + 0.033333333333333333 + upv5 + upv6
-						r13 = r18 + r10_2
-						r18_1 = r12.startedAt
-						r5_2 = r12.passType
-						r6 = upv7
-						if r13 < r18_1 + r6(r3, r16, r5_2) then
-							r2_4 = upv4[17]
-							return r2_4
-						end
-						r2_6 = upv8(r16) * upv9
-						if r2_6.Magnitude > 24 then
-							r2_6 = r2_6.Unit * 24
-						end
-						r22 = r11 + r2_6 * (upv10(r16) + r10_2)
-						r6_3 = r17.AssemblyLinearVelocity * upv9
-						r11_2 = (r17.Position - r22) * upv9
-						r13_3 = r11_2.Magnitude
-						r5_4 = math.max
-						if upv4[95] + r6_3.Magnitude * r5_4(0.12, r10_2) < r13_3 then
-							return false
-						end
-						r21 = upv12()
-						r20 = r15.Kick
-						r25 = r17.Position - r6_3 * upv11
-						r26 = r17.Position + r6_3 * r10_2
-						r23 = r12.aim
-						if r11_2.Magnitude > 0.001 then
-							r6_4 = r11_2.Unit
-							if r6_4 then
-								if r23 then
-									if upv13(r15, r20, r21, r22, r23, r17, r25, r26) then
-										return true
-									end
-									r2_9 = math.atan2(r23.Z * r6_4.X - r23.X * r6_4.Z, r23:Dot(r6_4))
-									r4_1 = upv4[46]
-									if math.abs(r2_9) < r4_1 then
-										return false
-									end
-									r6_4 = CFrame.fromAxisAngle(Vector3.yAxis, math.clamp(r2_9, -upv4[27], 1.0471975511965976)) * r23
-								end
-							else
-								r10_4 = Vector3.new
-								r2_8 = r10_4(0, 0, -1)
-								r6_4 = r2_8
-								if r23 then
-									if upv13(r15, r20, r21, r22, r23, r17, r25, r26) then
-										return true
-									end
-									r2_9 = math.atan2(r23.Z * r6_4.X - r23.X * r6_4.Z, r23:Dot(r6_4))
-									r4_1 = upv4[46]
-									if math.abs(r2_9) < r4_1 then
-										return false
-									end
-									r6_4 = CFrame.fromAxisAngle(Vector3.yAxis, math.clamp(r2_9, -upv4[27], 1.0471975511965976)) * r23
-								end
-							end
-						else
-							r10_4 = Vector3.new
-							r2_8 = r10_4(0, 0, -1)
-							r6_4 = r2_8
-							if r23 then
-								if upv13(r15, r20, r21, r22, r23, r17, r25, r26) then
-									return true
-								end
-								r2_9 = math.atan2(r23.Z * r6_4.X - r23.X * r6_4.Z, r23:Dot(r6_4))
-								r4_1 = upv4[46]
-								if math.abs(r2_9) < r4_1 then
-									return false
-								end
-								r6_4 = CFrame.fromAxisAngle(Vector3.yAxis, math.clamp(r2_9, -upv4[27], 1.0471975511965976)) * r23
-							end
-						end
-					else
-						if r12.fallback then
-							if r18 - r12.startedAt < upv4[152] then
-								return upv4[17]
-							end
-						end
-						r10_2 = r19 * upv4[175] + 0.033333333333333333 + upv5 + upv6
-						r13 = r18 + r10_2
-						r18_1 = r12.startedAt
-						r5_2 = r12.passType
-						r6 = upv7
-						if r13 < r18_1 + r6(r3, r16, r5_2) then
-							r2_4 = upv4[17]
-							return r2_4
-						end
-						r2_6 = upv8(r16) * upv9
-						if r2_6.Magnitude > 24 then
-							r2_6 = r2_6.Unit * 24
-						end
-						r22 = r11 + r2_6 * (upv10(r16) + r10_2)
-						r6_3 = r17.AssemblyLinearVelocity * upv9
-						r11_2 = (r17.Position - r22) * upv9
-						r13_3 = r11_2.Magnitude
-						r5_4 = math.max
-						if upv4[95] + r6_3.Magnitude * r5_4(0.12, r10_2) < r13_3 then
-							return false
-						end
-						r21 = upv12()
-						r20 = r15.Kick
-						r25 = r17.Position - r6_3 * upv11
-						r26 = r17.Position + r6_3 * r10_2
-						r23 = r12.aim
-						if r11_2.Magnitude > 0.001 then
-							r6_4 = r11_2.Unit
-							if r6_4 then
-								if r23 then
-									if upv13(r15, r20, r21, r22, r23, r17, r25, r26) then
-										return true
-									end
-									r2_9 = math.atan2(r23.Z * r6_4.X - r23.X * r6_4.Z, r23:Dot(r6_4))
-									r4_1 = upv4[46]
-									if math.abs(r2_9) < r4_1 then
-										return false
-									end
-									r6_4 = CFrame.fromAxisAngle(Vector3.yAxis, math.clamp(r2_9, -upv4[27], 1.0471975511965976)) * r23
-								end
-							else
-								r10_4 = Vector3.new
-								r2_8 = r10_4(0, 0, -1)
-								r6_4 = r2_8
-								if r23 then
-									if upv13(r15, r20, r21, r22, r23, r17, r25, r26) then
-										return true
-									end
-									r2_9 = math.atan2(r23.Z * r6_4.X - r23.X * r6_4.Z, r23:Dot(r6_4))
-									r4_1 = upv4[46]
-									if math.abs(r2_9) < r4_1 then
-										return false
-									end
-									r6_4 = CFrame.fromAxisAngle(Vector3.yAxis, math.clamp(r2_9, -upv4[27], 1.0471975511965976)) * r23
-								end
-							end
-						else
-							r10_4 = Vector3.new
-							r2_8 = r10_4(0, 0, -1)
-							r6_4 = r2_8
-							if r23 then
-								if upv13(r15, r20, r21, r22, r23, r17, r25, r26) then
-									return true
-								end
-								r2_9 = math.atan2(r23.Z * r6_4.X - r23.X * r6_4.Z, r23:Dot(r6_4))
-								r4_1 = upv4[46]
-								if math.abs(r2_9) < r4_1 then
-									return false
-								end
-								r6_4 = CFrame.fromAxisAngle(Vector3.yAxis, math.clamp(r2_9, -upv4[27], 1.0471975511965976)) * r23
-							end
-						end
-					end
-				else
-					if r12.fallback then
-						if r18 - r12.startedAt < upv4[152] then
-							return upv4[17]
-						end
-					end
-					r10_2 = r19 * upv4[175] + 0.033333333333333333 + upv5 + upv6
-					r13 = r18 + r10_2
-					r18_1 = r12.startedAt
-					if r13 < r18_1 + upv7(r3, r16, r12.passType) then
-						return upv4[17]
-					end
-					r2_6 = upv8(r16) * upv9
-					if r2_6.Magnitude > 24 then
-						r2_6 = r2_6.Unit * 24
-					end
-					r22 = r11 + r2_6 * (upv10(r16) + r10_2)
-					r6_3 = r17.AssemblyLinearVelocity * upv9
-					r11_2 = (r17.Position - r22) * upv9
-					r13_3 = r11_2.Magnitude
-					if upv4[95] + r6_3.Magnitude * math.max(0.12, r10_2) < r13_3 then
-						return false
-					end
-					r21 = upv12()
-					r20 = r15.Kick
-					r25 = r17.Position - r6_3 * upv11
-					r26 = r17.Position + r6_3 * r10_2
-					r23 = r12.aim
-					if r11_2.Magnitude > 0.001 then
-						r6_4 = r11_2.Unit
-						if r6_4 then
-							if r23 then
-								if upv13(r15, r20, r21, r22, r23, r17, r25, r26) then
-									return true
-								end
-								r2_9 = math.atan2(r23.Z * r6_4.X - r23.X * r6_4.Z, r23:Dot(r6_4))
-								r4_1 = upv4[46]
-								if math.abs(r2_9) < r4_1 then
-									return false
-								end
-								r6_4 = CFrame.fromAxisAngle(Vector3.yAxis, math.clamp(r2_9, -upv4[27], 1.0471975511965976)) * r23
-							end
-						else
-							r10_4 = Vector3.new
-							r2_8 = r10_4(0, 0, -1)
-							r6_4 = r2_8
-							if r23 then
-								if upv13(r15, r20, r21, r22, r23, r17, r25, r26) then
-									return true
-								end
-								r2_9 = math.atan2(r23.Z * r6_4.X - r23.X * r6_4.Z, r23:Dot(r6_4))
-								r4_1 = upv4[46]
-								if math.abs(r2_9) < r4_1 then
-									return false
-								end
-								r6_4 = CFrame.fromAxisAngle(Vector3.yAxis, math.clamp(r2_9, -upv4[27], 1.0471975511965976)) * r23
-							end
-						end
-					else
-						r6_4 = Vector3.new(0, 0, -1)
-						if r23 then
-							if upv13(r15, r20, r21, r22, r23, r17, r25, r26) then
-								return true
-							end
-							r2_9 = math.atan2(r23.Z * r6_4.X - r23.X * r6_4.Z, r23:Dot(r6_4))
-							r4_1 = upv4[46]
-							if math.abs(r2_9) < r4_1 then
-								return false
-							end
-							r6_4 = CFrame.fromAxisAngle(Vector3.yAxis, math.clamp(r2_9, -upv4[27], 1.0471975511965976)) * r23
-						end
-					end
-				end
-			end
-			return upv13(r15, r20, r21, r22, r6_4, r17, r25, r26)
-		end
-		return false
-	end
-	return false
-end
-
-return payload_fn_205
-end
-builders.ThreatEvent=function(context)
-local upv1=context[1]
-local upv2=context[2]
-local upv3=context[3]
-local upv4=context[4]
-local upv5=context[5]
-local upv6=context[6]
-local upv7=context[7]
-local upv8=context[8]
-local function payload_fn_222(r26, r27)
-	if upv1.Running then
-		if upv2.AutoDribble then
-			if typeof(r26) ~= "Instance" then
-				return
-			end
-			if r26:IsA(upv3[97]) then
-				if r26 ~= upv4() then
-					if r27 ~= false then
-						upv6[r26] = upv3[186]
-						if upv7() then
-							pcall(upv8, os.clock(), r26)
-							return
-						end
-						return
-					end
-					local r1_1 = upv5.dribbleCharges[r26]
-					if r1_1 then
-						if r1_1.ended then
-							r1_1.sawChargeOff = true
-							return
-						end
-						if r1_1.fallback then
-							local r8 = upv3[186]
-							r1_1.ended = true
-							r1_1.sawChargeOff = r8
-							r1_1.fallback = nil
-							return
-						end
-					end
-					return
-				end
-				return
-			end
-			return
-		end
-		return
-	end
-end
-
-return payload_fn_222
-end
-builders.Constants=(function()
--- Recovered indexed constants from prototype 94 of the preserved capture.
-return function()
-	local r6 = {
-		7.75,
-		0.3,
-		"Warmup",
-		"ActionSession",
-		"GK Positioning Mode",
-		4.5,
-		"Snapline",
-		"Finish",
-		"function",
-		0.18,
-		"Press Range",
-		"Client.Gameplay.Actions.Shoot",
-		500,
-		"Modules.Actions.CallForPass",
-		"Auto",
-		20,
-		false,
-		"Charge",
-		1,
-		"Pass",
-		0.06,
-		"RunService",
-		"Legit",
-		"Finesse Shot",
-		0.1,
-		"PlacedItemId",
-		1.0471975511965976,
-		0.4,
-		"Modules.Actions.AssistedPass",
-		"Silent Aim",
-		0,
-		"Client.Gameplay.ActorTeams",
-		"Client.Gameplay.Actions.Dodge",
-		"Slide",
-		220,
-		"table",
-		"J",
-		1.25,
-		"Modules.Ball.VolleyLockOn",
-		0.65,
-		"HumanoidRootPart",
-		"Client.Gameplay.Player.Sprint",
-		1000,
-		"Client.Gameplay.Actions.VolleyOpportunity",
-		"AlignOrientation",
-		0.001,
-		"Modules.Items.ItemIds",
-		"Practice",
-		"Shot Aimbot",
-		"Modules.Actions.Dodge",
-		0.45,
-		"Modules.Actions.ActionCommands",
-		860,
-		"Auto Press",
-		"Modules.Actions.GoalkeeperDive",
-		"Modules.Ball.Physics",
-		"Modules.Actions.ActionRemoteProtocol",
-		"Shot Placement",
-		"Dribble",
-		0.25,
-		2,
-		23,
-		"Blatant",
-		"Perfect Charge",
-		255,
-		"GK Dive Directions",
-		"convert",
-		"Modules.Gameplay.Controls",
-		100,
-		"Keeper Clear Aimbot",
-		0.28,
-		"Kick",
-		"Client.Player.CharacterMotionSmoothing",
-		"U",
-		130,
-		"Top Corner",
-		140,
-		"number",
-		0.03,
-		"Away From Keeper",
-		90,
-		"Modules.Items.HitScan",
-		"Ball Magnet Range",
-		55,
-		70,
-		179,
-		0.05,
-		"bicycle",
-		"Ball Magnet",
-		"Throw",
-		"Toggle",
-		"s",
-		24,
-		0.85,
-		16,
-		0.04,
-		"Model",
-		"Modules.Gameplay.HitboxSettings",
-		50,
-		1.2,
-	}
-	r6[101] = "Modules.Actions.ShotAimAssist"
-	r6[102] = "Client.Gameplay.ItemUseState"
-	r6[103] = "Modules.Actions.BicycleKick"
-	r6[104] = "Modules.Characters.CharacterMotion"
-	r6[105] = 0.0041666666666666666
-	r6[106] = 80
-	r6[107] = "Right"
-	r6[108] = "Client.Player.MovementActivity"
-	r6[109] = 0.35
-	r6[110] = 10
-	r6[111] = "Curve Shot"
-	r6[112] = "Center"
-	r6[113] = "Modules.Actions.Sprint"
-	r6[114] = "Modules.Actions.KickCore"
-	r6[115] = 0.003
-	r6[116] = "B"
-	r6[117] = "Flick Turns"
-	r6[118] = "Fake"
-	r6[119] = "Start"
-	r6[120] = "Done"
-	r6[121] = "Modules.Characters.CharacterControllers"
-	r6[122] = "Modules.Ball.Ownership"
-	r6[123] = 1.5
-	r6[124] = "Auto Tackle As Goalkeeper"
-	r6[125] = "Humanoid"
-	r6[126] = "Auto Goalkeeper"
-	r6[127] = "Volley"
-	r6[128] = "Always"
-	r6[129] = "Modules.Characters.Actors"
-	r6[130] = "Client.Gameplay.PracticeSession"
-	r6[131] = "Auto Volley FOV"
-	r6[132] = "LB"
-	r6[133] = "Modules.Actions.ActionChargeState"
-	r6[134] = "Left"
-	r6[135] = 110
-	r6[136] = 0.005
-	r6[137] = 0.95
-	r6[138] = "Modules.Ball.Carry"
-	r6[139] = 120
-	r6[140] = 0.9
-	r6[141] = 13
-	r6[142] = "Modules.Actions.KickPowerups"
-	r6[143] = "Vector3"
-	r6[144] = "Goalkeeper"
-	r6[145] = 15
-	r6[146] = 0.66666666666666663
-	r6[147] = "RemoteEvent"
-	r6[148] = "AssistedPass"
-	r6[149] = 2.5
-	r6[150] = "Half Height"
-	r6[151] = "Shot"
-	r6[152] = 0.025
-	r6[153] = 18
-	r6[154] = 3
-	r6[155] = "Auto Use Item"
-	r6[156] = "Legit Mode"
-	r6[157] = "Z"
-	r6[158] = "GK Rush Out"
-	r6[159] = "Planning"
-	r6[160] = "Client.Gameplay.Actions.ChargePathPreview"
-	r6[161] = "Modules.CurvedKicks"
-	r6[162] = 400
-	r6[163] = "Auto Wall Volley"
-	r6[164] = 0.8
-	r6[165] = "Modules.Actions.ActionMovement"
-	r6[166] = "Client.Gameplay.Actions.Pass"
-	r6[167] = 40
-	r6[168] = 0.6
-	r6[169] = "Camera"
-	r6[170] = "core"
-	r6[171] = "Tackle"
-	r6[172] = "Lob Volley Finish"
-	r6[173] = "string"
-	r6[174] = 0.15
-	r6[175] = 0.5
-	r6[176] = 180
-	r6[177] = "Modules.Items.HeldItems"
-	r6[178] = "Config"
-	r6[179] = 5
-	r6[180] = "Team2"
-	r6[181] = 0.12
-	r6[182] = "Modules.Gameplay.CommandTime"
-	r6[183] = 8
-	r6[184] = "Circle"
-	r6[185] = "Modules.Actions.SlideTackle"
-	r6[186] = true
-	r6[187] = "Lob Volley Trigger"
-	r6[188] = "First Touch Lob"
-	r6[189] = 0.7
-	r6[190] = "RainbowFlick"
-	r6[191] = "Client.Gameplay.Ball.Renderer"
-	r6[192] = "Instance"
-	r6[193] = "Modules.Characters.CombatHitboxes"
-	r6[194] = "GK Miss Margin"
-	r6[195] = "Release"
-	r6[196] = 0.2
-	r6[197] = "left"
-	r6[198] = "N"
-	r6[199] = 4
-	r6[200] = 25
-	return r6
-end
-
-end)()
-builders.Action=(function()
-return function(context)
-local upv1=context[1]
-local upv2=context[2]
-local upv3=context[3]
-local upv4=context[4]
-local upv5=context[5]
-local upv6=context[6]
-local upv7=context[7]
-local upv8=context[8]
-local upv9=context[9]
-local upv10=context[10]
-local upv11=context[11]
-local upv12=context[12]
-local upv13=context[13]
-local upv14=context[14]
-local upv15=context[15]
-local upv16=context[16]
-local upv17=context[17]
-local upv18=context[18]
-local upv19=context[19]
-local upv20=context[20]
-local upv21=context[21]
-local function payload_fn_220(r31, r32)
-	local r2 = 163720926
-	if upv1.dribbleShot then
-		return false
-	end
-	local r4 = upv2
-	local r21 = upv2("Modules.Gameplay.HitboxSettings")
-	local r20 = upv2("Modules.Actions.SlideTackle")
-	local r27 = upv2("Client.Gameplay.Actions.Dodge")
-	local r9 = upv2("Modules.Actions.ActionChargeState")
-	local r10 = upv2("Modules.Gameplay.Controls")
-	local r14 = upv3()
-	local r11 = upv4()
-	if r21 then
-		if r20 then
-			if r27 then
-				if r9 then
-					if r10 then
-						if r14 then
-							if r11 then
-								local r6 = r32:FindFirstChild(upv5[41])
-								local r15 = r20.GetSlidingUntil(r32)
-								upv6.Character = r32
-								local r22 = r9.IsCharging(upv6)
-								local r4_2 = upv2("Client.Gameplay.ActorTeams")
-								local r5 = upv7()
-								local r2_1 = bit32.bxor(r2, 3672681249)
-								local r4_5, r4_8, r2_2, r7_15, r9_1, r2_3, r18, r16, r4_21, r4_4
-								if r4_2 then
-									local r4_3 = r4_2.GetCharacterTeamName(r32)
-									local r7 = 3408778476 - r2_1
-									if not r22 then
-										local r7_7 = upv1.dribbleCharges[r32]
-										if r7_7 then
-											local r8_5 = r7_7.ended
-											bit32.band(3672681249, r2_1)
-											if r8_5 then
-												r7_7.sawChargeOff = upv5[186]
-											elseif r7_7.fallback then
-												r7_7.ended = true
-												r7_7.sawChargeOff = true
-												r7_7.fallback = nil
-											end
-										end
-									end
-									local r7_6 = r32.Parent
-									local r8_4 = not r7_6
-									local r11_2, r10_2, r8_7, r4_9, r5_2, r7_12, r4_10, r11_6
-									if r7_6 then
-										r8_4 = not r6
-										local r4_18
-										if r6 then
-											local r7_8 = upv8(r32)
-											r8_4 = not r7_8
-											if r7_8 then
-												r8_4 = r32 == r11
-												if r8_4 then
-													if r8_4 then
-														upv9[r32] = nil
-														if not r32.Parent then
-															upv1.dribbleCharges[r32] = nil
-														end
-														return upv5[17]
-													end
-													if not (r31 < upv10.dribble) then
-														if not r27.IsDribbling() then
-															if upv11() then
-																if r10.GetCooldownRemaining("Dribble") > 0 then
-																	r4_5 = upv5[17]
-																	return r4_5
-																end
-																if not upv12.AutoDribbleAsGoalkeeper then
-																	if upv13() then
-																		r4_8 = upv5[17]
-																		return r4_8
-																	end
-																end
-																r11_2 = upv1
-																r10_2 = math.max
-																r8_7 = upv14:GetNetworkPing()
-																r4_9 = upv1.dribblePing
-																r5_2 = r31 - upv1.dribblePingAt
-																r7_12 = upv5
-																r2_2 = bit32.bxor(r2_1, 3672681249)
-																r11_2.dribblePing = r10_2(r8_7, r4_9 - r5_2 * r7_12[25])
-																upv1.dribblePingAt = r31
-																r4_10 = upv2(upv5[50])
-																if r4_10 then
-																	if r4_10.Constants then
-																		r11_6 = r4_10.Constants.ActiveSeconds or 1
-																	else
-																		r11_6 = 1
-																	end
-																else
-																	r11_6 = 1
-																end
-																r4_18 = math.clamp
-																r7_15 = r4_18(upv1.dribblePing, 0, 0.6)
-																r9_1 = math.clamp(r7_15 + upv15 + 0.06, 0.03, math.max(r11_6 - 0.25, 0.35))
-																r2_3 = bit32.bxor(r2_2, 3672681249)
-																r18 = upv16(r32)
-																r16 = upv17:GetServerTimeNow()
-																if not upv18(r20, r21, r6, r14, r15, r16, r9_1, r18, r18 + r7_15) then
-																	if not r22 then
-																		return false
-																	end
-																	if not upv19(r21, r32, r14, r16, r7_15) then
-																		return false
-																	end
-																end
-																r4_21 = upv2(upv5[102])
-																if r4_21 then
-																	if r4_21.AreBallControlsBlocked() then
-																		if upv10.unequip <= r31 then
-																			upv10.unequip = r31 + 0.5
-																			upv20(r4_21.RequestUnequip)
-																		end
-																		if r4_21.AreBallControlsBlocked() then
-																			return false
-																		end
-																	end
-																end
-																upv10.dribble = r31 + 0.08
-																upv21("Dribble", "Client.Gameplay.Actions.Dodge")
-																return r27.IsDribbling()
-															end
-															r4_4 = upv5[17]
-															return r4_4
-														end
-													end
-													return upv5[17]
-												else
-													if r15 then
-														if not r5 then
-															if r31 < upv10.dribble then
-																return upv5[17]
-															end
-															if r27.IsDribbling() then
-																return upv5[17]
-															end
-															if upv11() then
-																if r10.GetCooldownRemaining("Dribble") > 0 then
-																	r4_5 = upv5[17]
-																	return r4_5
-																end
-																if not upv12.AutoDribbleAsGoalkeeper then
-																	if upv13() then
-																		r4_8 = upv5[17]
-																		return r4_8
-																	end
-																end
-																r11_2 = upv1
-																r10_2 = math.max
-																r8_7 = upv14:GetNetworkPing()
-																r4_9 = upv1.dribblePing
-																r5_2 = r31 - upv1.dribblePingAt
-																r7_12 = upv5
-																r2_2 = bit32.bxor(r2_1, 3672681249)
-																r11_2.dribblePing = r10_2(r8_7, r4_9 - r5_2 * r7_12[25])
-																upv1.dribblePingAt = r31
-																r4_10 = upv2(upv5[50])
-																if r4_10 then
-																	if r4_10.Constants then
-																		r11_6 = r4_10.Constants.ActiveSeconds or 1
-																	else
-																		r11_6 = 1
-																	end
-																else
-																	r11_6 = 1
-																end
-																r4_18 = math.clamp
-																r7_15 = r4_18(upv1.dribblePing, 0, 0.6)
-																r9_1 = math.clamp(r7_15 + upv15 + 0.06, 0.03, math.max(r11_6 - 0.25, 0.35))
-																r2_3 = bit32.bxor(r2_2, 3672681249)
-																r18 = upv16(r32)
-																r16 = upv17:GetServerTimeNow()
-																if not upv18(r20, r21, r6, r14, r15, r16, r9_1, r18, r18 + r7_15) then
-																	if not r22 then
-																		return false
-																	end
-																	if not upv19(r21, r32, r14, r16, r7_15) then
-																		return false
-																	end
-																end
-																r4_21 = upv2(upv5[102])
-																if r4_21 then
-																	if r4_21.AreBallControlsBlocked() then
-																		if upv10.unequip <= r31 then
-																			upv10.unequip = r31 + 0.5
-																			upv20(r4_21.RequestUnequip)
-																		end
-																		if r4_21.AreBallControlsBlocked() then
-																			return false
-																		end
-																	end
-																end
-																upv10.dribble = r31 + 0.08
-																upv21("Dribble", "Client.Gameplay.Actions.Dodge")
-																return r27.IsDribbling()
-															end
-															r4_4 = upv5[17]
-															return r4_4
-														end
-														r8_4 = r5 ~= upv5[48]
-														if r8_4 then
-															r2_1 = bit32.bxor(bit32.bxor(r2_1, 3408778476), 3408778476)
-															if r4_3 == r5 then
-																upv9[r32] = nil
-																if not r32.Parent then
-																	upv1.dribbleCharges[r32] = nil
-																end
-																return upv5[17]
-															end
-															if r31 < upv10.dribble then
-																return upv5[17]
-															end
-															if r27.IsDribbling() then
-																return upv5[17]
-															end
-															if upv11() then
-																if r10.GetCooldownRemaining("Dribble") > 0 then
-																	r4_5 = upv5[17]
-																	return r4_5
-																end
-																if not upv12.AutoDribbleAsGoalkeeper then
-																	if upv13() then
-																		r4_8 = upv5[17]
-																		return r4_8
-																	end
-																end
-																r11_2 = upv1
-																r10_2 = math.max
-																r8_7 = upv14:GetNetworkPing()
-																r4_9 = upv1.dribblePing
-																r5_2 = r31 - upv1.dribblePingAt
-																r7_12 = upv5
-																r2_2 = bit32.bxor(r2_1, 3672681249)
-																r11_2.dribblePing = r10_2(r8_7, r4_9 - r5_2 * r7_12[25])
-																upv1.dribblePingAt = r31
-																r4_10 = upv2(upv5[50])
-																if r4_10 then
-																	if r4_10.Constants then
-																		r11_6 = r4_10.Constants.ActiveSeconds or 1
-																	else
-																		r11_6 = 1
-																	end
-																else
-																	r11_6 = 1
-																end
-																r4_18 = math.clamp
-																r7_15 = r4_18(upv1.dribblePing, 0, 0.6)
-																r9_1 = math.clamp(r7_15 + upv15 + 0.06, 0.03, math.max(r11_6 - 0.25, 0.35))
-																r2_3 = bit32.bxor(r2_2, 3672681249)
-																r18 = upv16(r32)
-																r16 = upv17:GetServerTimeNow()
-																if not upv18(r20, r21, r6, r14, r15, r16, r9_1, r18, r18 + r7_15) then
-																	if not r22 then
-																		return false
-																	end
-																	if not upv19(r21, r32, r14, r16, r7_15) then
-																		return false
-																	end
-																end
-																r4_21 = upv2(upv5[102])
-																if r4_21 then
-																	if r4_21.AreBallControlsBlocked() then
-																		if upv10.unequip <= r31 then
-																			upv10.unequip = r31 + 0.5
-																			upv20(r4_21.RequestUnequip)
-																		end
-																		if r4_21.AreBallControlsBlocked() then
-																			return false
-																		end
-																	end
-																end
-																upv10.dribble = r31 + 0.08
-																upv21("Dribble", "Client.Gameplay.Actions.Dodge")
-																return r27.IsDribbling()
-															end
-															r4_4 = upv5[17]
-															return r4_4
-														end
-														if r8_4 then
-															upv9[r32] = nil
-															if not r32.Parent then
-																upv1.dribbleCharges[r32] = nil
-															end
-															return upv5[17]
-														end
-													else
-														r8_4 = not r22
-														if not r22 then
-															if r8_4 then
-																upv9[r32] = nil
-																if not r32.Parent then
-																	upv1.dribbleCharges[r32] = nil
-																end
-																return upv5[17]
-															end
-															if r31 < upv10.dribble then
-																return upv5[17]
-															end
-															if r27.IsDribbling() then
-																return upv5[17]
-															end
-															if upv11() then
-																if r10.GetCooldownRemaining("Dribble") > 0 then
-																	r4_5 = upv5[17]
-																	return r4_5
-																end
-																if not upv12.AutoDribbleAsGoalkeeper then
-																	if upv13() then
-																		r4_8 = upv5[17]
-																		return r4_8
-																	end
-																end
-																r11_2 = upv1
-																r10_2 = math.max
-																r8_7 = upv14:GetNetworkPing()
-																r4_9 = upv1.dribblePing
-																r5_2 = r31 - upv1.dribblePingAt
-																r7_12 = upv5
-																r2_2 = bit32.bxor(r2_1, 3672681249)
-																r11_2.dribblePing = r10_2(r8_7, r4_9 - r5_2 * r7_12[25])
-																upv1.dribblePingAt = r31
-																r4_10 = upv2(upv5[50])
-																if r4_10 then
-																	if r4_10.Constants then
-																		r11_6 = r4_10.Constants.ActiveSeconds or 1
-																	else
-																		r11_6 = 1
-																	end
-																else
-																	r11_6 = 1
-																end
-																r4_18 = math.clamp
-																r7_15 = r4_18(upv1.dribblePing, 0, 0.6)
-																r9_1 = math.clamp(r7_15 + upv15 + 0.06, 0.03, math.max(r11_6 - 0.25, 0.35))
-																r2_3 = bit32.bxor(r2_2, 3672681249)
-																r18 = upv16(r32)
-																r16 = upv17:GetServerTimeNow()
-																if not upv18(r20, r21, r6, r14, r15, r16, r9_1, r18, r18 + r7_15) then
-																	if not r22 then
-																		return false
-																	end
-																	if not upv19(r21, r32, r14, r16, r7_15) then
-																		return false
-																	end
-																end
-																r4_21 = upv2(upv5[102])
-																if r4_21 then
-																	if r4_21.AreBallControlsBlocked() then
-																		if upv10.unequip <= r31 then
-																			upv10.unequip = r31 + 0.5
-																			upv20(r4_21.RequestUnequip)
-																		end
-																		if r4_21.AreBallControlsBlocked() then
-																			return false
-																		end
-																	end
-																end
-																upv10.dribble = r31 + 0.08
-																upv21("Dribble", "Client.Gameplay.Actions.Dodge")
-																return r27.IsDribbling()
-															end
-															r4_4 = upv5[17]
-															return r4_4
-														end
-														if not r5 then
-															if r31 < upv10.dribble then
-																return upv5[17]
-															end
-															if r27.IsDribbling() then
-																return upv5[17]
-															end
-															if upv11() then
-																if r10.GetCooldownRemaining("Dribble") > 0 then
-																	r4_5 = upv5[17]
-																	return r4_5
-																end
-																if not upv12.AutoDribbleAsGoalkeeper then
-																	if upv13() then
-																		r4_8 = upv5[17]
-																		return r4_8
-																	end
-																end
-																r11_2 = upv1
-																r10_2 = math.max
-																r8_7 = upv14:GetNetworkPing()
-																r4_9 = upv1.dribblePing
-																r5_2 = r31 - upv1.dribblePingAt
-																r7_12 = upv5
-																r2_2 = bit32.bxor(r2_1, 3672681249)
-																r11_2.dribblePing = r10_2(r8_7, r4_9 - r5_2 * r7_12[25])
-																upv1.dribblePingAt = r31
-																r4_10 = upv2(upv5[50])
-																if r4_10 then
-																	if r4_10.Constants then
-																		r11_6 = r4_10.Constants.ActiveSeconds or 1
-																	else
-																		r11_6 = 1
-																	end
-																else
-																	r11_6 = 1
-																end
-																r4_18 = math.clamp
-																r7_15 = r4_18(upv1.dribblePing, 0, 0.6)
-																r9_1 = math.clamp(r7_15 + upv15 + 0.06, 0.03, math.max(r11_6 - 0.25, 0.35))
-																r2_3 = bit32.bxor(r2_2, 3672681249)
-																r18 = upv16(r32)
-																r16 = upv17:GetServerTimeNow()
-																if not upv18(r20, r21, r6, r14, r15, r16, r9_1, r18, r18 + r7_15) then
-																	if not r22 then
-																		return false
-																	end
-																	if not upv19(r21, r32, r14, r16, r7_15) then
-																		return false
-																	end
-																end
-																r4_21 = upv2(upv5[102])
-																if r4_21 then
-																	if r4_21.AreBallControlsBlocked() then
-																		if upv10.unequip <= r31 then
-																			upv10.unequip = r31 + 0.5
-																			upv20(r4_21.RequestUnequip)
-																		end
-																		if r4_21.AreBallControlsBlocked() then
-																			return false
-																		end
-																	end
-																end
-																upv10.dribble = r31 + 0.08
-																upv21("Dribble", "Client.Gameplay.Actions.Dodge")
-																return r27.IsDribbling()
-															end
-															r4_4 = upv5[17]
-															return r4_4
-														end
-														r8_4 = r5 ~= upv5[48]
-														if r8_4 then
-															r2_1 = bit32.bxor(bit32.bxor(r2_1, 3408778476), 3408778476)
-															if r4_3 == r5 then
-																upv9[r32] = nil
-																if not r32.Parent then
-																	upv1.dribbleCharges[r32] = nil
-																end
-																return upv5[17]
-															end
-															if r31 < upv10.dribble then
-																return upv5[17]
-															end
-															if r27.IsDribbling() then
-																return upv5[17]
-															end
-															if upv11() then
-																if r10.GetCooldownRemaining("Dribble") > 0 then
-																	r4_5 = upv5[17]
-																	return r4_5
-																end
-																if not upv12.AutoDribbleAsGoalkeeper then
-																	if upv13() then
-																		r4_8 = upv5[17]
-																		return r4_8
-																	end
-																end
-																r11_2 = upv1
-																r10_2 = math.max
-																r8_7 = upv14:GetNetworkPing()
-																r4_9 = upv1.dribblePing
-																r5_2 = r31 - upv1.dribblePingAt
-																r7_12 = upv5
-																r2_2 = bit32.bxor(r2_1, 3672681249)
-																r11_2.dribblePing = r10_2(r8_7, r4_9 - r5_2 * r7_12[25])
-																upv1.dribblePingAt = r31
-																r4_10 = upv2(upv5[50])
-																if r4_10 then
-																	if r4_10.Constants then
-																		r11_6 = r4_10.Constants.ActiveSeconds or 1
-																	else
-																		r11_6 = 1
-																	end
-																else
-																	r11_6 = 1
-																end
-																r4_18 = math.clamp
-																r7_15 = r4_18(upv1.dribblePing, 0, 0.6)
-																r9_1 = math.clamp(r7_15 + upv15 + 0.06, 0.03, math.max(r11_6 - 0.25, 0.35))
-																r2_3 = bit32.bxor(r2_2, 3672681249)
-																r18 = upv16(r32)
-																r16 = upv17:GetServerTimeNow()
-																if not upv18(r20, r21, r6, r14, r15, r16, r9_1, r18, r18 + r7_15) then
-																	if not r22 then
-																		return false
-																	end
-																	if not upv19(r21, r32, r14, r16, r7_15) then
-																		return false
-																	end
-																end
-																r4_21 = upv2(upv5[102])
-																if r4_21 then
-																	if r4_21.AreBallControlsBlocked() then
-																		if upv10.unequip <= r31 then
-																			upv10.unequip = r31 + 0.5
-																			upv20(r4_21.RequestUnequip)
-																		end
-																		if r4_21.AreBallControlsBlocked() then
-																			return false
-																		end
-																	end
-																end
-																upv10.dribble = r31 + 0.08
-																upv21("Dribble", "Client.Gameplay.Actions.Dodge")
-																return r27.IsDribbling()
-															end
-															r4_4 = upv5[17]
-															return r4_4
-														end
-														if r8_4 then
-															upv9[r32] = nil
-															if not r32.Parent then
-																upv1.dribbleCharges[r32] = nil
-															end
-															return upv5[17]
-														end
-													end
-													if r31 < upv10.dribble then
-														return upv5[17]
-													end
-													if r27.IsDribbling() then
-														return upv5[17]
-													end
-													if upv11() then
-														if r10.GetCooldownRemaining("Dribble") > 0 then
-															r4_5 = upv5[17]
-															return r4_5
-														end
-														if not upv12.AutoDribbleAsGoalkeeper then
-															if upv13() then
-																r4_8 = upv5[17]
-																return r4_8
-															end
-														end
-														r11_2 = upv1
-														r10_2 = math.max
-														r8_7 = upv14:GetNetworkPing()
-														r4_9 = upv1.dribblePing
-														r5_2 = r31 - upv1.dribblePingAt
-														r7_12 = upv5
-														r2_2 = bit32.bxor(r2_1, 3672681249)
-														r11_2.dribblePing = r10_2(r8_7, r4_9 - r5_2 * r7_12[25])
-														upv1.dribblePingAt = r31
-														r4_10 = upv2(upv5[50])
-														if r4_10 then
-															if r4_10.Constants then
-																r11_6 = r4_10.Constants.ActiveSeconds or 1
-															else
-																r11_6 = 1
-															end
-														else
-															r11_6 = 1
-														end
-														r4_18 = math.clamp
-														r7_15 = r4_18(upv1.dribblePing, 0, 0.6)
-														r9_1 = math.clamp(r7_15 + upv15 + 0.06, 0.03, math.max(r11_6 - 0.25, 0.35))
-														r2_3 = bit32.bxor(r2_2, 3672681249)
-														r18 = upv16(r32)
-														r16 = upv17:GetServerTimeNow()
-														if not upv18(r20, r21, r6, r14, r15, r16, r9_1, r18, r18 + r7_15) then
-															if not r22 then
-																return false
-															end
-															if not upv19(r21, r32, r14, r16, r7_15) then
-																return false
-															end
-														end
-														r4_21 = upv2(upv5[102])
-														if r4_21 then
-															if r4_21.AreBallControlsBlocked() then
-																if upv10.unequip <= r31 then
-																	upv10.unequip = r31 + 0.5
-																	upv20(r4_21.RequestUnequip)
-																end
-																if r4_21.AreBallControlsBlocked() then
-																	return false
-																end
-															end
-														end
-														upv10.dribble = r31 + 0.08
-														upv21("Dribble", "Client.Gameplay.Actions.Dodge")
-														return r27.IsDribbling()
-													end
-													r4_4 = upv5[17]
-												end
-											else
-												if r8_4 then
-													upv9[r32] = nil
-													if not r32.Parent then
-														upv1.dribbleCharges[r32] = nil
-													end
-													return upv5[17]
-												end
-												if r31 < upv10.dribble then
-													return upv5[17]
-												end
-												if r27.IsDribbling() then
-													return upv5[17]
-												end
-												if upv11() then
-													if r10.GetCooldownRemaining("Dribble") > 0 then
-														r4_5 = upv5[17]
-														return r4_5
-													end
-													if not upv12.AutoDribbleAsGoalkeeper then
-														if upv13() then
-															r4_8 = upv5[17]
-															return r4_8
-														end
-													end
-													r11_2 = upv1
-													r10_2 = math.max
-													r8_7 = upv14:GetNetworkPing()
-													r4_9 = upv1.dribblePing
-													r5_2 = r31 - upv1.dribblePingAt
-													r7_12 = upv5
-													r2_2 = bit32.bxor(r2_1, 3672681249)
-													r11_2.dribblePing = r10_2(r8_7, r4_9 - r5_2 * r7_12[25])
-													upv1.dribblePingAt = r31
-													r4_10 = upv2(upv5[50])
-													if r4_10 then
-														if r4_10.Constants then
-															r11_6 = r4_10.Constants.ActiveSeconds or 1
-														else
-															r11_6 = 1
-														end
-													else
-														r11_6 = 1
-													end
-													r4_18 = math.clamp
-													r7_15 = r4_18(upv1.dribblePing, 0, 0.6)
-													r9_1 = math.clamp(r7_15 + upv15 + 0.06, 0.03, math.max(r11_6 - 0.25, 0.35))
-													r2_3 = bit32.bxor(r2_2, 3672681249)
-													r18 = upv16(r32)
-													r16 = upv17:GetServerTimeNow()
-													if not upv18(r20, r21, r6, r14, r15, r16, r9_1, r18, r18 + r7_15) then
-														if not r22 then
-															return false
-														end
-														if not upv19(r21, r32, r14, r16, r7_15) then
-															return false
-														end
-													end
-													r4_21 = upv2(upv5[102])
-													if r4_21 then
-														if r4_21.AreBallControlsBlocked() then
-															if upv10.unequip <= r31 then
-																upv10.unequip = r31 + 0.5
-																upv20(r4_21.RequestUnequip)
-															end
-															if r4_21.AreBallControlsBlocked() then
-																return false
-															end
-														end
-													end
-													upv10.dribble = r31 + 0.08
-													upv21("Dribble", "Client.Gameplay.Actions.Dodge")
-													return r27.IsDribbling()
-												end
-												r4_4 = upv5[17]
-											end
-										else
-											if r8_4 then
-												upv9[r32] = nil
-												if not r32.Parent then
-													upv1.dribbleCharges[r32] = nil
-												end
-												return upv5[17]
-											end
-											if r31 < upv10.dribble then
-												return upv5[17]
-											end
-											if r27.IsDribbling() then
-												return upv5[17]
-											end
-											if upv11() then
-												if r10.GetCooldownRemaining("Dribble") > 0 then
-													r4_5 = upv5[17]
-													return r4_5
-												end
-												if not upv12.AutoDribbleAsGoalkeeper then
-													if upv13() then
-														r4_8 = upv5[17]
-														return r4_8
-													end
-												end
-												r11_2 = upv1
-												r10_2 = math.max
-												r8_7 = upv14:GetNetworkPing()
-												r4_9 = upv1.dribblePing
-												r5_2 = r31 - upv1.dribblePingAt
-												r7_12 = upv5
-												r2_2 = bit32.bxor(r2_1, 3672681249)
-												r11_2.dribblePing = r10_2(r8_7, r4_9 - r5_2 * r7_12[25])
-												upv1.dribblePingAt = r31
-												r4_10 = upv2(upv5[50])
-												if r4_10 then
-													if r4_10.Constants then
-														r11_6 = r4_10.Constants.ActiveSeconds or 1
-													else
-														r11_6 = 1
-													end
-												else
-													r11_6 = 1
-												end
-												r4_18 = math.clamp
-												r7_15 = r4_18(upv1.dribblePing, 0, 0.6)
-												r9_1 = math.clamp(r7_15 + upv15 + 0.06, 0.03, math.max(r11_6 - 0.25, 0.35))
-												r2_3 = bit32.bxor(r2_2, 3672681249)
-												r18 = upv16(r32)
-												r16 = upv17:GetServerTimeNow()
-												if not upv18(r20, r21, r6, r14, r15, r16, r9_1, r18, r18 + r7_15) then
-													if not r22 then
-														return false
-													end
-													if not upv19(r21, r32, r14, r16, r7_15) then
-														return false
-													end
-												end
-												r4_21 = upv2(upv5[102])
-												if r4_21 then
-													if r4_21.AreBallControlsBlocked() then
-														if upv10.unequip <= r31 then
-															upv10.unequip = r31 + 0.5
-															upv20(r4_21.RequestUnequip)
-														end
-														if r4_21.AreBallControlsBlocked() then
-															return false
-														end
-													end
-												end
-												upv10.dribble = r31 + 0.08
-												upv21("Dribble", "Client.Gameplay.Actions.Dodge")
-												return r27.IsDribbling()
-											end
-											r4_4 = upv5[17]
-										end
-									else
-										if r8_4 then
-											upv9[r32] = nil
-											if not r32.Parent then
-												upv1.dribbleCharges[r32] = nil
-											end
-											return upv5[17]
-										end
-										if r31 < upv10.dribble then
-											return upv5[17]
-										end
-										if r27.IsDribbling() then
-											return upv5[17]
-										end
-										if upv11() then
-											if r10.GetCooldownRemaining("Dribble") > 0 then
-												r4_5 = upv5[17]
-												return r4_5
-											end
-											if not upv12.AutoDribbleAsGoalkeeper then
-												if upv13() then
-													r4_8 = upv5[17]
-													return r4_8
-												end
-											end
-											r11_2 = upv1
-											r10_2 = math.max
-											r8_7 = upv14:GetNetworkPing()
-											r4_9 = upv1.dribblePing
-											r5_2 = r31 - upv1.dribblePingAt
-											r7_12 = upv5
-											r2_2 = bit32.bxor(r2_1, 3672681249)
-											r11_2.dribblePing = r10_2(r8_7, r4_9 - r5_2 * r7_12[25])
-											upv1.dribblePingAt = r31
-											r4_10 = upv2(upv5[50])
-											if r4_10 then
-												if r4_10.Constants then
-													r11_6 = r4_10.Constants.ActiveSeconds or 1
-												else
-													r11_6 = 1
-												end
-											else
-												r11_6 = 1
-											end
-											r7_15 = math.clamp(upv1.dribblePing, 0, 0.6)
-											r9_1 = math.clamp(r7_15 + upv15 + 0.06, 0.03, math.max(r11_6 - 0.25, 0.35))
-											r2_3 = bit32.bxor(r2_2, 3672681249)
-											r18 = upv16(r32)
-											r16 = upv17:GetServerTimeNow()
-											if not upv18(r20, r21, r6, r14, r15, r16, r9_1, r18, r18 + r7_15) then
-												if not r22 then
-													return false
-												end
-												if not upv19(r21, r32, r14, r16, r7_15) then
-													return false
-												end
-											end
-											r4_21 = upv2(upv5[102])
-											if r4_21 then
-												if r4_21.AreBallControlsBlocked() then
-													if upv10.unequip <= r31 then
-														upv10.unequip = r31 + 0.5
-														upv20(r4_21.RequestUnequip)
-													end
-													if r4_21.AreBallControlsBlocked() then
-														return false
-													end
-												end
-											end
-											upv10.dribble = r31 + 0.08
-											upv21("Dribble", "Client.Gameplay.Actions.Dodge")
-											return r27.IsDribbling()
-										end
-										r4_4 = upv5[17]
-									end
-								else
-									if not r22 then
-										local r7_1 = upv1.dribbleCharges[r32]
-										if r7_1 then
-											local r8_1 = r7_1.ended
-											bit32.band(3672681249, r2_1)
-											if r8_1 then
-												r7_1.sawChargeOff = upv5[186]
-												local r7_4 = r32.Parent
-												local r8_2 = not r7_4
-												if r7_4 then
-													r8_2 = not r6
-													if r6 then
-														local r7_9 = upv8(r32)
-														r8_2 = not r7_9
-														if r7_9 then
-															r8_2 = r32 == r11
-															if r8_2 then
-																if r8_2 then
-																	upv9[r32] = nil
-																	if not r32.Parent then
-																		upv1.dribbleCharges[r32] = nil
-																	end
-																	return upv5[17]
-																end
-															elseif r15 then
-																if r5 then
-																	r8_2 = r5 ~= upv5[48]
-																	if r8_2 then
-																		r2_1 = bit32.bxor(bit32.bxor(r2_1, 3408778476), 3408778476)
-																		if r4_2 == r5 then
-																			upv9[r32] = nil
-																			if not r32.Parent then
-																				upv1.dribbleCharges[r32] = nil
-																			end
-																			return upv5[17]
-																		end
-																	elseif r8_2 then
-																		upv9[r32] = nil
-																		if not r32.Parent then
-																			upv1.dribbleCharges[r32] = nil
-																		end
-																		return upv5[17]
-																	end
-																end
-															else
-																r8_2 = not r22
-																if r8_2 then
-																	upv9[r32] = nil
-																	if not r32.Parent then
-																		upv1.dribbleCharges[r32] = nil
-																	end
-																	return upv5[17]
-																end
-															end
-														elseif r8_2 then
-															upv9[r32] = nil
-															if not r32.Parent then
-																upv1.dribbleCharges[r32] = nil
-															end
-															return upv5[17]
-														end
-													elseif r8_2 then
-														upv9[r32] = nil
-														if not r32.Parent then
-															upv1.dribbleCharges[r32] = nil
-														end
-														return upv5[17]
-													end
-												elseif r8_2 then
-													upv9[r32] = nil
-													if not r32.Parent then
-														upv1.dribbleCharges[r32] = nil
-													end
-													return upv5[17]
-												end
-												if r31 < upv10.dribble then
-													return upv5[17]
-												end
-												if r27.IsDribbling() then
-													return upv5[17]
-												end
-												if upv11() then
-													if r10.GetCooldownRemaining("Dribble") > 0 then
-														r4_5 = upv5[17]
-														return r4_5
-													end
-													if not upv12.AutoDribbleAsGoalkeeper then
-														if upv13() then
-															r4_8 = upv5[17]
-															return r4_8
-														end
-													end
-													local r11_3 = upv1
-													local r10_3 = math.max
-													local r8_8 = upv14:GetNetworkPing()
-													local r4_11 = upv1.dribblePing
-													local r5_3 = r31 - upv1.dribblePingAt
-													local r7_13 = upv5
-													r2_2 = bit32.bxor(r2_1, 3672681249)
-													r11_3.dribblePing = r10_3(r8_8, r4_11 - r5_3 * r7_13[25])
-													upv1.dribblePingAt = r31
-													local r4_12 = upv2(upv5[50])
-													local r11_7
-													if r4_12 then
-														if r4_12.Constants then
-															r11_7 = r4_12.Constants.ActiveSeconds or 1
-														else
-															r11_7 = 1
-														end
-													else
-														r11_7 = 1
-													end
-													r7_15 = math.clamp(upv1.dribblePing, 0, 0.6)
-													r9_1 = math.clamp(r7_15 + upv15 + 0.06, 0.03, math.max(r11_7 - 0.25, 0.35))
-													r2_3 = bit32.bxor(r2_2, 3672681249)
-													r18 = upv16(r32)
-													r16 = upv17:GetServerTimeNow()
-													if not upv18(r20, r21, r6, r14, r15, r16, r9_1, r18, r18 + r7_15) then
-														if not r22 then
-															return false
-														end
-														if not upv19(r21, r32, r14, r16, r7_15) then
-															return false
-														end
-													end
-													r4_21 = upv2(upv5[102])
-													if r4_21 then
-														if r4_21.AreBallControlsBlocked() then
-															if upv10.unequip <= r31 then
-																upv10.unequip = r31 + 0.5
-																upv20(r4_21.RequestUnequip)
-															end
-															if r4_21.AreBallControlsBlocked() then
-																return false
-															end
-														end
-													end
-													upv10.dribble = r31 + 0.08
-													upv21("Dribble", "Client.Gameplay.Actions.Dodge")
-													return r27.IsDribbling()
-												end
-												r4_4 = upv5[17]
-												return r4_4
-											end
-											if r7_1.fallback then
-												r7_1.ended = true
-												r7_1.sawChargeOff = true
-												r7_1.fallback = nil
-											end
-											local r7_5 = r32.Parent
-											local r8_3 = not r7_5
-											if r7_5 then
-												r8_3 = not r6
-												if r6 then
-													local r7_10 = upv8(r32)
-													r8_3 = not r7_10
-													if r7_10 then
-														r8_3 = r32 == r11
-														if r8_3 then
-															if r8_3 then
-																upv9[r32] = nil
-																if not r32.Parent then
-																	upv1.dribbleCharges[r32] = nil
-																end
-																return upv5[17]
-															end
-														elseif r15 then
-															if r5 then
-																r8_3 = r5 ~= upv5[48]
-																if r8_3 then
-																	r2_1 = bit32.bxor(bit32.bxor(r2_1, 3408778476), 3408778476)
-																	if r4_2 == r5 then
-																		upv9[r32] = nil
-																		if not r32.Parent then
-																			upv1.dribbleCharges[r32] = nil
-																		end
-																		return upv5[17]
-																	end
-																elseif r8_3 then
-																	upv9[r32] = nil
-																	if not r32.Parent then
-																		upv1.dribbleCharges[r32] = nil
-																	end
-																	return upv5[17]
-																end
-															end
-														else
-															r8_3 = not r22
-															if r8_3 then
-																upv9[r32] = nil
-																if not r32.Parent then
-																	upv1.dribbleCharges[r32] = nil
-																end
-																return upv5[17]
-															end
-														end
-													elseif r8_3 then
-														upv9[r32] = nil
-														if not r32.Parent then
-															upv1.dribbleCharges[r32] = nil
-														end
-														return upv5[17]
-													end
-												elseif r8_3 then
-													upv9[r32] = nil
-													if not r32.Parent then
-														upv1.dribbleCharges[r32] = nil
-													end
-													return upv5[17]
-												end
-											elseif r8_3 then
-												upv9[r32] = nil
-												if not r32.Parent then
-													upv1.dribbleCharges[r32] = nil
-												end
-												return upv5[17]
-											end
-											if r31 < upv10.dribble then
-												return upv5[17]
-											end
-											if r27.IsDribbling() then
-												return upv5[17]
-											end
-											if upv11() then
-												if r10.GetCooldownRemaining("Dribble") > 0 then
-													r4_5 = upv5[17]
-													return r4_5
-												end
-												if not upv12.AutoDribbleAsGoalkeeper then
-													if upv13() then
-														r4_8 = upv5[17]
-														return r4_8
-													end
-												end
-												local r11_4 = upv1
-												local r10_4 = math.max
-												local r8_9 = upv14:GetNetworkPing()
-												local r4_13 = upv1.dribblePing
-												local r5_4 = r31 - upv1.dribblePingAt
-												local r7_14 = upv5
-												r2_2 = bit32.bxor(r2_1, 3672681249)
-												r11_4.dribblePing = r10_4(r8_9, r4_13 - r5_4 * r7_14[25])
-												upv1.dribblePingAt = r31
-												local r4_14 = upv2(upv5[50])
-												local r11_8
-												if r4_14 then
-													if r4_14.Constants then
-														r11_8 = r4_14.Constants.ActiveSeconds or 1
-													else
-														r11_8 = 1
-													end
-												else
-													r11_8 = 1
-												end
-												r7_15 = math.clamp(upv1.dribblePing, 0, 0.6)
-												r9_1 = math.clamp(r7_15 + upv15 + 0.06, 0.03, math.max(r11_8 - 0.25, 0.35))
-												r2_3 = bit32.bxor(r2_2, 3672681249)
-												r18 = upv16(r32)
-												r16 = upv17:GetServerTimeNow()
-												if not upv18(r20, r21, r6, r14, r15, r16, r9_1, r18, r18 + r7_15) then
-													if not r22 then
-														return false
-													end
-													if not upv19(r21, r32, r14, r16, r7_15) then
-														return false
-													end
-												end
-												r4_21 = upv2(upv5[102])
-												if r4_21 then
-													if r4_21.AreBallControlsBlocked() then
-														if upv10.unequip <= r31 then
-															upv10.unequip = r31 + 0.5
-															upv20(r4_21.RequestUnequip)
-														end
-														if r4_21.AreBallControlsBlocked() then
-															return false
-														end
-													end
-												end
-												upv10.dribble = r31 + 0.08
-												upv21("Dribble", "Client.Gameplay.Actions.Dodge")
-												return r27.IsDribbling()
-											end
-											r4_4 = upv5[17]
-											return r4_4
-										end
-									end
-									local r7_2 = r32.Parent
-									local r8 = not r7_2
-									local r11_1, r10_1, r8_6, r4_6, r5_1, r7_11, r4_7, r11_5
-									if r7_2 then
-										r8 = not r6
-										local r4_17, r4_16, r4_15
-										if r6 then
-											local r7_3 = upv8(r32)
-											r8 = not r7_3
-											if r7_3 then
-												r8 = r32 == r11
-												if r8 then
-													if r8 then
-														upv9[r32] = nil
-														if not r32.Parent then
-															upv1.dribbleCharges[r32] = nil
-														end
-														return upv5[17]
-													end
-													if r31 < upv10.dribble then
-														return upv5[17]
-													end
-													if r27.IsDribbling() then
-														return upv5[17]
-													end
-													if upv11() then
-														if r10.GetCooldownRemaining("Dribble") > 0 then
-															r4_5 = upv5[17]
-															return r4_5
-														end
-														if not upv12.AutoDribbleAsGoalkeeper then
-															if upv13() then
-																r4_8 = upv5[17]
-																return r4_8
-															end
-														end
-														r11_1 = upv1
-														r10_1 = math.max
-														r8_6 = upv14:GetNetworkPing()
-														r4_6 = upv1.dribblePing
-														r5_1 = r31 - upv1.dribblePingAt
-														r7_11 = upv5
-														r2_2 = bit32.bxor(r2_1, 3672681249)
-														r11_1.dribblePing = r10_1(r8_6, r4_6 - r5_1 * r7_11[25])
-														upv1.dribblePingAt = r31
-														r4_7 = upv2(upv5[50])
-														if r4_7 then
-															if r4_7.Constants then
-																r11_5 = r4_7.Constants.ActiveSeconds
-																r11_5 = r11_5 or 1
-																r4_17 = math.clamp
-																r7_15 = r4_17(upv1.dribblePing, 0, 0.6)
-																r9_1 = math.clamp(r7_15 + upv15 + 0.06, 0.03, math.max(r11_5 - 0.25, 0.35))
-																r2_3 = bit32.bxor(r2_2, 3672681249)
-																r18 = upv16(r32)
-																r16 = upv17:GetServerTimeNow()
-																if not upv18(r20, r21, r6, r14, r15, r16, r9_1, r18, r18 + r7_15) then
-																	if not r22 then
-																		return false
-																	end
-																	if not upv19(r21, r32, r14, r16, r7_15) then
-																		return false
-																	end
-																end
-																r4_21 = upv2(upv5[102])
-																if r4_21 then
-																	if r4_21.AreBallControlsBlocked() then
-																		if upv10.unequip <= r31 then
-																			upv10.unequip = r31 + 0.5
-																			upv20(r4_21.RequestUnequip)
-																		end
-																		if r4_21.AreBallControlsBlocked() then
-																			return false
-																		end
-																	end
-																end
-																upv10.dribble = r31 + 0.08
-																upv21("Dribble", "Client.Gameplay.Actions.Dodge")
-																return r27.IsDribbling()
-															end
-															r4_16 = math.clamp
-															r7_15 = r4_16(upv1.dribblePing, 0, 0.6)
-															r9_1 = math.clamp(r7_15 + upv15 + 0.06, 0.03, math.max(0.75, 0.35))
-															r2_3 = bit32.bxor(r2_2, 3672681249)
-															r18 = upv16(r32)
-															r16 = upv17:GetServerTimeNow()
-															if not upv18(r20, r21, r6, r14, r15, r16, r9_1, r18, r18 + r7_15) then
-																if not r22 then
-																	return false
-																end
-																if not upv19(r21, r32, r14, r16, r7_15) then
-																	return false
-																end
-															end
-															r4_21 = upv2(upv5[102])
-															if r4_21 then
-																if r4_21.AreBallControlsBlocked() then
-																	if upv10.unequip <= r31 then
-																		upv10.unequip = r31 + 0.5
-																		upv20(r4_21.RequestUnequip)
-																	end
-																	if r4_21.AreBallControlsBlocked() then
-																		return false
-																	end
-																end
-															end
-															upv10.dribble = r31 + 0.08
-															upv21("Dribble", "Client.Gameplay.Actions.Dodge")
-															return r27.IsDribbling()
-														end
-														r4_15 = math.clamp
-														r7_15 = r4_15(upv1.dribblePing, 0, 0.6)
-														r9_1 = math.clamp(r7_15 + upv15 + 0.06, 0.03, math.max(0.75, 0.35))
-														r2_3 = bit32.bxor(r2_2, 3672681249)
-														r18 = upv16(r32)
-														r16 = upv17:GetServerTimeNow()
-														if not upv18(r20, r21, r6, r14, r15, r16, r9_1, r18, r18 + r7_15) then
-															if not r22 then
-																return false
-															end
-															if not upv19(r21, r32, r14, r16, r7_15) then
-																return false
-															end
-														end
-														r4_21 = upv2(upv5[102])
-														if r4_21 then
-															if r4_21.AreBallControlsBlocked() then
-																if upv10.unequip <= r31 then
-																	upv10.unequip = r31 + 0.5
-																	upv20(r4_21.RequestUnequip)
-																end
-																if r4_21.AreBallControlsBlocked() then
-																	return false
-																end
-															end
-														end
-														upv10.dribble = r31 + 0.08
-														upv21("Dribble", "Client.Gameplay.Actions.Dodge")
-														return r27.IsDribbling()
-													end
-													r4_4 = upv5[17]
-												else
-													if r15 then
-														if not r5 then
-															if r31 < upv10.dribble then
-																return upv5[17]
-															end
-															if r27.IsDribbling() then
-																return upv5[17]
-															end
-															if upv11() then
-																if r10.GetCooldownRemaining("Dribble") > 0 then
-																	r4_5 = upv5[17]
-																	return r4_5
-																end
-																if not upv12.AutoDribbleAsGoalkeeper then
-																	if upv13() then
-																		r4_8 = upv5[17]
-																		return r4_8
-																	end
-																end
-																r11_1 = upv1
-																r10_1 = math.max
-																r8_6 = upv14:GetNetworkPing()
-																r4_6 = upv1.dribblePing
-																r5_1 = r31 - upv1.dribblePingAt
-																r7_11 = upv5
-																r2_2 = bit32.bxor(r2_1, 3672681249)
-																r11_1.dribblePing = r10_1(r8_6, r4_6 - r5_1 * r7_11[25])
-																upv1.dribblePingAt = r31
-																r4_7 = upv2(upv5[50])
-																if r4_7 then
-																	if r4_7.Constants then
-																		r11_5 = r4_7.Constants.ActiveSeconds
-																		r11_5 = r11_5 or 1
-																		r4_17 = math.clamp
-																		r7_15 = r4_17(upv1.dribblePing, 0, 0.6)
-																		r9_1 = math.clamp(r7_15 + upv15 + 0.06, 0.03, math.max(r11_5 - 0.25, 0.35))
-																		r2_3 = bit32.bxor(r2_2, 3672681249)
-																		r18 = upv16(r32)
-																		r16 = upv17:GetServerTimeNow()
-																		if not upv18(r20, r21, r6, r14, r15, r16, r9_1, r18, r18 + r7_15) then
-																			if not r22 then
-																				return false
-																			end
-																			if not upv19(r21, r32, r14, r16, r7_15) then
-																				return false
-																			end
-																		end
-																		r4_21 = upv2(upv5[102])
-																		if r4_21 then
-																			if r4_21.AreBallControlsBlocked() then
-																				if upv10.unequip <= r31 then
-																					upv10.unequip = r31 + 0.5
-																					upv20(r4_21.RequestUnequip)
-																				end
-																				if r4_21.AreBallControlsBlocked() then
-																					return false
-																				end
-																			end
-																		end
-																		upv10.dribble = r31 + 0.08
-																		upv21("Dribble", "Client.Gameplay.Actions.Dodge")
-																		return r27.IsDribbling()
-																	end
-																	r4_16 = math.clamp
-																	r7_15 = r4_16(upv1.dribblePing, 0, 0.6)
-																	r9_1 = math.clamp(r7_15 + upv15 + 0.06, 0.03, math.max(0.75, 0.35))
-																	r2_3 = bit32.bxor(r2_2, 3672681249)
-																	r18 = upv16(r32)
-																	r16 = upv17:GetServerTimeNow()
-																	if not upv18(r20, r21, r6, r14, r15, r16, r9_1, r18, r18 + r7_15) then
-																		if not r22 then
-																			return false
-																		end
-																		if not upv19(r21, r32, r14, r16, r7_15) then
-																			return false
-																		end
-																	end
-																	r4_21 = upv2(upv5[102])
-																	if r4_21 then
-																		if r4_21.AreBallControlsBlocked() then
-																			if upv10.unequip <= r31 then
-																				upv10.unequip = r31 + 0.5
-																				upv20(r4_21.RequestUnequip)
-																			end
-																			if r4_21.AreBallControlsBlocked() then
-																				return false
-																			end
-																		end
-																	end
-																	upv10.dribble = r31 + 0.08
-																	upv21("Dribble", "Client.Gameplay.Actions.Dodge")
-																	return r27.IsDribbling()
-																end
-																r4_15 = math.clamp
-																r7_15 = r4_15(upv1.dribblePing, 0, 0.6)
-																r9_1 = math.clamp(r7_15 + upv15 + 0.06, 0.03, math.max(0.75, 0.35))
-																r2_3 = bit32.bxor(r2_2, 3672681249)
-																r18 = upv16(r32)
-																r16 = upv17:GetServerTimeNow()
-																if not upv18(r20, r21, r6, r14, r15, r16, r9_1, r18, r18 + r7_15) then
-																	if not r22 then
-																		return false
-																	end
-																	if not upv19(r21, r32, r14, r16, r7_15) then
-																		return false
-																	end
-																end
-																r4_21 = upv2(upv5[102])
-																if r4_21 then
-																	if r4_21.AreBallControlsBlocked() then
-																		if upv10.unequip <= r31 then
-																			upv10.unequip = r31 + 0.5
-																			upv20(r4_21.RequestUnequip)
-																		end
-																		if r4_21.AreBallControlsBlocked() then
-																			return false
-																		end
-																	end
-																end
-																upv10.dribble = r31 + 0.08
-																upv21("Dribble", "Client.Gameplay.Actions.Dodge")
-																return r27.IsDribbling()
-															end
-															r4_4 = upv5[17]
-															return r4_4
-														end
-														r8 = r5 ~= upv5[48]
-														if r8 then
-															r2_1 = bit32.bxor(bit32.bxor(r2_1, 3408778476), 3408778476)
-															if r4_2 == r5 then
-																upv9[r32] = nil
-																if not r32.Parent then
-																	upv1.dribbleCharges[r32] = nil
-																end
-																return upv5[17]
-															end
-															if r31 < upv10.dribble then
-																return upv5[17]
-															end
-															if r27.IsDribbling() then
-																return upv5[17]
-															end
-															if upv11() then
-																if r10.GetCooldownRemaining("Dribble") > 0 then
-																	r4_5 = upv5[17]
-																	return r4_5
-																end
-																if not upv12.AutoDribbleAsGoalkeeper then
-																	if upv13() then
-																		r4_8 = upv5[17]
-																		return r4_8
-																	end
-																end
-																r11_1 = upv1
-																r10_1 = math.max
-																r8_6 = upv14:GetNetworkPing()
-																r4_6 = upv1.dribblePing
-																r5_1 = r31 - upv1.dribblePingAt
-																r7_11 = upv5
-																r2_2 = bit32.bxor(r2_1, 3672681249)
-																r11_1.dribblePing = r10_1(r8_6, r4_6 - r5_1 * r7_11[25])
-																upv1.dribblePingAt = r31
-																r4_7 = upv2(upv5[50])
-																if r4_7 then
-																	if r4_7.Constants then
-																		r11_5 = r4_7.Constants.ActiveSeconds
-																		r11_5 = r11_5 or 1
-																		r4_17 = math.clamp
-																		r7_15 = r4_17(upv1.dribblePing, 0, 0.6)
-																		r9_1 = math.clamp(r7_15 + upv15 + 0.06, 0.03, math.max(r11_5 - 0.25, 0.35))
-																		r2_3 = bit32.bxor(r2_2, 3672681249)
-																		r18 = upv16(r32)
-																		r16 = upv17:GetServerTimeNow()
-																		if not upv18(r20, r21, r6, r14, r15, r16, r9_1, r18, r18 + r7_15) then
-																			if not r22 then
-																				return false
-																			end
-																			if not upv19(r21, r32, r14, r16, r7_15) then
-																				return false
-																			end
-																		end
-																		r4_21 = upv2(upv5[102])
-																		if r4_21 then
-																			if r4_21.AreBallControlsBlocked() then
-																				if upv10.unequip <= r31 then
-																					upv10.unequip = r31 + 0.5
-																					upv20(r4_21.RequestUnequip)
-																				end
-																				if r4_21.AreBallControlsBlocked() then
-																					return false
-																				end
-																			end
-																		end
-																		upv10.dribble = r31 + 0.08
-																		upv21("Dribble", "Client.Gameplay.Actions.Dodge")
-																		return r27.IsDribbling()
-																	end
-																	r4_16 = math.clamp
-																	r7_15 = r4_16(upv1.dribblePing, 0, 0.6)
-																	r9_1 = math.clamp(r7_15 + upv15 + 0.06, 0.03, math.max(0.75, 0.35))
-																	r2_3 = bit32.bxor(r2_2, 3672681249)
-																	r18 = upv16(r32)
-																	r16 = upv17:GetServerTimeNow()
-																	if not upv18(r20, r21, r6, r14, r15, r16, r9_1, r18, r18 + r7_15) then
-																		if not r22 then
-																			return false
-																		end
-																		if not upv19(r21, r32, r14, r16, r7_15) then
-																			return false
-																		end
-																	end
-																	r4_21 = upv2(upv5[102])
-																	if r4_21 then
-																		if r4_21.AreBallControlsBlocked() then
-																			if upv10.unequip <= r31 then
-																				upv10.unequip = r31 + 0.5
-																				upv20(r4_21.RequestUnequip)
-																			end
-																			if r4_21.AreBallControlsBlocked() then
-																				return false
-																			end
-																		end
-																	end
-																	upv10.dribble = r31 + 0.08
-																	upv21("Dribble", "Client.Gameplay.Actions.Dodge")
-																	return r27.IsDribbling()
-																end
-																r4_15 = math.clamp
-																r7_15 = r4_15(upv1.dribblePing, 0, 0.6)
-																r9_1 = math.clamp(r7_15 + upv15 + 0.06, 0.03, math.max(0.75, 0.35))
-																r2_3 = bit32.bxor(r2_2, 3672681249)
-																r18 = upv16(r32)
-																r16 = upv17:GetServerTimeNow()
-																if not upv18(r20, r21, r6, r14, r15, r16, r9_1, r18, r18 + r7_15) then
-																	if not r22 then
-																		return false
-																	end
-																	if not upv19(r21, r32, r14, r16, r7_15) then
-																		return false
-																	end
-																end
-																r4_21 = upv2(upv5[102])
-																if r4_21 then
-																	if r4_21.AreBallControlsBlocked() then
-																		if upv10.unequip <= r31 then
-																			upv10.unequip = r31 + 0.5
-																			upv20(r4_21.RequestUnequip)
-																		end
-																		if r4_21.AreBallControlsBlocked() then
-																			return false
-																		end
-																	end
-																end
-																upv10.dribble = r31 + 0.08
-																upv21("Dribble", "Client.Gameplay.Actions.Dodge")
-																return r27.IsDribbling()
-															end
-															r4_4 = upv5[17]
-															return r4_4
-														end
-														if r8 then
-															upv9[r32] = nil
-															if not r32.Parent then
-																upv1.dribbleCharges[r32] = nil
-															end
-															return upv5[17]
-														end
-													else
-														r8 = not r22
-														if not r22 then
-															if r8 then
-																upv9[r32] = nil
-																if not r32.Parent then
-																	upv1.dribbleCharges[r32] = nil
-																end
-																return upv5[17]
-															end
-															if r31 < upv10.dribble then
-																return upv5[17]
-															end
-															if r27.IsDribbling() then
-																return upv5[17]
-															end
-															if upv11() then
-																if r10.GetCooldownRemaining("Dribble") > 0 then
-																	r4_5 = upv5[17]
-																	return r4_5
-																end
-																if not upv12.AutoDribbleAsGoalkeeper then
-																	if upv13() then
-																		r4_8 = upv5[17]
-																		return r4_8
-																	end
-																end
-																r11_1 = upv1
-																r10_1 = math.max
-																r8_6 = upv14:GetNetworkPing()
-																r4_6 = upv1.dribblePing
-																r5_1 = r31 - upv1.dribblePingAt
-																r7_11 = upv5
-																r2_2 = bit32.bxor(r2_1, 3672681249)
-																r11_1.dribblePing = r10_1(r8_6, r4_6 - r5_1 * r7_11[25])
-																upv1.dribblePingAt = r31
-																r4_7 = upv2(upv5[50])
-																if r4_7 then
-																	if r4_7.Constants then
-																		r11_5 = r4_7.Constants.ActiveSeconds
-																		r11_5 = r11_5 or 1
-																		r4_17 = math.clamp
-																		r7_15 = r4_17(upv1.dribblePing, 0, 0.6)
-																		r9_1 = math.clamp(r7_15 + upv15 + 0.06, 0.03, math.max(r11_5 - 0.25, 0.35))
-																		r2_3 = bit32.bxor(r2_2, 3672681249)
-																		r18 = upv16(r32)
-																		r16 = upv17:GetServerTimeNow()
-																		if not upv18(r20, r21, r6, r14, r15, r16, r9_1, r18, r18 + r7_15) then
-																			if not r22 then
-																				return false
-																			end
-																			if not upv19(r21, r32, r14, r16, r7_15) then
-																				return false
-																			end
-																		end
-																		r4_21 = upv2(upv5[102])
-																		if r4_21 then
-																			if r4_21.AreBallControlsBlocked() then
-																				if upv10.unequip <= r31 then
-																					upv10.unequip = r31 + 0.5
-																					upv20(r4_21.RequestUnequip)
-																				end
-																				if r4_21.AreBallControlsBlocked() then
-																					return false
-																				end
-																			end
-																		end
-																		upv10.dribble = r31 + 0.08
-																		upv21("Dribble", "Client.Gameplay.Actions.Dodge")
-																		return r27.IsDribbling()
-																	end
-																	r4_16 = math.clamp
-																	r7_15 = r4_16(upv1.dribblePing, 0, 0.6)
-																	r9_1 = math.clamp(r7_15 + upv15 + 0.06, 0.03, math.max(0.75, 0.35))
-																	r2_3 = bit32.bxor(r2_2, 3672681249)
-																	r18 = upv16(r32)
-																	r16 = upv17:GetServerTimeNow()
-																	if not upv18(r20, r21, r6, r14, r15, r16, r9_1, r18, r18 + r7_15) then
-																		if not r22 then
-																			return false
-																		end
-																		if not upv19(r21, r32, r14, r16, r7_15) then
-																			return false
-																		end
-																	end
-																	r4_21 = upv2(upv5[102])
-																	if r4_21 then
-																		if r4_21.AreBallControlsBlocked() then
-																			if upv10.unequip <= r31 then
-																				upv10.unequip = r31 + 0.5
-																				upv20(r4_21.RequestUnequip)
-																			end
-																			if r4_21.AreBallControlsBlocked() then
-																				return false
-																			end
-																		end
-																	end
-																	upv10.dribble = r31 + 0.08
-																	upv21("Dribble", "Client.Gameplay.Actions.Dodge")
-																	return r27.IsDribbling()
-																end
-																r4_15 = math.clamp
-																r7_15 = r4_15(upv1.dribblePing, 0, 0.6)
-																r9_1 = math.clamp(r7_15 + upv15 + 0.06, 0.03, math.max(0.75, 0.35))
-																r2_3 = bit32.bxor(r2_2, 3672681249)
-																r18 = upv16(r32)
-																r16 = upv17:GetServerTimeNow()
-																if not upv18(r20, r21, r6, r14, r15, r16, r9_1, r18, r18 + r7_15) then
-																	if not r22 then
-																		return false
-																	end
-																	if not upv19(r21, r32, r14, r16, r7_15) then
-																		return false
-																	end
-																end
-																r4_21 = upv2(upv5[102])
-																if r4_21 then
-																	if r4_21.AreBallControlsBlocked() then
-																		if upv10.unequip <= r31 then
-																			upv10.unequip = r31 + 0.5
-																			upv20(r4_21.RequestUnequip)
-																		end
-																		if r4_21.AreBallControlsBlocked() then
-																			return false
-																		end
-																	end
-																end
-																upv10.dribble = r31 + 0.08
-																upv21("Dribble", "Client.Gameplay.Actions.Dodge")
-																return r27.IsDribbling()
-															end
-															r4_4 = upv5[17]
-															return r4_4
-														end
-														if not r5 then
-															if r31 < upv10.dribble then
-																return upv5[17]
-															end
-															if r27.IsDribbling() then
-																return upv5[17]
-															end
-															if upv11() then
-																if r10.GetCooldownRemaining("Dribble") > 0 then
-																	r4_5 = upv5[17]
-																	return r4_5
-																end
-																if not upv12.AutoDribbleAsGoalkeeper then
-																	if upv13() then
-																		r4_8 = upv5[17]
-																		return r4_8
-																	end
-																end
-																r11_1 = upv1
-																r10_1 = math.max
-																r8_6 = upv14:GetNetworkPing()
-																r4_6 = upv1.dribblePing
-																r5_1 = r31 - upv1.dribblePingAt
-																r7_11 = upv5
-																r2_2 = bit32.bxor(r2_1, 3672681249)
-																r11_1.dribblePing = r10_1(r8_6, r4_6 - r5_1 * r7_11[25])
-																upv1.dribblePingAt = r31
-																r4_7 = upv2(upv5[50])
-																if r4_7 then
-																	if r4_7.Constants then
-																		r11_5 = r4_7.Constants.ActiveSeconds
-																		r11_5 = r11_5 or 1
-																		r4_17 = math.clamp
-																		r7_15 = r4_17(upv1.dribblePing, 0, 0.6)
-																		r9_1 = math.clamp(r7_15 + upv15 + 0.06, 0.03, math.max(r11_5 - 0.25, 0.35))
-																		r2_3 = bit32.bxor(r2_2, 3672681249)
-																		r18 = upv16(r32)
-																		r16 = upv17:GetServerTimeNow()
-																		if not upv18(r20, r21, r6, r14, r15, r16, r9_1, r18, r18 + r7_15) then
-																			if not r22 then
-																				return false
-																			end
-																			if not upv19(r21, r32, r14, r16, r7_15) then
-																				return false
-																			end
-																		end
-																		r4_21 = upv2(upv5[102])
-																		if r4_21 then
-																			if r4_21.AreBallControlsBlocked() then
-																				if upv10.unequip <= r31 then
-																					upv10.unequip = r31 + 0.5
-																					upv20(r4_21.RequestUnequip)
-																				end
-																				if r4_21.AreBallControlsBlocked() then
-																					return false
-																				end
-																			end
-																		end
-																		upv10.dribble = r31 + 0.08
-																		upv21("Dribble", "Client.Gameplay.Actions.Dodge")
-																		return r27.IsDribbling()
-																	end
-																	r4_16 = math.clamp
-																	r7_15 = r4_16(upv1.dribblePing, 0, 0.6)
-																	r9_1 = math.clamp(r7_15 + upv15 + 0.06, 0.03, math.max(0.75, 0.35))
-																	r2_3 = bit32.bxor(r2_2, 3672681249)
-																	r18 = upv16(r32)
-																	r16 = upv17:GetServerTimeNow()
-																	if not upv18(r20, r21, r6, r14, r15, r16, r9_1, r18, r18 + r7_15) then
-																		if not r22 then
-																			return false
-																		end
-																		if not upv19(r21, r32, r14, r16, r7_15) then
-																			return false
-																		end
-																	end
-																	r4_21 = upv2(upv5[102])
-																	if r4_21 then
-																		if r4_21.AreBallControlsBlocked() then
-																			if upv10.unequip <= r31 then
-																				upv10.unequip = r31 + 0.5
-																				upv20(r4_21.RequestUnequip)
-																			end
-																			if r4_21.AreBallControlsBlocked() then
-																				return false
-																			end
-																		end
-																	end
-																	upv10.dribble = r31 + 0.08
-																	upv21("Dribble", "Client.Gameplay.Actions.Dodge")
-																	return r27.IsDribbling()
-																end
-																r4_15 = math.clamp
-																r7_15 = r4_15(upv1.dribblePing, 0, 0.6)
-																r9_1 = math.clamp(r7_15 + upv15 + 0.06, 0.03, math.max(0.75, 0.35))
-																r2_3 = bit32.bxor(r2_2, 3672681249)
-																r18 = upv16(r32)
-																r16 = upv17:GetServerTimeNow()
-																if not upv18(r20, r21, r6, r14, r15, r16, r9_1, r18, r18 + r7_15) then
-																	if not r22 then
-																		return false
-																	end
-																	if not upv19(r21, r32, r14, r16, r7_15) then
-																		return false
-																	end
-																end
-																r4_21 = upv2(upv5[102])
-																if r4_21 then
-																	if r4_21.AreBallControlsBlocked() then
-																		if upv10.unequip <= r31 then
-																			upv10.unequip = r31 + 0.5
-																			upv20(r4_21.RequestUnequip)
-																		end
-																		if r4_21.AreBallControlsBlocked() then
-																			return false
-																		end
-																	end
-																end
-																upv10.dribble = r31 + 0.08
-																upv21("Dribble", "Client.Gameplay.Actions.Dodge")
-																return r27.IsDribbling()
-															end
-															r4_4 = upv5[17]
-															return r4_4
-														end
-														r8 = r5 ~= upv5[48]
-														if r8 then
-															r2_1 = bit32.bxor(bit32.bxor(r2_1, 3408778476), 3408778476)
-															if r4_2 == r5 then
-																upv9[r32] = nil
-																if not r32.Parent then
-																	upv1.dribbleCharges[r32] = nil
-																end
-																return upv5[17]
-															end
-															if r31 < upv10.dribble then
-																return upv5[17]
-															end
-															if r27.IsDribbling() then
-																return upv5[17]
-															end
-															if upv11() then
-																if r10.GetCooldownRemaining("Dribble") > 0 then
-																	r4_5 = upv5[17]
-																	return r4_5
-																end
-																if not upv12.AutoDribbleAsGoalkeeper then
-																	if upv13() then
-																		r4_8 = upv5[17]
-																		return r4_8
-																	end
-																end
-																r11_1 = upv1
-																r10_1 = math.max
-																r8_6 = upv14:GetNetworkPing()
-																r4_6 = upv1.dribblePing
-																r5_1 = r31 - upv1.dribblePingAt
-																r7_11 = upv5
-																r2_2 = bit32.bxor(r2_1, 3672681249)
-																r11_1.dribblePing = r10_1(r8_6, r4_6 - r5_1 * r7_11[25])
-																upv1.dribblePingAt = r31
-																r4_7 = upv2(upv5[50])
-																if r4_7 then
-																	if r4_7.Constants then
-																		r11_5 = r4_7.Constants.ActiveSeconds
-																		r11_5 = r11_5 or 1
-																		r4_17 = math.clamp
-																		r7_15 = r4_17(upv1.dribblePing, 0, 0.6)
-																		r9_1 = math.clamp(r7_15 + upv15 + 0.06, 0.03, math.max(r11_5 - 0.25, 0.35))
-																		r2_3 = bit32.bxor(r2_2, 3672681249)
-																		r18 = upv16(r32)
-																		r16 = upv17:GetServerTimeNow()
-																		if not upv18(r20, r21, r6, r14, r15, r16, r9_1, r18, r18 + r7_15) then
-																			if not r22 then
-																				return false
-																			end
-																			if not upv19(r21, r32, r14, r16, r7_15) then
-																				return false
-																			end
-																		end
-																		r4_21 = upv2(upv5[102])
-																		if r4_21 then
-																			if r4_21.AreBallControlsBlocked() then
-																				if upv10.unequip <= r31 then
-																					upv10.unequip = r31 + 0.5
-																					upv20(r4_21.RequestUnequip)
-																				end
-																				if r4_21.AreBallControlsBlocked() then
-																					return false
-																				end
-																			end
-																		end
-																		upv10.dribble = r31 + 0.08
-																		upv21("Dribble", "Client.Gameplay.Actions.Dodge")
-																		return r27.IsDribbling()
-																	end
-																	r4_16 = math.clamp
-																	r7_15 = r4_16(upv1.dribblePing, 0, 0.6)
-																	r9_1 = math.clamp(r7_15 + upv15 + 0.06, 0.03, math.max(0.75, 0.35))
-																	r2_3 = bit32.bxor(r2_2, 3672681249)
-																	r18 = upv16(r32)
-																	r16 = upv17:GetServerTimeNow()
-																	if not upv18(r20, r21, r6, r14, r15, r16, r9_1, r18, r18 + r7_15) then
-																		if not r22 then
-																			return false
-																		end
-																		if not upv19(r21, r32, r14, r16, r7_15) then
-																			return false
-																		end
-																	end
-																	r4_21 = upv2(upv5[102])
-																	if r4_21 then
-																		if r4_21.AreBallControlsBlocked() then
-																			if upv10.unequip <= r31 then
-																				upv10.unequip = r31 + 0.5
-																				upv20(r4_21.RequestUnequip)
-																			end
-																			if r4_21.AreBallControlsBlocked() then
-																				return false
-																			end
-																		end
-																	end
-																	upv10.dribble = r31 + 0.08
-																	upv21("Dribble", "Client.Gameplay.Actions.Dodge")
-																	return r27.IsDribbling()
-																end
-																r4_15 = math.clamp
-																r7_15 = r4_15(upv1.dribblePing, 0, 0.6)
-																r9_1 = math.clamp(r7_15 + upv15 + 0.06, 0.03, math.max(0.75, 0.35))
-																r2_3 = bit32.bxor(r2_2, 3672681249)
-																r18 = upv16(r32)
-																r16 = upv17:GetServerTimeNow()
-																if not upv18(r20, r21, r6, r14, r15, r16, r9_1, r18, r18 + r7_15) then
-																	if not r22 then
-																		return false
-																	end
-																	if not upv19(r21, r32, r14, r16, r7_15) then
-																		return false
-																	end
-																end
-																r4_21 = upv2(upv5[102])
-																if r4_21 then
-																	if r4_21.AreBallControlsBlocked() then
-																		if upv10.unequip <= r31 then
-																			upv10.unequip = r31 + 0.5
-																			upv20(r4_21.RequestUnequip)
-																		end
-																		if r4_21.AreBallControlsBlocked() then
-																			return false
-																		end
-																	end
-																end
-																upv10.dribble = r31 + 0.08
-																upv21("Dribble", "Client.Gameplay.Actions.Dodge")
-																return r27.IsDribbling()
-															end
-															r4_4 = upv5[17]
-															return r4_4
-														end
-														if r8 then
-															upv9[r32] = nil
-															if not r32.Parent then
-																upv1.dribbleCharges[r32] = nil
-															end
-															return upv5[17]
-														end
-													end
-													if r31 < upv10.dribble then
-														return upv5[17]
-													end
-													if r27.IsDribbling() then
-														return upv5[17]
-													end
-													if upv11() then
-														if r10.GetCooldownRemaining("Dribble") > 0 then
-															r4_5 = upv5[17]
-															return r4_5
-														end
-														if not upv12.AutoDribbleAsGoalkeeper then
-															if upv13() then
-																r4_8 = upv5[17]
-																return r4_8
-															end
-														end
-														r11_1 = upv1
-														r10_1 = math.max
-														r8_6 = upv14:GetNetworkPing()
-														r4_6 = upv1.dribblePing
-														r5_1 = r31 - upv1.dribblePingAt
-														r7_11 = upv5
-														r2_2 = bit32.bxor(r2_1, 3672681249)
-														r11_1.dribblePing = r10_1(r8_6, r4_6 - r5_1 * r7_11[25])
-														upv1.dribblePingAt = r31
-														r4_7 = upv2(upv5[50])
-														if r4_7 then
-															if r4_7.Constants then
-																r11_5 = r4_7.Constants.ActiveSeconds
-																r11_5 = r11_5 or 1
-																r4_17 = math.clamp
-																r7_15 = r4_17(upv1.dribblePing, 0, 0.6)
-																r9_1 = math.clamp(r7_15 + upv15 + 0.06, 0.03, math.max(r11_5 - 0.25, 0.35))
-																r2_3 = bit32.bxor(r2_2, 3672681249)
-																r18 = upv16(r32)
-																r16 = upv17:GetServerTimeNow()
-																if not upv18(r20, r21, r6, r14, r15, r16, r9_1, r18, r18 + r7_15) then
-																	if not r22 then
-																		return false
-																	end
-																	if not upv19(r21, r32, r14, r16, r7_15) then
-																		return false
-																	end
-																end
-																r4_21 = upv2(upv5[102])
-																if r4_21 then
-																	if r4_21.AreBallControlsBlocked() then
-																		if upv10.unequip <= r31 then
-																			upv10.unequip = r31 + 0.5
-																			upv20(r4_21.RequestUnequip)
-																		end
-																		if r4_21.AreBallControlsBlocked() then
-																			return false
-																		end
-																	end
-																end
-																upv10.dribble = r31 + 0.08
-																upv21("Dribble", "Client.Gameplay.Actions.Dodge")
-																return r27.IsDribbling()
-															end
-															r4_16 = math.clamp
-															r7_15 = r4_16(upv1.dribblePing, 0, 0.6)
-															r9_1 = math.clamp(r7_15 + upv15 + 0.06, 0.03, math.max(0.75, 0.35))
-															r2_3 = bit32.bxor(r2_2, 3672681249)
-															r18 = upv16(r32)
-															r16 = upv17:GetServerTimeNow()
-															if not upv18(r20, r21, r6, r14, r15, r16, r9_1, r18, r18 + r7_15) then
-																if not r22 then
-																	return false
-																end
-																if not upv19(r21, r32, r14, r16, r7_15) then
-																	return false
-																end
-															end
-															r4_21 = upv2(upv5[102])
-															if r4_21 then
-																if r4_21.AreBallControlsBlocked() then
-																	if upv10.unequip <= r31 then
-																		upv10.unequip = r31 + 0.5
-																		upv20(r4_21.RequestUnequip)
-																	end
-																	if r4_21.AreBallControlsBlocked() then
-																		return false
-																	end
-																end
-															end
-															upv10.dribble = r31 + 0.08
-															upv21("Dribble", "Client.Gameplay.Actions.Dodge")
-															return r27.IsDribbling()
-														end
-														r4_15 = math.clamp
-														r7_15 = r4_15(upv1.dribblePing, 0, 0.6)
-														r9_1 = math.clamp(r7_15 + upv15 + 0.06, 0.03, math.max(0.75, 0.35))
-														r2_3 = bit32.bxor(r2_2, 3672681249)
-														r18 = upv16(r32)
-														r16 = upv17:GetServerTimeNow()
-														if not upv18(r20, r21, r6, r14, r15, r16, r9_1, r18, r18 + r7_15) then
-															if not r22 then
-																return false
-															end
-															if not upv19(r21, r32, r14, r16, r7_15) then
-																return false
-															end
-														end
-														r4_21 = upv2(upv5[102])
-														if r4_21 then
-															if r4_21.AreBallControlsBlocked() then
-																if upv10.unequip <= r31 then
-																	upv10.unequip = r31 + 0.5
-																	upv20(r4_21.RequestUnequip)
-																end
-																if r4_21.AreBallControlsBlocked() then
-																	return false
-																end
-															end
-														end
-														upv10.dribble = r31 + 0.08
-														upv21("Dribble", "Client.Gameplay.Actions.Dodge")
-														return r27.IsDribbling()
-													end
-													r4_4 = upv5[17]
-												end
-											else
-												if r8 then
-													upv9[r32] = nil
-													if not r32.Parent then
-														upv1.dribbleCharges[r32] = nil
-													end
-													return upv5[17]
-												end
-												if r31 < upv10.dribble then
-													return upv5[17]
-												end
-												if r27.IsDribbling() then
-													return upv5[17]
-												end
-												if upv11() then
-													if r10.GetCooldownRemaining("Dribble") > 0 then
-														r4_5 = upv5[17]
-														return r4_5
-													end
-													if not upv12.AutoDribbleAsGoalkeeper then
-														if upv13() then
-															r4_8 = upv5[17]
-															return r4_8
-														end
-													end
-													r11_1 = upv1
-													r10_1 = math.max
-													r8_6 = upv14:GetNetworkPing()
-													r4_6 = upv1.dribblePing
-													r5_1 = r31 - upv1.dribblePingAt
-													r7_11 = upv5
-													r2_2 = bit32.bxor(r2_1, 3672681249)
-													r11_1.dribblePing = r10_1(r8_6, r4_6 - r5_1 * r7_11[25])
-													upv1.dribblePingAt = r31
-													r4_7 = upv2(upv5[50])
-													if r4_7 then
-														if r4_7.Constants then
-															r11_5 = r4_7.Constants.ActiveSeconds
-															r11_5 = r11_5 or 1
-															r4_17 = math.clamp
-															r7_15 = r4_17(upv1.dribblePing, 0, 0.6)
-															r9_1 = math.clamp(r7_15 + upv15 + 0.06, 0.03, math.max(r11_5 - 0.25, 0.35))
-															r2_3 = bit32.bxor(r2_2, 3672681249)
-															r18 = upv16(r32)
-															r16 = upv17:GetServerTimeNow()
-															if not upv18(r20, r21, r6, r14, r15, r16, r9_1, r18, r18 + r7_15) then
-																if not r22 then
-																	return false
-																end
-																if not upv19(r21, r32, r14, r16, r7_15) then
-																	return false
-																end
-															end
-															r4_21 = upv2(upv5[102])
-															if r4_21 then
-																if r4_21.AreBallControlsBlocked() then
-																	if upv10.unequip <= r31 then
-																		upv10.unequip = r31 + 0.5
-																		upv20(r4_21.RequestUnequip)
-																	end
-																	if r4_21.AreBallControlsBlocked() then
-																		return false
-																	end
-																end
-															end
-															upv10.dribble = r31 + 0.08
-															upv21("Dribble", "Client.Gameplay.Actions.Dodge")
-															return r27.IsDribbling()
-														end
-														r4_16 = math.clamp
-														r7_15 = r4_16(upv1.dribblePing, 0, 0.6)
-														r9_1 = math.clamp(r7_15 + upv15 + 0.06, 0.03, math.max(0.75, 0.35))
-														r2_3 = bit32.bxor(r2_2, 3672681249)
-														r18 = upv16(r32)
-														r16 = upv17:GetServerTimeNow()
-														if not upv18(r20, r21, r6, r14, r15, r16, r9_1, r18, r18 + r7_15) then
-															if not r22 then
-																return false
-															end
-															if not upv19(r21, r32, r14, r16, r7_15) then
-																return false
-															end
-														end
-														r4_21 = upv2(upv5[102])
-														if r4_21 then
-															if r4_21.AreBallControlsBlocked() then
-																if upv10.unequip <= r31 then
-																	upv10.unequip = r31 + 0.5
-																	upv20(r4_21.RequestUnequip)
-																end
-																if r4_21.AreBallControlsBlocked() then
-																	return false
-																end
-															end
-														end
-														upv10.dribble = r31 + 0.08
-														upv21("Dribble", "Client.Gameplay.Actions.Dodge")
-														return r27.IsDribbling()
-													end
-													r4_15 = math.clamp
-													r7_15 = r4_15(upv1.dribblePing, 0, 0.6)
-													r9_1 = math.clamp(r7_15 + upv15 + 0.06, 0.03, math.max(0.75, 0.35))
-													r2_3 = bit32.bxor(r2_2, 3672681249)
-													r18 = upv16(r32)
-													r16 = upv17:GetServerTimeNow()
-													if not upv18(r20, r21, r6, r14, r15, r16, r9_1, r18, r18 + r7_15) then
-														if not r22 then
-															return false
-														end
-														if not upv19(r21, r32, r14, r16, r7_15) then
-															return false
-														end
-													end
-													r4_21 = upv2(upv5[102])
-													if r4_21 then
-														if r4_21.AreBallControlsBlocked() then
-															if upv10.unequip <= r31 then
-																upv10.unequip = r31 + 0.5
-																upv20(r4_21.RequestUnequip)
-															end
-															if r4_21.AreBallControlsBlocked() then
-																return false
-															end
-														end
-													end
-													upv10.dribble = r31 + 0.08
-													upv21("Dribble", "Client.Gameplay.Actions.Dodge")
-													return r27.IsDribbling()
-												end
-												r4_4 = upv5[17]
-											end
-										else
-											if r8 then
-												upv9[r32] = nil
-												if not r32.Parent then
-													upv1.dribbleCharges[r32] = nil
-												end
-												return upv5[17]
-											end
-											if r31 < upv10.dribble then
-												return upv5[17]
-											end
-											if r27.IsDribbling() then
-												return upv5[17]
-											end
-											if upv11() then
-												if r10.GetCooldownRemaining("Dribble") > 0 then
-													r4_5 = upv5[17]
-													return r4_5
-												end
-												if not upv12.AutoDribbleAsGoalkeeper then
-													if upv13() then
-														r4_8 = upv5[17]
-														return r4_8
-													end
-												end
-												r11_1 = upv1
-												r10_1 = math.max
-												r8_6 = upv14:GetNetworkPing()
-												r4_6 = upv1.dribblePing
-												r5_1 = r31 - upv1.dribblePingAt
-												r7_11 = upv5
-												r2_2 = bit32.bxor(r2_1, 3672681249)
-												r11_1.dribblePing = r10_1(r8_6, r4_6 - r5_1 * r7_11[25])
-												upv1.dribblePingAt = r31
-												r4_7 = upv2(upv5[50])
-												if r4_7 then
-													if r4_7.Constants then
-														r11_5 = r4_7.Constants.ActiveSeconds
-														r11_5 = r11_5 or 1
-														r4_17 = math.clamp
-														r7_15 = r4_17(upv1.dribblePing, 0, 0.6)
-														r9_1 = math.clamp(r7_15 + upv15 + 0.06, 0.03, math.max(r11_5 - 0.25, 0.35))
-														r2_3 = bit32.bxor(r2_2, 3672681249)
-														r18 = upv16(r32)
-														r16 = upv17:GetServerTimeNow()
-														if not upv18(r20, r21, r6, r14, r15, r16, r9_1, r18, r18 + r7_15) then
-															if not r22 then
-																return false
-															end
-															if not upv19(r21, r32, r14, r16, r7_15) then
-																return false
-															end
-														end
-														r4_21 = upv2(upv5[102])
-														if r4_21 then
-															if r4_21.AreBallControlsBlocked() then
-																if upv10.unequip <= r31 then
-																	upv10.unequip = r31 + 0.5
-																	upv20(r4_21.RequestUnequip)
-																end
-																if r4_21.AreBallControlsBlocked() then
-																	return false
-																end
-															end
-														end
-														upv10.dribble = r31 + 0.08
-														upv21("Dribble", "Client.Gameplay.Actions.Dodge")
-														return r27.IsDribbling()
-													end
-													r4_16 = math.clamp
-													r7_15 = r4_16(upv1.dribblePing, 0, 0.6)
-													r9_1 = math.clamp(r7_15 + upv15 + 0.06, 0.03, math.max(0.75, 0.35))
-													r2_3 = bit32.bxor(r2_2, 3672681249)
-													r18 = upv16(r32)
-													r16 = upv17:GetServerTimeNow()
-													if not upv18(r20, r21, r6, r14, r15, r16, r9_1, r18, r18 + r7_15) then
-														if not r22 then
-															return false
-														end
-														if not upv19(r21, r32, r14, r16, r7_15) then
-															return false
-														end
-													end
-													r4_21 = upv2(upv5[102])
-													if r4_21 then
-														if r4_21.AreBallControlsBlocked() then
-															if upv10.unequip <= r31 then
-																upv10.unequip = r31 + 0.5
-																upv20(r4_21.RequestUnequip)
-															end
-															if r4_21.AreBallControlsBlocked() then
-																return false
-															end
-														end
-													end
-													upv10.dribble = r31 + 0.08
-													upv21("Dribble", "Client.Gameplay.Actions.Dodge")
-													return r27.IsDribbling()
-												end
-												r4_15 = math.clamp
-												r7_15 = r4_15(upv1.dribblePing, 0, 0.6)
-												r9_1 = math.clamp(r7_15 + upv15 + 0.06, 0.03, math.max(0.75, 0.35))
-												r2_3 = bit32.bxor(r2_2, 3672681249)
-												r18 = upv16(r32)
-												r16 = upv17:GetServerTimeNow()
-												if not upv18(r20, r21, r6, r14, r15, r16, r9_1, r18, r18 + r7_15) then
-													if not r22 then
-														return false
-													end
-													if not upv19(r21, r32, r14, r16, r7_15) then
-														return false
-													end
-												end
-												r4_21 = upv2(upv5[102])
-												if r4_21 then
-													if r4_21.AreBallControlsBlocked() then
-														if upv10.unequip <= r31 then
-															upv10.unequip = r31 + 0.5
-															upv20(r4_21.RequestUnequip)
-														end
-														if r4_21.AreBallControlsBlocked() then
-															return false
-														end
-													end
-												end
-												upv10.dribble = r31 + 0.08
-												upv21("Dribble", "Client.Gameplay.Actions.Dodge")
-												return r27.IsDribbling()
-											end
-											r4_4 = upv5[17]
-										end
-									else
-										if r8 then
-											upv9[r32] = nil
-											if not r32.Parent then
-												upv1.dribbleCharges[r32] = nil
-											end
-											return upv5[17]
-										end
-										if r31 < upv10.dribble then
-											return upv5[17]
-										end
-										if r27.IsDribbling() then
-											return upv5[17]
-										end
-										if upv11() then
-											if r10.GetCooldownRemaining("Dribble") > 0 then
-												return upv5[17]
-											end
-											if not upv12.AutoDribbleAsGoalkeeper then
-												if upv13() then
-													return upv5[17]
-												end
-											end
-											r11_1 = upv1
-											r10_1 = math.max
-											r8_6 = upv14:GetNetworkPing()
-											r4_6 = upv1.dribblePing
-											r5_1 = r31 - upv1.dribblePingAt
-											r7_11 = upv5
-											r2_2 = bit32.bxor(r2_1, 3672681249)
-											r11_1.dribblePing = r10_1(r8_6, r4_6 - r5_1 * r7_11[25])
-											upv1.dribblePingAt = r31
-											r4_7 = upv2(upv5[50])
-											if r4_7 then
-												if r4_7.Constants then
-													r11_5 = r4_7.Constants.ActiveSeconds
-													r11_5 = r11_5 or 1
-													r7_15 = math.clamp(upv1.dribblePing, 0, 0.6)
-													r9_1 = math.clamp(r7_15 + upv15 + 0.06, 0.03, math.max(r11_5 - 0.25, 0.35))
-													r2_3 = bit32.bxor(r2_2, 3672681249)
-													r18 = upv16(r32)
-													r16 = upv17:GetServerTimeNow()
-													if not upv18(r20, r21, r6, r14, r15, r16, r9_1, r18, r18 + r7_15) then
-														if not r22 then
-															return false
-														end
-														if not upv19(r21, r32, r14, r16, r7_15) then
-															return false
-														end
-													end
-													r4_21 = upv2(upv5[102])
-													if r4_21 then
-														if r4_21.AreBallControlsBlocked() then
-															if upv10.unequip <= r31 then
-																upv10.unequip = r31 + 0.5
-																upv20(r4_21.RequestUnequip)
-															end
-															if r4_21.AreBallControlsBlocked() then
-																return false
-															end
-														end
-													end
-													upv10.dribble = r31 + 0.08
-													upv21("Dribble", "Client.Gameplay.Actions.Dodge")
-													return r27.IsDribbling()
-												end
-												r7_15 = math.clamp(upv1.dribblePing, 0, 0.6)
-												r9_1 = math.clamp(r7_15 + upv15 + 0.06, 0.03, math.max(0.75, 0.35))
-												r2_3 = bit32.bxor(r2_2, 3672681249)
-												r18 = upv16(r32)
-												r16 = upv17:GetServerTimeNow()
-												if not upv18(r20, r21, r6, r14, r15, r16, r9_1, r18, r18 + r7_15) then
-													if not r22 then
-														return false
-													end
-													if not upv19(r21, r32, r14, r16, r7_15) then
-														return false
-													end
-												end
-												r4_21 = upv2(upv5[102])
-												if r4_21 then
-													if r4_21.AreBallControlsBlocked() then
-														if upv10.unequip <= r31 then
-															upv10.unequip = r31 + 0.5
-															upv20(r4_21.RequestUnequip)
-														end
-														if r4_21.AreBallControlsBlocked() then
-															return false
-														end
-													end
-												end
-												upv10.dribble = r31 + 0.08
-												upv21("Dribble", "Client.Gameplay.Actions.Dodge")
-												return r27.IsDribbling()
-											end
-											r7_15 = math.clamp(upv1.dribblePing, 0, 0.6)
-											r9_1 = math.clamp(r7_15 + upv15 + 0.06, 0.03, math.max(0.75, 0.35))
-											r2_3 = bit32.bxor(r2_2, 3672681249)
-											r18 = upv16(r32)
-											r16 = upv17:GetServerTimeNow()
-											if not upv18(r20, r21, r6, r14, r15, r16, r9_1, r18, r18 + r7_15) then
-												if not r22 then
-													return false
-												end
-												if not upv19(r21, r32, r14, r16, r7_15) then
-													return false
-												end
-											end
-											r4_21 = upv2(upv5[102])
-											if r4_21 then
-												if r4_21.AreBallControlsBlocked() then
-													if upv10.unequip <= r31 then
-														upv10.unequip = r31 + 0.5
-														upv20(r4_21.RequestUnequip)
-													end
-													if r4_21.AreBallControlsBlocked() then
-														return false
-													end
-												end
-											end
-											upv10.dribble = r31 + 0.08
-											upv21("Dribble", "Client.Gameplay.Actions.Dodge")
-											return r27.IsDribbling()
-										end
-										r4_4 = upv5[17]
-									end
-								end
-								return r4_4
-							end
-							return upv5[17]
-						end
-						return upv5[17]
-					end
-					return upv5[17]
-				end
-				return upv5[17]
-			end
-		end
-	end
-	return upv5[17]
-end
-
-return payload_fn_220
-end
-
-end)()
-builders.Scanner=(function()
--- Discover actors separately from acting on them. A stale or despawned actor
--- cannot abort the same-frame checks for another opponent.
-return function(c)
- local settings,lifecycle,gate,timers,resolve,constants=c[1],c[2],c[3],c[4],c[5],c[6]
- local actors,character,actorContext,threats,world,runtime,act=c[7],c[8],c[9],c[10],c[11],c[12],c[13]
- local valid,onError=c[14],c[15]
- local function report(message,model)if onError then onError(message,model)end end
- return function(now)
-  if not settings.AutoDribble or not lifecycle.Running or not gate()then return false end
-  if now>=timers.dribbleScan then
-   timers.dribbleScan=now+.15
-   local slide=resolve('Modules.Actions.SlideTackle')
-   local charge=resolve('Modules.Actions.ActionChargeState')
-   local own=character()
-   local serverTime=world:GetServerTimeNow()
-   for _,model in actors()do
-    local ok,threat=pcall(function()
-     if model==own or not model.Parent or valid and not valid(model)then return false end
-     local untilTime=slide.GetSlidingUntil(model)
-     actorContext.Character=model
-     return type(untilTime)=='number'and untilTime>serverTime or charge.IsCharging(actorContext)
-    end)
-    if ok then threats[model]=threat and true or nil
-    else threats[model]=nil;report(threat,model)end
-   end
-   for model,record in runtime.dribbleCharges do
-    if not model.Parent or serverTime-record.startedAt>(record.ended and 3 or constants[179])then
-     runtime.dribbleCharges[model]=nil
-    end
-   end
-  end
-  -- Native events add to this set immediately. Only an accepted dribble stops
-  -- the loop; rejection/error from one opponent leaves every other one eligible.
-  for model in threats do
-   if not model.Parent or model==character()then threats[model]=nil
-   elseif act(now,model)then return true end
-  end
-  return false
- end
-end
-end)()
-
--- New live adapter for recovered payloads. Adapter settings below are new defaults,
--- not recovered original scalar upvalues. The geometry bodies are recovered code.
-local env=getgenv()
-local replicated=game:GetService('ReplicatedStorage')
-local players=game:GetService('Players')
-local player=players.LocalPlayer
-local modules={}
-local function resolve(path)
-    if modules[path]~=nil then return modules[path] end
-    local object=replicated
-    for name in path:gmatch('[^.]+') do object=object and object:FindFirstChild(name) end
-    assert(object and object:IsA('ModuleScript'),'Missing module '..path)
-    local value=require(object)
-    modules[path]=value
-    return value
-end
-local constants=builders.Constants()
-local actors=resolve('Modules.Characters.Actors')
-local motion=resolve('Modules.Characters.CharacterMotion')
-local renderer=resolve('Client.Gameplay.Ball.Renderer')
-local teams=resolve('Client.Gameplay.ActorTeams')
-local match=resolve('Modules.Gameplay.MatchSettings')
-local controls=resolve('Modules.Gameplay.Controls')
-local dodge=resolve('Client.Gameplay.Actions.Dodge')
-local slide=resolve('Modules.Actions.SlideTackle')
-local charge=resolve('Modules.Actions.ActionChargeState')
-local hitboxes=resolve('Modules.Gameplay.HitboxSettings')
--- Resolve all indexed module names used in recovered scanner/action paths.
-for _,index in {50,102,133,185} do resolve(constants[index]) end
-assert(type(hitboxes.GetSegmentEnterAlpha)=='function','Hitbox segment API changed')
-assert(type(motion.GetPosition)=='function' and type(motion.GetVelocity)=='function','Motion API changed')
-assert(type(actors.GetAllCharacterModels)=='function','Actors API changed')
-local old=env.KaliRecoveredAutoDribble
-local savedDribbleSettings=old and table.clone(old.Settings)
-if old and old.Destroy then old.Destroy() end
-local settings={AutoDribble=true,AutoDribbleAsGoalkeeper=true,ScanRange=28,ReactionLeadSeconds=0.02,
-    LookaheadExtraSeconds=0.02,FixedLeadSeconds=0.01,RewindSeconds=0.05,BodyPadding=0.1}
-if savedDribbleSettings then for k,v in savedDribbleSettings do if type(settings[k])==type(v)then settings[k]=v end end end
-local lifecycle={Running=true}
-local runtime={dribbleCharges={},dribblePing=0,dribblePingAt=os.clock()}
-local timers={dribble=0,dribbleScan=0,unequip=0}
-local actorContext={}
-local threats={}
-local stats={steps=0,actions=0,accepted=0,slideChecks=0,slideThreats=0,chargeChecks=0,chargeThreats=0,events=0,errors={}}
-local connections={}
-local destroyed=false
-local function character()return player.Character end
-local function root()
-    local model=character()
-    return model and model:FindFirstChild('HumanoidRootPart')
-end
-local function possession()
-    if not character() then return false end
-    return renderer.IsBoundBallOwnedBy(player.UserId) or renderer.GetBallOwnedBy(player.UserId)~=nil
-end
-local dribblePriority=(function()
--- Auto Dribble protects an ordinary ground shot, but yields committed combos.
-return function(c)
- local function active(key)
-  local feature=c.Env[key]
-  return feature and type(feature.IsActive)=='function'and feature.IsActive()
- end
- return function()
-  local pass=c.Env.ForbiddenPassAssist
-  if pass and pass.IsActive()then return false,'pass or catch owns input'end
-  if c.Pass.IsCharging()then return false,'native pass charging'end
-  if active('ForbiddenReboundAssist')then return false,'wall rebound'end
-  if active('ForbiddenDribbleTrick')then return false,'Q / Dribble trick'end
-  if active('ForbiddenShotFeints')then return false,'manual fake shot'end
-  if active('ForbiddenAutoVolley')then return false,'incoming Auto Volley'end
-  local shot=c.Env.KaliRecoveredShotAim
-  if shot and shot.IsOwnVolleyCombo and shot.IsOwnVolleyCombo()then return false,'Q / X combo'end
-  if c.Shoot.IsVolleyCharging()then return false,'native airborne charge'end
-  return true,'ready'
- end
-end
-
-end)()({Env=env,Shoot=resolve('Client.Gameplay.Actions.Shoot'),Pass=resolve('Client.Gameplay.Actions.Pass')})
-local function keeperDribbleAllowed()
-    if settings.AutoDribbleAsGoalkeeper~=false then return true end
-    local model=character()
-    return model~=nil and not match.IsGoalkeeperCharacter(model)
-end
-local function gate()
-    if not keeperDribbleAllowed()then stats.gateReason='goalkeeper dribble disabled';return false end
-    local allowed,reason=dribblePriority()
-    stats.gateReason=reason
-    if not allowed then stats.priorityBlocks=(stats.priorityBlocks or 0)+1;return false end
-    local model=character()
-    local humanoid=model and model:FindFirstChildOfClass('Humanoid')
-    return lifecycle.Running and settings.AutoDribble and humanoid~=nil and humanoid.Health>0 and root()~=nil and possession()
-end
-local dribbleRecovery=(function()
--- Bounded retry for transient native errors; never changes the user's toggle.
-return function(c)
- local failures,nextAt,revision=0,0,0
- local api={}
- function api.Ready()return c.Clock()>=nextAt end
- function api.Reset()failures=0;nextAt=0;revision+=1 end
- function api.Call(callback,...)
-  if not api.Ready()then return false,'retry pending' end
-  local before=revision
-  local ok,value=pcall(callback,...)
-  if ok then if revision==before then failures=0 end;return true,value end
-  revision+=1;failures+=1
-  nextAt=c.Clock()+math.min(.5,.05*2^math.min(failures-1,4))
-  c.Error(value,nextAt)
-  return false,value
- end
- return api
-end
-
-end)()({Clock=os.clock,Error=function(value,nextAt)
- stats.errorTotal=(stats.errorTotal or 0)+1
- stats.retryAt=nextAt;stats.lastError=tostring(value)
- if #stats.errors>=8 then table.remove(stats.errors,1)end
- stats.errors[#stats.errors+1]=stats.lastError
-end})
-local function protected(callback,...)return dribbleRecovery.Call(callback,...)end
-local function valid(model)
-    local humanoid=model:FindFirstChildOfClass('Humanoid')
-    local targetRoot=model:FindFirstChild('HumanoidRootPart')
-    local ownRoot=root()
-    return humanoid~=nil and humanoid.Health>0 and targetRoot~=nil and ownRoot~=nil and (targetRoot.Position-ownRoot.Position).Magnitude<=settings.ScanRange
-end
-local function velocity(model)return motion.GetVelocity(model) end
-local function delay(model)return motion.GetDisplayDelaySeconds(model) end
-local function body()
-    local part=assert(root(),'Local root missing')
-    local humanoid=character():FindFirstChildOfClass('Humanoid')
-    return {wide=part.Size.X*0.5,deep=part.Size.Z*0.5,high=part.Size.Y*0.5,
-        low=-(part.Size.Y*0.5+humanoid.HipHeight)}
-end
-local trajectory=builders.Trajectory({workspace})
-local sweep=builders.Sweep({{CFrame=CFrame.identity},trajectory,constants})
-local slideThreat=builders.SlideThreat({constants,table.clone,velocity,sweep})
-local chargeMinimum=builders.ChargeMinimum({resolve,constants})
-local kickGeometry=builders.KickGeometry({{},settings.BodyPadding,constants,{CFrame=CFrame.identity}})
-local chargeThreat=builders.ChargeThreat({resolve,motion.GetPosition,runtime,constants,
-    settings.LookaheadExtraSeconds,settings.FixedLeadSeconds,chargeMinimum,velocity,Vector3.new(1,0,1),
-    delay,settings.RewindSeconds,body,kickGeometry})
-local function trigger(kind,path)
-    -- Recheck at dispatch: a role/setting change may happen after scanning.
-    if kind=='Dribble'and not keeperDribbleAllowed()then
-        stats.gateReason='goalkeeper dribble disabled';return false
-    end
-    local module=resolve(path)
-    local input=controls.CreateInput(kind)
-    assert(input,'Cannot create '..kind..' input')
-    stats.actions+=1
-    local began,accepted=pcall(module.HandleInputBegan,input,false)
-    local ended,endError=pcall(module.HandleInputEnded,input)
-    if not began then error(accepted)end
-    if not ended then error(endError)end
-    local active=dodge.IsDribbling()
-    stats.lastTrigger={at=os.clock(),inputAccepted=accepted==true,dribbling=active,
-        cooldown=controls.GetCooldownRemaining('Dribble'),owner=renderer.GetOwnedUserId()}
-    if active then stats.accepted+=1;stats.lastAcceptedAt=os.clock()
-    elseif accepted~=true then
-        -- The previous action path reserved 80ms even for a rejected native
-        -- input. Retry on a later frame; retain the game's actual cooldown.
-        timers.dribble=math.min(timers.dribble,os.clock()+1/120)
-        stats.rejectedInputs=(stats.rejectedInputs or 0)+1
-    end
-end
-local actionContext={runtime,resolve,root,character,constants,actorContext,
-    function()local model=character();return model and teams.GetCharacterTeamName(model)end,
-    valid,threats,timers,possession,settings,
-    function()local model=character();return model~=nil and match.IsGoalkeeperCharacter(model)end,
-    player,settings.LookaheadExtraSeconds,delay,workspace,
-    function(...)
-        stats.slideChecks+=1
-        local arguments=table.pack(...)
-        arguments[7]+=settings.ReactionLeadSeconds
-        local result=slideThreat(table.unpack(arguments,1,arguments.n))
-        if result then stats.slideThreats+=1 end
-        return result
-    end,
-    function(...)
-        stats.chargeChecks+=1
-        local arguments=table.pack(...)
-        arguments[5]+=settings.ReactionLeadSeconds
-        local result=chargeThreat(table.unpack(arguments,1,arguments.n))
-        if result then stats.chargeThreats+=1 end
-        return result
-    end,protected,trigger}
-local makeDribbleTargetAction=(function()
--- One broken actor must not pause defense against every other actor.
-return function(c)
- local failed=setmetatable({},{__mode='k'})
- local busy=false
- return function(now,target)
-  if busy or not target or failed[target]and now<failed[target]then return false end
-  busy=true
-  local ok,accepted=pcall(c.Action,now,target)
-  busy=false
-  if not ok then
-   failed[target]=now+.05
-   c.Error(accepted,target)
-   return false
-  end
-  failed[target]=nil
-  return accepted==true
- end
-end
-end)()
-
-local act=makeDribbleTargetAction({Action=builders.Action(actionContext),Error=function(message,target)
- stats.targetErrors=(stats.targetErrors or 0)+1
- stats.lastTargetError=tostring(message):sub(1,240)
-end})
-local scanner=builders.Scanner({settings,lifecycle,gate,timers,resolve,constants,
-    actors.GetAllCharacterModels,character,actorContext,threats,workspace,runtime,act,valid,
- function(message,target)
-  stats.targetErrors=(stats.targetErrors or 0)+1
-  stats.lastTargetError=tostring(message):sub(1,240)
- end})
-local threatEvent=builders.ThreatEvent({lifecycle,settings,constants,character,runtime,threats,gate,
- function(_,model)
-  if model and model~=character()then threats[model]=true end
-  return false -- The scanner validates native state once on the next Heartbeat.
- end})
--- New native-state bridge. The broken original223 decompilation is excluded.
-local function chargeChanged(actor,charging)
-    local model=typeof(actor)=='Instance'and actor:IsA('Model')and actor or actor and actor.Character
-    if not model or model==character()then return end
-    local record=runtime.dribbleCharges[model]
-    if charging then
-        if not record or record.ended then
-            runtime.dribbleCharges[model]={startedAt=workspace:GetServerTimeNow(),ended=false,fallback=true}
-        end
-        threats[model]=true
-    elseif record then
-        record.ended=true;record.sawChargeOff=true;record.fallback=nil
-    end
-    threatEvent(model,charging)
-end
-local function connect(signal,callback)
-    connections[#connections+1]=signal:Connect(function(...)
-        if lifecycle.Running and settings.AutoDribble then stats.events+=1;protected(callback,...) end
-    end)
-end
-connect(slide.SlidingUntilChanged.Event,threatEvent)
-connect(charge.StateChanged.Event,chargeChanged)
-local api={Settings=settings,Stats=stats,Runtime=runtime,Version="2026-12-03-r83-dribble-role-toggle"}
-function api.ValidateBindings()
-    local ownRoot=root()
-    assert(ownRoot,'Local root missing')
-    local target
-    for _,model in actors.GetAllCharacterModels() do
-        local humanoid=model:FindFirstChildOfClass('Humanoid')
-        if model~=character() and humanoid and humanoid.Health>0 and model:FindFirstChild('HumanoidRootPart') then target=model;break end
-    end
-    assert(target,'No other live character available for diagnostics')
-    local targetRoot=target:FindFirstChild('HumanoidRootPart')
-    local now=workspace:GetServerTimeNow()
-    -- Synthetic timing/charge inputs exercise recovered math against real game
-    -- modules. No input/action is sent; the previous research record is restored.
-    local slideOK,slideResult=pcall(slideThreat,slide,hitboxes,targetRoot,ownRoot,
-        now+slide.Constants.TotalMotionSeconds-0.3,now,0.4,delay(target),delay(target)+0.1)
-    local previous=runtime.dribbleCharges[target]
-    runtime.dribbleCharges[target]={startedAt=now-1,ended=false,aim=targetRoot.CFrame.LookVector}
-    local chargeOK,chargeResult=pcall(chargeThreat,hitboxes,target,ownRoot,now,0.1)
-    runtime.dribbleCharges[target]=previous
-    return {slide={ok=slideOK,result=tostring(slideResult)},charge={ok=chargeOK,result=tostring(chargeResult)},
-        diagnosticInputs=true,gameActionsSent=false}
-end
-function api.Status()
-    local cacheCount=0;for _ in threats do cacheCount+=1 end
-    return {enabled=lifecycle.Running and settings.AutoDribble,destroyed=destroyed,goalkeeperEnabled=settings.AutoDribbleAsGoalkeeper~=false,
-        possession=possession(),steps=stats.steps,actions=stats.actions,accepted=stats.accepted,
-        slideChecks=stats.slideChecks,slideThreats=stats.slideThreats,chargeChecks=stats.chargeChecks,
-        chargeThreats=stats.chargeThreats,events=stats.events,errors=stats.errorTotal or 0,lastError=stats.lastError,retryAt=stats.retryAt,cachedTargets=cacheCount,gateReason=stats.gateReason,priorityBlocks=stats.priorityBlocks or 0,lastTrigger=stats.lastTrigger,targetErrors=stats.targetErrors or 0,lastTargetError=stats.lastTargetError,rejectedInputs=stats.rejectedInputs or 0}
-end
-function api.SetGoalkeeperEnabled(enabled)
-    assert(not destroyed,'Auto Dribble was unloaded')
-    settings.AutoDribbleAsGoalkeeper=enabled==true
-    timers.dribbleScan=0
-    local model=character()
-    if model and match.IsGoalkeeperCharacter(model)then
-        table.clear(threats);table.clear(runtime.dribbleCharges)
-    end
-end
-function api.SetEnabled(enabled)
-    assert(not destroyed,'Auto Dribble was unloaded')
-    settings.AutoDribble=enabled==true
-    dribbleRecovery.Reset()
-    table.clear(threats);table.clear(runtime.dribbleCharges)
-    timers.dribble=0;timers.dribbleScan=0;timers.unequip=0
-    print('[recovered-auto-dribble] '..(settings.AutoDribble and 'ON' or 'OFF'))
-end
-function api.Destroy()
-    if destroyed then return end
-    destroyed=true;lifecycle.Running=false;settings.AutoDribble=false
-    for _,connection in connections do connection:Disconnect() end
-    table.clear(connections);table.clear(threats);table.clear(runtime.dribbleCharges)
-    if env.KaliRecoveredAutoDribble==api then env.KaliRecoveredAutoDribble=nil end
-end
-env.KaliRecoveredAutoDribble=api
-local busy=false
-connections[#connections+1]=game:GetService('RunService').Heartbeat:Connect(function()
-    if busy or not lifecycle.Running or not settings.AutoDribble or not dribbleRecovery.Ready()then return end
-    busy=true;stats.steps+=1
-    protected(scanner,os.clock())
-    busy=false
-end)
-connections[#connections+1]=game:GetService('UserInputService').InputBegan:Connect(function(input,processed)
-    if env.ForbiddenUI then return end
-    if processed then return end
-    if input.KeyCode==Enum.KeyCode.F6 then api.SetEnabled(not settings.AutoDribble) end
-    if input.KeyCode==Enum.KeyCode.F7 then api.Destroy() end
-end)
-task.delay(3,function()if not destroyed then print('KALI_AUTO_DRIBBLE_STATUS '..game:GetService('HttpService'):JSONEncode(api.Status()))end end)
-print('[recovered-auto-dribble] Installed. F6 toggle; F7 unload. Ball ownership required.')
-return api
-
-end)()
-end
-
-
 local function normalizeInterfaceSettings(input,resetHeld)
  local out=table.clone(input or{})
  if not out['keeper.KeeperPassPolicyR73']then
-  out['keeper.KeeperReactToMisses']=false;out['dive.coverVolley']=false
+  out['keeper.KeeperReactToMisses']=false
   out['keeper.KeeperPassPolicyR73']=true
  end
- out['keeper.KeeperReactToMisses']=false
  if type(out['keeper.enabled'])~='boolean'and type(out['keeper.AutoGoalkeeper'])=='boolean'then out['keeper.enabled']=out['keeper.AutoGoalkeeper']end
  if resetHeld then
-  for id,key in {keeper='keeper.enabled',dive='dive.enabled',stamina='stamina.enabled',dribble='dribble.enabled'}do
+  for id,key in {keeper='keeper.enabled'}do
    if out['bindmode.'..id]=='Hold'then out[key]=false elseif out['bindmode.'..id]=='Always'then out[key]=true end
   end
  end
@@ -12408,10 +4467,10 @@ local Stats = game:GetService("Stats")
 local LP = Players.LocalPlayer
 
 local VERSION = "3.0"
-local GUI_NAME = "ForbiddenVikiR80UI"
-local HUD_NAME = "ForbiddenVikiR80HUD"
-local PREF_PATH = "ForbiddenVikiR60/vesper-ui.json"
-local CONFIG_DIR = "ForbiddenVikiR60/configs"
+local GUI_NAME = "ForbiddenVikiCloseFix2KeeperOnlyUI"
+local HUD_NAME = "ForbiddenVikiCloseFix2KeeperOnlyHUD"
+local PREF_PATH = "ForbiddenVikiCloseFix2KeeperOnly/vesper-ui.json"
+local CONFIG_DIR = "ForbiddenVikiCloseFix2KeeperOnly/configs"
 local WHITE = Color3.new(1, 1, 1)
 local BLACK = Color3.new(0, 0, 0)
 
@@ -13169,7 +5228,7 @@ local function keyName(k)
 	if type(k) ~= "string" or k == "" or k == "None" or k == "Unknown" or k == "none" then return "—" end
 	return KEYNAMES[k] or k
 end
-local BINDS={{id="bind.unload",title="Выгрузить скрипт",command=true,action="unload"},{id="bind.dribble",title="AutoDribble",toggle="dribble.enabled",mode="bindmode.dribble"},{id="ui.menuKey",title="Открыть меню"},{id="bind.keeper",title="Auto Goalkeeper",toggle="keeper.enabled",mode="bindmode.keeper"},{id="bind.dive",title="Dive Aimbot",toggle="dive.enabled",mode="bindmode.dive"},{id="bind.stamina",title="Бесконечная стамина",toggle="stamina.enabled",mode="bindmode.stamina"}}
+local BINDS={{id="bind.unload",title="Выгрузить скрипт",command=true,action="unload"},{id="ui.menuKey",title="Открыть меню"},{id="bind.keeper",title="Auto Goalkeeper",toggle="keeper.enabled",mode="bindmode.keeper"}}
 local function bindTitle(id)
 	for _, b in ipairs(BINDS) do if b.id == id then return b.title end end
 	return id
@@ -13734,7 +5793,7 @@ local logoGlow = new("UIStroke", { Thickness = 0, Transparency = 0.5, Parent = l
 paint(logoGlow, "Color", "accent")
 local brand = text(side, "Forbidden Viki", 15, FONT.black, "white", { Position = UDim2.fromOffset(56, 15), Size = UDim2.new(1, -60, 0, 22) })
 paint(brand, "TextColor3", "text")
-local brandSub=text(side, "Вратарь / R80", 11, FONT.semi, "muted", { Position = UDim2.fromOffset(56, 36), Size = UDim2.new(1, -74, 0, 16) })
+local brandSub=text(side, "Вики / CLOSE FIX 9", 11, FONT.semi, "muted", { Position = UDim2.fromOffset(56, 36), Size = UDim2.new(1, -74, 0, 16) })
 
 local nav = new("ScrollingFrame", { Parent = side, Position = UDim2.fromOffset(10, 72), Size = UDim2.new(1, -20, 1, -144),
 	BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 0, CanvasSize = UDim2.new(), ScrollingDirection = Enum.ScrollingDirection.Y })
@@ -13975,13 +6034,10 @@ local function Section(page, title, desc)
 end
 
 local FEATURES={
- keeper={bind="bind.keeper",title="Auto Goalkeeper",toggle="keeper.enabled",icon="shield",page="goalkeeper"},
- dive={bind="bind.dive",title="Dive Aimbot",toggle="dive.enabled",icon="target",page="goalkeeper"},
- dribble={bind="bind.dribble",title="AutoDribble",toggle="dribble.enabled",icon="shield",page="movement"},
- stamina={bind="bind.stamina",title="Бесконечная стамина",toggle="stamina.enabled",icon="plus",page="movement"}}
-local FEATURE_ORDER={"keeper","dive","stamina","dribble"}
+ keeper={bind="bind.keeper",title="Auto Goalkeeper",toggle="keeper.enabled",icon="shield",page="goalkeeper"}}
+local FEATURE_ORDER={"keeper"}
 local treeBranches={}
-local branchFor={keeper='Вратарь',dive='Ручной Dive',stamina='Стамина',dribble='AutoDribble'}
+local branchFor={keeper='Вратарь'}
 local function treeBranch(page,id)
  local title=branchFor[id]or'Настройки'
  local key=page.id..title
@@ -14264,16 +6320,8 @@ local UNIT_LABELS = { percent = "Проценты (%)", raw = "Единицы с
 --------------------------------------------------------------------------------
 -- Forbidden controls
  do
- local page=Page("movement","Stamina","Бесконечная стамина","motion","ИГРА")
- FeatureCard(page,"stamina")
- local _,a=FeatureCard(page,"dribble")
- a:slider({key="dribble.range",label="Радиус обнаружения угроз",min=5,max=50,step=1,suffix=" studs"})
- a:label("Реагирует на угрозу отбора при владении мячом. Игровая перезарядка и блокировки сохраняются.")
- end
- do
  local page=Page("goalkeeper","Goalkeeper","Автоматический вратарь и позиционирование","shield","ИГРА")
  local _,a=FeatureCard(page,"keeper")
- a:toggle({key="dribble.keeper",label="Автодрибл за вратаря",desc="Выключено: на роли вратаря автоматический дриблинг запрещён. Ручной дриблинг и полевой AutoDribble сохраняются."})
  a:slider({key="keeper.KeeperSaveReserveMs",label="Запас до пересечения ворот",min=0,max=200,step=1,suffix=" мс"})
  a:buttons({
   {text="0 мс",callback=function()if options.Action then options.Action("keeperReserveZero")end end},
@@ -14288,31 +6336,30 @@ local UNIT_LABELS = { percent = "Проценты (%)", raw = "Единицы с
  choose(a,"keeper.KeeperStyle","Стиль",{"Legit","Blatant"},{Legit="Legit",Blatant="Blatant"})
  a:label("Стиль не переключается сам. Blatant автоматически выбирает доступный сейв по полёту мяча; Legit сохраняет свою реакцию. При владении соперника используется отдельный ближний Dive.")
  a:slider({key="keeper.LegitReactionMs",label="Время реакции",min=0,max=500,step=10,suffix=" ms"})
+ a:slider({key="keeper.KeeperMissMargin",label="Запас вокруг ворот",suffix=" studs",min=0,max=5,step=0.25})
  choose(a,"keeper.KeeperDiveFilter","Направления прыжка",{"Forward","Left","Right","Left + Right","All"},{Forward="Вперёд",Left="Влево",Right="Вправо",["Left + Right"]="Влево и вправо",All="Все"})
  a:toggle({key="keeper.KeeperManualFirst",label="Приоритет ручного управления"})
  a:toggle({key="keeper.KeeperFriendCheck",label="Учитывать друзей"})
- a:toggle({key="keeper.KeeperTryEveryShot",label="Дополнительный поиск сейва",desc="Только подтверждённый контакт до гола. Без перехвата Dive не выполняется."})
+ a:label("Сейвы по подтверждённой траектории в створ; отбор владельца — отдельно.")
+ a:toggle({key="keeper.KeeperTryEveryShot",label="Дополнительный поиск контакта",desc="Только проверенный контакт до ворот."})
  a:toggle({key="keeper.KeeperHighBallJumps",label="Прыжки за высокими мячами"})
  a:toggle({key="keeper.KeeperJumpThenDive",label="Прыжок перед броском"})
- _,a=FeatureCard(page,"dive")
- a:label("Наведение ручного Dive: полёт мяча и доступность контакта.")
- a:toggle({key="dive.coverVolley",label="Навес: перекрывать подтверждённый подхват",desc="Проверяет реальную возможность Volley у соперников и перекрывает подхват или последующий удар."})
- a:slider({key="dive.fov",label="Угол наведения",min=30,max=360,step=10,suffix="°"})
- a:slider({key="dive.range",label="Дистанция захвата мяча",min=5,max=100,step=5,suffix=" studs"})
  local b=Section(page,"Позиционирование")
- b:toggle({key="keeper.KeeperAutoPosition",label="Автоматически занимать позицию"})
+ b:toggle({key="keeper.KeeperAutoPosition",label="Спокойная позиция у центра",desc="Небольшое смещение до 2,4 studs. Мягкое движение с приоритетом ручного управления и сейва."})
  b:toggle({key="keeper.KeeperTrackBall",label="Следовать за полётом мяча",desc="Смещаться к стороне мяча при пасах, даже пока принимающий игрок не определён. Работает с автоматическим позиционированием; сам по себе не вызывает Dive."})
  b:toggle({key="keeper.KeeperFollowFreeBall",label="Перестраиваться при свободных пасах",desc="Только движение внутри ворот. Не включает Dive на пас мимо створа."})
 
  b:toggle({key="keeper.KeeperPreShotCoverage",label="Прикрывать ворота до удара"})
  b:toggle({key="keeper.KeeperBackRecovery",label="Возвращаться назад"})
  b:toggle({key="keeper.KeeperCloseRush",label="Автоотбор: Dive в соперника с мячом",desc="Ближний отбор при настоящем владении соперника и проверенном контакте. Отдельно от выхода шагом."})
+ b:toggle({key="keeper.KeeperNearBallPickup",label="Авто-Dive к мячу на земле",desc="Автоматический подбор свободного мяча на земле в радиусе игрока, в том числе при ходьбе. ПКМ не требуется. Стоя, если ловля уже доступна; иначе проверенный Dive к мячу. Blatant."})
+ b:slider({key="keeper.KeeperPickupRange",label="Радиус подбора",min=3,max=12,step=1,suffix=" studs"})
  b:toggle({key="keeper.KeeperCarrierSilentAim",label="Silent Aim: Dive в владельца мяча",desc="Точное направление без поворота камеры. Срабатывает при входе в радиус, если контакт доступен и Dive готов."})
  b:slider({key="keeper.KeeperCloseRange",label="Радиус Dive в соперника с мячом",min=3,max=25,step=1,suffix=" studs"})
  b:slider({key='keeper.AutoTackleLead',label='Упреждение движения соперника',min=0,max=200,step=5,suffix='%'})
  b:label('Радиус по умолчанию — 12 studs. Упреждение 100% учитывает игровую задержку отображения; 0% берёт текущую позицию. Отбор направлен только на соперника, который владеет мячом. Стена, защищённый Dribble и недоступный контакт отменяют попытку.')
 
- b:toggle({key="keeper.KeeperRushOut",label="Выбегать из ворот"})
+ b:label("Выбегание отключено: спокойная позиция у центра ворот.")
  end
 -- Клавиши
 --------------------------------------------------------------------------------
@@ -15078,14 +7125,9 @@ end
 
 local env=getgenv()
 local keeper=assert(env.KaliRecoveredKeeper,'Viki: keeper missing')
-local dribble=assert(env.KaliRecoveredAutoDribble,'Viki: dribble missing')
-local stamina=assert(env.KaliRecoveredStamina,'Viki: stamina missing')
-local dive=assert(env.ForbiddenDiveAim,'Viki: Dive Aimbot missing')
-local settingsPath='ForbiddenVikiR60/settings.json'
-local values={['dribble.enabled']=true,['dribble.keeper']=true,['dribble.range']=28,['bind.dribble']='',['bindmode.dribble']='Toggle',['keeper.enabled']=true,['stamina.enabled']=true,['dive.enabled']=true,
- ['dive.coverVolley']=false,['dive.fov']=180,['dive.range']=65,
- ['bind.keeper']='',['bind.dive']='',['bind.stamina']='',
- ['bindmode.keeper']='Toggle',['bindmode.dive']='Toggle',['bindmode.stamina']='Toggle',
+local settingsPath='ForbiddenVikiCloseFix2KeeperOnly/settings.json'
+local values={['keeper.enabled']=true,
+ ['bind.keeper']='',['bindmode.keeper']='Toggle',
  ['ui.menuKey']='Insert',['bind.unload']=''}
 for key,value in keeper.Settings do values['keeper.'..key]=value end
 values['keeper.enabled']=keeper.Settings.AutoGoalkeeper
@@ -15108,7 +7150,7 @@ local ui
 local function save()
  if type(writefile)~='function'then return end
  pcall(function()
-  if type(makefolder)=='function'then pcall(makefolder,'ForbiddenVikiR60')end
+  if type(makefolder)=='function'then pcall(makefolder,'ForbiddenVikiCloseFix2KeeperOnly')end
   writefile(settingsPath,game:GetService('HttpService'):JSONEncode({version=1,settings=values}))
  end)
 end
@@ -15117,21 +7159,16 @@ local function changed(key,value)
  values[key]=value
  if key=='keeper.enabled'or key=='keeper.AutoGoalkeeper'then
   values['keeper.enabled']=value;values['keeper.AutoGoalkeeper']=value;keeper.SetEnabled(value)
- elseif key=='dribble.enabled'then dribble.SetEnabled(value)
- elseif key=='dribble.keeper'then dribble.SetGoalkeeperEnabled(value)
- elseif key=='dribble.range'then dribble.Settings.ScanRange=math.clamp(value,5,50)
- elseif key=='stamina.enabled'then stamina.SetEnabled(value)
- elseif key=='dive.enabled'then dive.SetEnabled(value)
- elseif key=='dive.coverVolley'then dive.Settings.CoverVolley=value
- elseif key=='dive.fov'then dive.Settings.DiveAimFov=math.clamp(value,30,360)
- elseif key=='dive.range'then dive.Settings.Range=math.clamp(value,5,100)
  elseif key:sub(1,7)=='keeper.'then
   local field=key:sub(8)
   if type(keeper.Settings[field])==type(value)then
    if field=='KeeperDecisionMode'and value~='Dynamic'and value~='GoalOnly'and value~='Close'then return end
    if field=='KeeperDangerDepth'then value=math.clamp(value,5,40)end
    if field=='KeeperSaveReserveMs'then value=math.clamp(value,0,200)end
+   if field=='KeeperPickupRange'then value=math.clamp(value,3,12)end
+   if field=='KeeperAutoPosition'and value==false then local st=keeper.Controller.State;if st then st.positionHome=nil;st.positionManualSeen=nil;st.positionTarget=nil end end
    if field=='KeeperCloseRange'then value=math.clamp(value,3,25)end
+   if field=='KeeperRushOut'then value=false end
    keeper.Settings[field]=value;values[key]=value;keeper.Controller.Refresh()
   end
  end
@@ -15148,7 +7185,7 @@ local function unload()
  if unloaded then return end;unloaded=true
  save()
  if destroyInterface then destroyInterface()end
- dive.Destroy();keeper.Destroy();stamina.Destroy();dribble.Destroy()
+ keeper.Destroy()
  if env.ForbiddenUI==ui then env.ForbiddenUI=nil end
  if env.KaliVesperUI==ui then env.KaliVesperUI=nil end
  env.ForbiddenViki=nil
@@ -15169,7 +7206,7 @@ ui=createModernInterface({Load=function()return{settings=values}end,Defaults=def
 env.ForbiddenUI=ui;env.KaliVesperUI=ui
 function ui.RestoreSettings(snapshot)restore(snapshot)end
 function ui.ApplySetting(key,value)changed(key,value);ui:SetSettings(values);save()end
-env.ForbiddenViki={Version='2026-12-03-viki-r80',UI=ui,Keeper=keeper,Dive=dive,Stamina=stamina,Dribble=dribble,Destroy=unload}
+env.ForbiddenViki={Version='2026-12-05-viki-close9-keeper-only',UI=ui,Keeper=keeper,Destroy=unload}
 local originalDestroy=ui.Destroy
 destroyInterface=function()
  if env.ForbiddenUI==ui then env.ForbiddenUI=nil end
@@ -15181,14 +7218,11 @@ task.spawn(function()
  while not unloaded and env.ForbiddenViki and env.ForbiddenViki.UI==ui do
   local status=keeper.Status()
   ui:SetFeatureStatus('keeper',status.isKeeper and(status.enabled and'Вратарь активен'or'Выключено')or'Нужна роль вратаря')
-  ui:SetFeatureStatus('dive',dive.Settings.DiveAimbot and'Наведение подключено'or'Выключено')
-  ui:SetFeatureStatus('dribble',dribble.Status().enabled and'Включено'or'Выключено')
-  ui:SetFeatureStatus('stamina',stamina.Status().enabled and'Включено'or'Выключено')
   task.wait(.4)
  end
 end)
 save()
-print('FORBIDDEN_VIKI_R80_READY; Insert menu')
+print('FORBIDDEN_VIKI_CLOSE_FIX_9_KEEPER_ONLY_READY; Insert menu')
 return env.ForbiddenViki
 
 end,
